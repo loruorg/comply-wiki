@@ -1,0 +1,85 @@
+---
+interface Props {
+  condition: string;
+  notFor?: string;
+}
+
+const { condition, notFor } = Astro.props;
+---
+
+<!--
+  A non-normal checklist in a handbook opens with its condition: one line that
+  tells the crew whether this procedure is theirs. Every page here opens the
+  same way, because the reader's first question is always whether it binds them.
+-->
+<dl class="cond">
+  <div class="cond-row cond-row--main">
+    <dt class="t-label cond-k">Condition</dt>
+    <dd class="t-lead cond-v">{condition}</dd>
+  </div>
+  {
+    notFor && (
+      <div class="cond-row">
+        <dt class="t-label cond-k cond-k--not">Not for</dt>
+        <dd class="cond-not">{notFor}</dd>
+      </div>
+    )
+  }
+</dl>
+
+<style>
+  .cond {
+    background: var(--color-card);
+    border: 1px solid var(--color-rule-2);
+    border-top: 3px solid var(--sec);
+  }
+
+  .cond-row {
+    padding: 1rem 1.1rem 1.05rem;
+  }
+
+  .cond-row + .cond-row {
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .cond-k {
+    color: var(--sec);
+    margin-bottom: 0.55rem;
+  }
+
+  .cond-k--not {
+    color: var(--color-ink-3);
+  }
+
+  .cond-v {
+    font-size: 1.1875rem;
+    color: var(--color-ink);
+    max-width: 52ch;
+  }
+
+  .cond-not {
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: var(--color-ink-2);
+    max-width: 62ch;
+  }
+
+  @media (min-width: 640px) {
+    .cond-row {
+      display: grid;
+      grid-template-columns: 6.5rem minmax(0, 1fr);
+      gap: 1rem;
+      padding: 1.15rem 1.4rem 1.2rem;
+    }
+    .cond-k {
+      margin: 0;
+      padding-top: 0.42rem;
+    }
+    .cond-row:not(.cond-row--main) .cond-k {
+      padding-top: 0.2rem;
+    }
+    .cond-v {
+      font-size: 1.375rem;
+    }
+  }
+</style>

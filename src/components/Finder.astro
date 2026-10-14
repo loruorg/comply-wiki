@@ -1,0 +1,321 @@
+---
+/**
+ * Which pages are yours. The reader ticks what is true of the company; the
+ * index below marks each page that follows and how it binds, and steps the
+ * rest back. The answer is kept in the URL, so it can be sent to a colleague.
+ * Script only: without it the index is the whole answer.
+ */
+import { QUESTIONS, HOW_TAG, ORGANISER } from '@/data/finder';
+import { bySlug } from '@/data/frameworks';
+
+for (const q of QUESTIONS) for (const x of q.finds) if (!bySlug.has(x.slug)) throw new Error(`Finder names unknown page "${x.slug}"`);
+if (!bySlug.has(ORGANISER)) throw new Error(`Finder names unknown page "${ORGANISER}"`);
+
+const cfg = {
+  questions: QUESTIONS.map((q) => ({ id: q.id, finds: q.finds })),
+  names: Object.fromEntries([...bySlug].map(([slug, f]) => [slug, f.designation])),
+  tags: HOW_TAG,
+  organiser: ORGANISER,
+};
+---
+
+<section class="fd js-only" aria-labelledby="fd-h" data-finder data-cfg={JSON.stringify(cfg)}>
+  <div class="fd-head">
+    <h2 id="fd-h" class="t-head fd-h">Which pages are yours</h2>
+    <p class="fd-note">Tick what is true. The index marks what follows and how it binds.</p>
+  </div>
+  <fieldset class="fd-qs">
+    <legend class="sr-only">What is true of your company</legend>
+    {
+      QUESTIONS.map((q) => (
+        <label class="fd-q">
+          <input type="checkbox" value={q.id} class="fd-input" />
+          <span class="fd-box" aria-hidden="true">
+            <svg viewBox="0 0 16 16" fill="none">
+              <path d="M3.2 8.3 6.5 11.6 12.8 4" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" pathLength="1" />
+            </svg>
+          </span>
+          <span class="fd-text">{q.text}</span>
+        </label>
+      ))
+    }
+  </fieldset>
+  <div class="fd-foot">
+    <p class="fd-sum" data-fd-sum aria-live="polite">Nothing ticked. Every page is listed below.</p>
+    <button type="button" class="t-label fd-clear" data-fd-clear hidden>Clear</button>
+  </div>
+</section>
+
+<style>
+  .fd {
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--color-ink);
+    margin-bottom: 3.5rem;
+  }
+
+  .fd-head {
+    display: grid;
+    gap: 0.5rem 2rem;
+    margin-bottom: 1.25rem;
+  }
+
+  @media (min-width: 900px) {
+    .fd-head {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 28rem);
+      align-items: end;
+    }
+  }
+
+  .fd-h {
+    font-size: 1.75rem;
+  }
+
+  .fd-note {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--color-ink-2);
+  }
+
+  .fd-qs {
+    display: grid;
+    gap: 0 2rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-top: 1px solid var(--color-rule);
+  }
+
+  @media (min-width: 900px) {
+    .fd-qs {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .fd-qs {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .fd-q {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.25rem minmax(0, 1fr);
+    gap: 0.75rem;
+    align-items: start;
+    min-height: 3rem;
+    padding: 0.7rem 0.5rem 0.7rem 0.25rem;
+    border-bottom: 1px solid var(--color-rule);
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    cursor: pointer;
+    transition: background-color 140ms ease-out;
+  }
+
+  .fd-q:active {
+    background: var(--color-sunk);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .fd-q:hover {
+      background: var(--color-sunk);
+    }
+  }
+
+  .fd-input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+
+  .fd-box {
+    display: grid;
+    place-items: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: 0.05rem;
+    border: 1.5px solid var(--color-ink);
+    border-radius: 1px;
+    color: var(--color-card);
+    transition:
+      background-color 140ms var(--ease-out),
+      transform 120ms var(--ease-out);
+  }
+
+  .fd-box svg {
+    width: 0.85rem;
+    height: 0.85rem;
+  }
+
+  .fd-box path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 220ms var(--ease-out);
+  }
+
+  .fd-input:checked + .fd-box {
+    background: var(--color-ink);
+  }
+
+  .fd-input:checked + .fd-box path {
+    stroke-dashoffset: 0;
+  }
+
+  .fd-q:active .fd-box {
+    transform: scale(0.9);
+  }
+
+  .fd-input:focus-visible + .fd-box {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+
+  .fd-text {
+    color: var(--color-ink-2);
+  }
+
+  .fd-input:checked ~ .fd-text {
+    color: var(--color-ink);
+  }
+
+  .fd-foot {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+
+  .fd-sum {
+    max-width: 70ch;
+    font-size: 1rem;
+    line-height: 1.55;
+    color: var(--color-ink-2);
+  }
+
+  .fd-sum :global(a) {
+    font-weight: 650;
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-decoration-color: var(--color-rule-2);
+    text-underline-offset: 0.2em;
+  }
+
+  .fd-clear {
+    flex-shrink: 0;
+    min-height: 2.75rem;
+    padding: 0 0.75rem;
+    background: none;
+    border: 1px solid var(--color-rule-2);
+    border-radius: 2px;
+    color: var(--color-ink-2);
+    cursor: pointer;
+  }
+
+  .fd-clear:active {
+    background: var(--color-sunk);
+  }
+</style>
+
+<script>
+  type How = 'law' | 'cards' | 'buyers' | 'often' | 'organiser';
+  interface Cfg {
+    questions: { id: string; finds: { slug: string; how: How }[] }[];
+    names: Record<string, string>;
+    tags: Record<How, string>;
+    organiser: string;
+  }
+
+  const root = document.querySelector<HTMLElement>('[data-finder]');
+  const cfg = root ? (JSON.parse(root.dataset.cfg ?? 'null') as Cfg | null) : null;
+  const scope = document.querySelector<HTMLElement>('[data-scope-target]');
+
+  if (root && cfg && scope) {
+    const inputs = Array.from(root.querySelectorAll<HTMLInputElement>('.fd-input'));
+    const sum = root.querySelector<HTMLElement>('[data-fd-sum]')!;
+    const clear = root.querySelector<HTMLButtonElement>('[data-fd-clear]')!;
+    const rows = new Map(Array.from(scope.querySelectorAll<HTMLElement>('.ix-row[data-slug]')).map((r) => [r.dataset.slug!, r]));
+    // Strongest first, so a page pulled in two ways shows the binding one.
+    const rank: How[] = ['law', 'cards', 'buyers', 'often', 'organiser'];
+
+    const link = (slug: string) => {
+      const a = document.createElement('a');
+      a.href = `/${slug}`;
+      a.textContent = cfg.names[slug] ?? slug;
+      return a;
+    };
+
+    const sentence = (slugs: string[], tail: string): Node[] => {
+      const out: Node[] = [];
+      slugs.forEach((s, i) => {
+        if (i > 0) out.push(document.createTextNode(i === slugs.length - 1 ? ' and ' : ', '));
+        out.push(link(s));
+      });
+      out.push(document.createTextNode(` ${tail} `));
+      return out;
+    };
+
+    const apply = (write: boolean) => {
+      const on = new Set(inputs.filter((i) => i.checked).map((i) => i.value));
+      const found = new Map<string, How>();
+      for (const q of cfg.questions) {
+        if (!on.has(q.id)) continue;
+        for (const x of q.finds) {
+          const was = found.get(x.slug);
+          if (!was || rank.indexOf(x.how) < rank.indexOf(was)) found.set(x.slug, x.how);
+        }
+      }
+      if (found.size >= 2) found.set(cfg.organiser, 'organiser');
+
+      for (const [slug, row] of rows) {
+        const how = found.get(slug);
+        const tag = row.querySelector<HTMLElement>('[data-ix-tag]');
+        if (how) row.dataset.match = how;
+        else delete row.dataset.match;
+        if (!tag) continue;
+        if (how && tag.dataset.how !== how) {
+          tag.dataset.how = how;
+          tag.textContent = cfg.tags[how];
+          tag.hidden = false;
+        } else if (!how) {
+          tag.hidden = true;
+          delete tag.dataset.how;
+        }
+      }
+      if (on.size) scope.dataset.scoped = '';
+      else delete scope.dataset.scoped;
+      clear.hidden = on.size === 0;
+
+      const group = (hows: How[]) => [...found].filter(([, h]) => hows.includes(h)).map(([s]) => s);
+      const binds = group(['law', 'cards']);
+      const buyers = group(['buyers']);
+      const often = group(['often']);
+      const org = group(['organiser']);
+      const nodes: Node[] = [];
+      if (binds.length) nodes.push(...sentence(binds, binds.length === 1 ? 'binds you.' : 'bind you.'));
+      if (buyers.length) nodes.push(...sentence(buyers, buyers.length === 1 ? 'is what buyers will require.' : 'are what buyers will require.'));
+      if (often.length) nodes.push(...sentence(often, 'often comes next.'));
+      if (org.length) nodes.push(...sentence(org, 'can organise the rest.'));
+      if (!on.size) nodes.push(document.createTextNode('Nothing ticked. Every page is listed below.'));
+      sum.replaceChildren(...nodes);
+
+      if (write) {
+        const url = new URL(location.href);
+        if (on.size) url.searchParams.set('scope', [...on].join(','));
+        else url.searchParams.delete('scope');
+        history.replaceState(history.state, '', url);
+      }
+    };
+
+    const fromUrl = new URLSearchParams(location.search).get('scope')?.split(',') ?? [];
+    for (const i of inputs) i.checked = fromUrl.includes(i.value);
+    for (const i of inputs) i.addEventListener('change', () => apply(true));
+    clear.addEventListener('click', () => {
+      for (const i of inputs) i.checked = false;
+      apply(true);
+      inputs[0]?.focus();
+    });
+    apply(false);
+  }
+</script>

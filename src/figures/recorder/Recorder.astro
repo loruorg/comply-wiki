@@ -1,0 +1,43 @@
+---
+import Figure from '@/components/Figure.astro';
+import { buildRecorder, camera, MM_PER_MONTH, REPORT_GAP } from './build';
+import { shift } from '../kit/geo';
+
+interface Props {
+  n: number;
+}
+
+const { n } = Astro.props;
+// At rest, and without script: a three-month window just closed.
+const REST_W = 3;
+const REST_T = 4.2;
+const { svg, knob, toggle } = buildRecorder(REST_W, REST_T);
+const c = camera();
+const perMonth = shift(c, [-MM_PER_MONTH, 0, 0]);
+const weeks = Math.max(1, Math.round((REST_W + REPORT_GAP - REST_T) * 4.345));
+const readout = `Window closed · report in about ${weeks} weeks`;
+const cfg = { perMonth, knob, toggle, w: REST_W, t: REST_T, gap: REPORT_GAP };
+---
+
+<Figure
+  n={n}
+  kind="recorder"
+  title="The observation window"
+  hint="Set the window with the knob, run it with the switch"
+  readout={readout}
+  label="Chart recorder for a SOC 2 Type 2 observation window. Arrow keys up and down set the window to 3, 6 or 12 months; left and right move through time; Space runs or stops the chart."
+  cfg={JSON.stringify(cfg)}
+  zoom={2}
+>
+  <Fragment set:html={svg} />
+  <Fragment slot="caption">
+    A Type 2 report tests how controls behaved across a window of time, so the pen only writes while
+    the window is open. The report lands about ten weeks after it closes. Three months is the shortest
+    most firms accept; six is what auditors generally recommend.
+  </Fragment>
+</Figure>
+
+<script>
+  import { mountAll } from './live';
+  mountAll();
+</script>

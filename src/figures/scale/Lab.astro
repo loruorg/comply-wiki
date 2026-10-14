@@ -1,0 +1,27 @@
+---
+import LetterScale from './LetterScale.astro';
+---
+
+<div class="lab-col" id="plain"><LetterScale n={1} /></div>
+<div data-sec="privacy" class="lab-band" id="band">
+  <div class="lab-col"><LetterScale n={2} /></div>
+</div>
+
+<style>
+  .lab-col {
+    max-width: 640px;
+  }
+
+  .lab-band {
+    background: var(--sec);
+    padding: 2.5rem 1.5rem;
+  }
+
+  .lab-band :global(.fig-caption) {
+    color: oklch(1 0 0 / 0.9);
+  }
+
+  .lab-band :global(.fig-caption-n) {
+    color: var(--color-card);
+  }
+</style>

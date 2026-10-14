@@ -1,0 +1,75 @@
+---
+interface Props {
+  items: string[];
+}
+
+const { items } = Astro.props;
+---
+
+<!--
+  A handbook boxes the steps a crew performs from memory before opening the
+  book. Same job here: if the reader takes nothing else off this page, these
+  are the things that matter. Three to six, never more.
+-->
+<div class="mem">
+  <ol class="mem-list">
+    {
+      items.map((item, i) => (
+        <li class="mem-item">
+          <span class="mem-n" aria-hidden="true">{i + 1}</span>
+          <p class="mem-t">{item}</p>
+        </li>
+      ))
+    }
+  </ol>
+</div>
+
+<style>
+  /* A double rule: heavy outside, hairline inside, the way printed manuals
+     box what must not be missed. */
+  .mem {
+    border: 2px solid var(--color-ink);
+    padding: 3px;
+    background: var(--color-card);
+  }
+
+  .mem-list {
+    border: 1px solid var(--color-ink);
+  }
+
+  .mem-item {
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    gap: 0.5rem;
+    padding: 0.85rem 1rem 0.9rem 0.6rem;
+  }
+
+  .mem-item + .mem-item {
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .mem-n {
+    font-stretch: 62%;
+    font-weight: 780;
+    font-size: 1.75rem;
+    line-height: 0.9;
+    text-align: center;
+    color: var(--color-ink);
+  }
+
+  .mem-t {
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--color-ink);
+  }
+
+  @media (min-width: 640px) {
+    .mem-item {
+      grid-template-columns: 3rem minmax(0, 1fr);
+      padding: 1rem 1.25rem 1.05rem 0.75rem;
+    }
+    .mem-t {
+      font-size: 1.0625rem;
+    }
+  }
+</style>

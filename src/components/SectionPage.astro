@@ -1,0 +1,399 @@
+---
+/**
+ * A tab divider page. In a printed handbook the divider is a sheet of
+ * coloured card with the tab cut into its edge; here it is the same: the
+ * section colour owns the head of the page, the tab's figure sits on it, and
+ * the frameworks filed behind it follow.
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import FrameworkIndex from '@/components/FrameworkIndex.astro';
+import { inSection, SECTION_CODE, latestReview } from '@/data/frameworks';
+import { SECTIONS, SECTION_ORDER, itemCount, type SectionKey } from '@/data/types';
+import { SITE, abs, stampDate } from '@/lib/site';
+
+interface Props {
+  section: SectionKey;
+}
+
+const { section } = Astro.props;
+const s = SECTIONS[section];
+const members = inSection(section);
+const items = members.reduce((n, f) => n + itemCount(f), 0);
+const step = SECTION_ORDER.indexOf(section);
+const reviewed = latestReview(members);
+const hasFig = Astro.slots.has('figure');
+
+const title = `${s.title} for SaaS companies | ${SITE.name}`;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: s.title,
+    description: s.metaDescription,
+    url: abs(s.slug),
+    inLanguage: 'en',
+    isPartOf: { '@type': 'WebSite', name: SITE.name, url: SITE.url },
+    hasPart: members.map((f) => ({ '@type': 'TechArticle', headline: f.seo.title, url: abs(`/${f.slug}`), dateModified: f.reviewed })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Index', item: SITE.url },
+      { '@type': 'ListItem', position: 2, name: s.title, item: abs(s.slug) },
+    ],
+  },
+];
+---
+
+<BaseLayout title={title} description={s.metaDescription} path={s.slug} section={section} jsonLd={jsonLd} crumbs={[{ label: s.label, sec: section }]}>
+  <section class:list={['hub-cover', hasFig && 'hub-cover--fig']} data-step={step} aria-labelledby="hub-h">
+    <div class="hub-tabrow" aria-hidden="true">
+      <p class="hub-tab">
+        <span class="hub-tab-label">{s.label}</span>
+        <span class="t-code hub-tab-code">{SECTION_CODE[section]}</span>
+      </p>
+    </div>
+    <div class="hub-in">
+      <div class="hub-text">
+        <h1 id="hub-h" class="t-display hub-h">{s.title}</h1>
+        <p class="hub-blurb">{s.blurb}</p>
+        <dl class="hub-record">
+          <div>
+            <dt>Frameworks</dt>
+            <dd>{members.length}</dd>
+          </div>
+          <div>
+            <dt>Checklist items</dt>
+            <dd>{items}</dd>
+          </div>
+          <div>
+            <dt>Last reviewed</dt>
+            <dd><time datetime={reviewed}>{stampDate(reviewed)}</time></dd>
+          </div>
+        </dl>
+      </div>
+      {
+        hasFig && (
+          <div class="hub-fig">
+            <slot name="figure" />
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <div class="hub-body">
+    <section aria-labelledby="hub-list-h" class="hub-list">
+      <div class="hub-list-head">
+        <h2 id="hub-list-h" class="t-head hub-list-h">Filed behind this tab</h2>
+        <p class="hub-list-note">Start with the one your deadline is on. Each row opens the full page.</p>
+      </div>
+      <div class="hub-sheet">
+        <FrameworkIndex list={members} variant="hub" />
+      </div>
+    </section>
+
+    <nav class="hub-others" aria-label="Other tabs">
+      <h2 class="t-label hub-others-h">The other tabs</h2>
+      <ul>
+        {
+          SECTION_ORDER.filter((k) => k !== section).map((k) => (
+            <li data-sec={k}>
+              <a href={SECTIONS[k].slug} class="hub-other">
+                <span class="hub-other-tab">{SECTIONS[k].label}</span>
+                <span class="hub-other-gloss">{SECTIONS[k].gloss}</span>
+                <span class="t-data hub-other-n">
+                  {inSection(k).length} {inSection(k).length === 1 ? 'framework' : 'frameworks'}
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</BaseLayout>
+
+<style>
+  .hub-cover {
+    background: var(--sec);
+    color: var(--color-card);
+    border-bottom: 1px solid var(--color-ink);
+  }
+
+  .hub-in {
+    max-width: 90rem;
+    margin-inline: auto;
+    padding: 2.25rem 1rem 2.75rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.25rem;
+  }
+
+  @media (min-width: 640px) {
+    .hub-in {
+      padding: 3rem 1.5rem 3.5rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .hub-in {
+      padding-inline: 2.5rem;
+    }
+  }
+
+  @media (min-width: 1100px) {
+    .hub-cover--fig .hub-in {
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+      gap: 3.5rem;
+      align-items: center;
+    }
+  }
+
+  /* The divider's tab, cut into its top edge and stepped across the width
+     by the tab's place in the set. */
+  .hub-cover {
+    --step: 0;
+    margin-top: 2.75rem;
+  }
+  .hub-cover[data-step='1'] {
+    --step: 1;
+  }
+  .hub-cover[data-step='2'] {
+    --step: 2;
+  }
+  .hub-cover[data-step='3'] {
+    --step: 3;
+  }
+
+  .hub-tabrow {
+    max-width: 90rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+    height: 0;
+    position: relative;
+  }
+
+  .hub-tab {
+    position: absolute;
+    bottom: 0;
+    left: 1rem;
+    display: flex;
+    align-items: baseline;
+    gap: 1.25rem;
+    min-width: 13.5rem;
+    padding: 0.6rem 1rem 0.5rem;
+    background: var(--sec);
+    color: var(--color-card);
+    border-radius: 4px 4px 0 0;
+  }
+
+  @media (min-width: 640px) {
+    .hub-tab {
+      left: calc(1.5rem + var(--step) * 14%);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .hub-tab {
+      left: calc(2.5rem + var(--step) * 21%);
+    }
+  }
+
+  .hub-tab::before,
+  .hub-tab::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    width: 8px;
+    height: 8px;
+    background: radial-gradient(circle at var(--x) 0, transparent 7.5px, var(--sec) 8px);
+  }
+
+  .hub-tab::before {
+    left: -8px;
+    --x: 0;
+  }
+
+  .hub-tab::after {
+    right: -8px;
+    --x: 100%;
+  }
+
+  .hub-tab-label {
+    font-stretch: 88%;
+    font-weight: 700;
+    font-size: 0.9375rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .hub-tab-code {
+    margin-left: auto;
+    color: oklch(1 0 0 / 0.8);
+    font-size: 0.6875rem;
+  }
+
+  .hub-h {
+    margin-top: 0.25rem;
+    font-size: clamp(3rem, 11vw, 6rem);
+    max-width: 11ch;
+  }
+
+  .hub-blurb {
+    margin-top: 1.25rem;
+    max-width: 52ch;
+    font-size: 1.125rem;
+    line-height: 1.55;
+    color: oklch(1 0 0 / 0.92);
+  }
+
+  .hub-record {
+    margin-top: 1.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 2.25rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid oklch(1 0 0 / 0.45);
+  }
+
+  .hub-record dt {
+    font-stretch: 116%;
+    font-weight: 600;
+    font-size: 0.625rem;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: oklch(1 0 0 / 0.82);
+  }
+
+  .hub-record dd {
+    margin-top: 0.25rem;
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-size: 0.9375rem;
+  }
+
+  .hub-fig {
+    color: var(--color-ink);
+  }
+
+  .hub-fig :global(.fig-frame) {
+    --mark: oklch(1 0 0 / 0.6);
+  }
+
+  .hub-fig :global(.fig-caption) {
+    color: oklch(1 0 0 / 0.9);
+  }
+
+  .hub-fig :global(.fig-caption-n) {
+    color: var(--color-card);
+  }
+
+  .hub-body {
+    max-width: 90rem;
+    margin-inline: auto;
+    padding: 3rem 1rem 0;
+  }
+
+  @media (min-width: 640px) {
+    .hub-body {
+      padding-inline: 1.5rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .hub-body {
+      padding-inline: 2.5rem;
+    }
+  }
+
+  .hub-list-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--color-ink);
+    margin-bottom: 1.5rem;
+  }
+
+  .hub-list-h {
+    font-size: 1.75rem;
+  }
+
+  .hub-list-note {
+    font-size: 0.9375rem;
+    color: var(--color-ink-3);
+  }
+
+  .hub-sheet {
+    background: var(--color-card);
+    border-top: 3px solid var(--sec);
+    box-shadow: 0 1px 0 var(--color-rule-2);
+  }
+
+  .hub-others {
+    margin-top: 4.5rem;
+  }
+
+  .hub-others-h {
+    color: var(--color-ink);
+    padding-bottom: 0.6rem;
+    border-bottom: 1.5px solid var(--color-ink);
+  }
+
+  .hub-others ul {
+    display: grid;
+  }
+
+  @media (min-width: 900px) {
+    .hub-others ul {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      column-gap: 2rem;
+    }
+  }
+
+  .hub-other {
+    display: grid;
+    gap: 0.4rem;
+    padding: 1rem 0 1.1rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .hub-other-tab {
+    justify-self: start;
+    padding: 0.3rem 0.65rem 0.25rem;
+    background: var(--sec);
+    color: var(--color-card);
+    border-radius: 3px 3px 0 0;
+    font-stretch: 88%;
+    font-weight: 700;
+    font-size: 0.8125rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    transition: filter 160ms ease-out;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .hub-other:hover .hub-other-tab {
+    filter: brightness(1.12);
+  }
+  }
+
+  .hub-other:active .hub-other-tab {
+    filter: brightness(1.18);
+  }
+
+  .hub-other-gloss {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--color-ink-2);
+  }
+
+  .hub-other-n {
+    color: var(--color-ink-3);
+  }
+</style>

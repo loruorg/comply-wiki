@@ -1,0 +1,48 @@
+---
+import Figure from '@/components/Figure.astro';
+import { buildScale, LIMIT, MAX, PER } from './build';
+
+interface Props {
+  n: number;
+}
+
+const { n } = Astro.props;
+// At rest, and without script: seven letters, 70,000 households.
+const REST = 7;
+const uid = `ls${n}`;
+const { svg } = buildScale(REST, uid);
+const v = REST * PER;
+const fmt = (k: number) => k.toLocaleString('en-US');
+const over = REST >= LIMIT;
+const readout = `${fmt(v)} households · ${over ? 'CCPA applies' : 'under the threshold'}`;
+const valuetext = `${fmt(v)} households. ${over ? 'The CCPA applies.' : 'Under the 100,000 threshold.'}`;
+---
+
+<Figure
+  n={n}
+  kind="scale"
+  title="The household test"
+  hint="Add letters with the arrow keys, or tap the pan"
+  readout={readout}
+  label={`Pendulum letter scale graduated from 0 to ${fmt(MAX * PER)} households. Each letter is ${fmt(PER)}. At 100,000 the CCPA applies. Arrow keys add or remove a letter, Home empties the pan, End fills it.`}
+  role="slider"
+  valuemin={0}
+  valuemax={MAX * PER}
+  valuenow={v}
+  valuetext={valuetext}
+  cfg={JSON.stringify({ rest: REST, uid })}
+  size="hero"
+  zoom={2}
+>
+  <Fragment set:html={svg} />
+  <Fragment slot="caption">
+    Each letter is 10,000 consumers or households whose personal information you buy, sell, or share in a
+    year. At 100,000 the CCPA applies, whatever your revenue, and advertising pixels on a marketing site can
+    get you there. The GDPR sets no number at all: monitoring people in the EU is enough.
+  </Fragment>
+</Figure>
+
+<script>
+  import { mountAll } from './live';
+  mountAll();
+</script>

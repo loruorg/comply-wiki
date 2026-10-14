@@ -1,0 +1,58 @@
+# comply.wiki
+
+A free, ungated reference to the compliance frameworks SaaS companies get asked
+for. Every framework follows one structure, so a reader who works through one
+page knows where to look on every other, and any two can be compared directly.
+
+## Stack
+
+Astro 7 (static output), Tailwind CSS 4, TypeScript 6, self-hosted variable
+fonts. Served by a Cloudflare Worker with static assets. No framework runtime:
+each interactive part is a small module script over server-rendered HTML.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Dev server. Figure benches at `/lab/<name>` (dev only) |
+| `npm run build` | Static build to `dist/`: pages, markdown twins, OG cards, icons, sitemap, `_headers` |
+| `npm run check` | Astro and TypeScript diagnostics |
+| `npm run deploy` | Build, then `wrangler deploy` |
+| `node scripts/validate-data.mjs [slug...]` | Checks framework files without a build: schema, ids, tags, em dashes, milestones, schedule totals; prints word counts |
+| `node scripts/check-dist.mjs` | Checks the build: one h1, canonicals, OG images, JSON-LD, links, anchors, no inline styles, no em dashes |
+| `node scripts/serve-dist.mjs` | Serves `dist/` with its `_headers`, for local CSP checks |
+| `node scripts/shoot.mjs jobs.json` | Screenshot runner for design review |
+| `node scripts/overflow.mjs <base> <paths...>` | Reports horizontal overflow at 320 and 390 px |
+
+## Adding a framework
+
+One file. Create `src/data/frameworks/<slug>.ts` exporting a `Framework`
+(`src/data/types.ts`). Routes, index, section pages, comparison, charts,
+sitemap, OG card and markdown twin derive from it. Its place in its tab, and so
+its page code, comes from `FILING` in `src/data/frameworks/index.ts`. The
+comparison charts parse its `timeToFirst` and `externalCost` strings and fail
+the build if they cannot. Its `schedule` phases must add up to `timeToFirst`,
+and its `milestones` drive the key-dates ruler. If it should appear in the
+index page's scope finder, add a statement to `src/data/finder.ts`.
+
+## Content rules
+
+- Every substantive claim traces to a primary source: the statute, the standards
+  body, or the enforcing agency. Secondary sources are marked as such.
+- Costs and timelines are ranges, for about twenty people starting near zero.
+- Where a rule is unsettled, the page says so.
+- Every page carries a `reviewed` date.
+- No em dashes, and no bullet lists standing in for explanation.
+- Counts in copy are derived from the registry, never typed.
+- Figures show only facts that are on the page they illustrate.
+
+## Deploying
+
+`wrangler.jsonc` deploys `dist/` as Workers static assets, with no Worker code,
+to the custom domain `comply.wiki`, with `drop-trailing-slash` and the 404 page.
+A redirect rule on the zone sends www to the bare domain. Response headers come
+from `dist/_headers`, generated at build from one list in `astro.config.mjs`;
+inline scripts are hashed into the Content Security Policy, so it allows no
+inline script or style.
+
+Corrections go to the address in `src/lib/site.ts` (`SITE.corrections`).

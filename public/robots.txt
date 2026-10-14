@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+
+# Every framework page has a markdown twin at the same path with a .md suffix,
+# and llms.txt indexes the site for language models.
+Sitemap: https://comply.wiki/sitemap-index.xml

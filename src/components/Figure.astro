@@ -1,0 +1,263 @@
+---
+/**
+ * The frame every figure sits in: a plate with crop marks, the figure number
+ * top left, its title top right, the control hint bottom left and the live
+ * readout bottom right. The drawing inside is server-rendered SVG, so the
+ * figure reads with no script at all; the script only moves it.
+ */
+interface Props {
+  n: number;
+  title: string;
+  /** What the reader can do. Shown once the script is running. */
+  hint: string;
+  /** Readout at rest. The script keeps it current. */
+  readout: string;
+  /** The figure kind, which binds its script. */
+  kind: string;
+  /** Accessible name for the interactive stage. */
+  label: string;
+  /** slider for one continuous value, group for discrete choices. */
+  role?: 'slider' | 'group';
+  /** Serialised config for the script. */
+  cfg?: string;
+  valuemin?: number;
+  valuemax?: number;
+  valuenow?: number;
+  valuetext?: string;
+  class?: string;
+  /** Wide plates (hero) drop the outer margin marks on small screens. */
+  size?: 'hero' | 'wide' | 'inline';
+  /** Enlarges the drawing on phones, cropping its empty margins: 1 or 2 steps. */
+  zoom?: 0 | 1 | 2;
+}
+
+const {
+  n,
+  title,
+  hint,
+  readout,
+  kind,
+  label,
+  role = 'group',
+  cfg,
+  valuemin,
+  valuemax,
+  valuenow,
+  valuetext,
+  class: className,
+  size = 'inline',
+  zoom = 0,
+} = Astro.props;
+const id = `fig-${kind}-${n}`;
+---
+
+<figure class:list={['fig', `fig--${size}`, zoom && `fig--zoom${zoom}`, className]} data-fig={kind} data-cfg={cfg} aria-labelledby={`${id}-cap`}>
+  <div class="fig-frame">
+  <div class="fig-plate">
+    <div class="fig-head" aria-hidden="true">
+      <span class="fig-n">Fig. {n}</span>
+      <span class="fig-title">{title}</span>
+    </div>
+    <div
+      class="fig-stage"
+      data-stage
+      tabindex="0"
+      role={role}
+      aria-label={label}
+      aria-roledescription={role === 'group' ? 'interactive figure' : undefined}
+      aria-valuemin={role === 'slider' ? valuemin : undefined}
+      aria-valuemax={role === 'slider' ? valuemax : undefined}
+      aria-valuenow={role === 'slider' ? valuenow : undefined}
+      aria-valuetext={role === 'slider' ? valuetext : undefined}
+    >
+      <slot />
+    </div>
+    <div class="fig-foot">
+      <span class="fig-hint js-on">{hint}</span>
+      <span class="fig-hint js-off">Drawing at rest</span>
+      <span class="fig-readout" data-readout aria-hidden="true">{readout}</span>
+    </div>
+    <p class="sr-only" aria-live="polite" data-live></p>
+  </div>
+  </div>
+  <figcaption class="fig-caption" id={`${id}-cap`}>
+    <span class="fig-caption-n">Fig. {n}</span>
+    <slot name="caption" />
+  </figcaption>
+</figure>
+
+<style>
+  .fig {
+    position: relative;
+    margin: 0;
+    min-width: 0;
+  }
+
+  .fig-frame,
+  .fig-plate {
+    min-width: 0;
+  }
+
+  .fig-frame {
+    /* Crop marks, the way a plate is trimmed from a printed sheet. They sit
+       just outside the plate's corners and carry no information. */
+    --mark: var(--color-ink-faint);
+    padding: 9px;
+    background:
+      linear-gradient(var(--mark), var(--mark)) left 0 top 9px / 6px 1px no-repeat,
+      linear-gradient(var(--mark), var(--mark)) left 9px top 0 / 1px 6px no-repeat,
+      linear-gradient(var(--mark), var(--mark)) right 0 top 9px / 6px 1px no-repeat,
+      linear-gradient(var(--mark), var(--mark)) right 9px top 0 / 1px 6px no-repeat,
+      linear-gradient(var(--mark), var(--mark)) left 0 bottom 9px / 6px 1px no-repeat,
+      linear-gradient(var(--mark), var(--mark)) left 9px bottom 0 / 1px 6px no-repeat,
+      linear-gradient(var(--mark), var(--mark)) right 0 bottom 9px / 6px 1px no-repeat,
+      linear-gradient(var(--mark), var(--mark)) right 9px bottom 0 / 1px 6px no-repeat;
+  }
+
+  .fig-plate {
+    position: relative;
+    background: var(--color-card);
+    border: 1px solid var(--color-rule-2);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+  }
+
+  .fig-head,
+  .fig-foot {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.7rem 0.9rem;
+  }
+
+  .fig-head {
+    padding-bottom: 0;
+  }
+
+  .fig-foot {
+    padding-top: 0;
+  }
+
+  .fig-n {
+    font-stretch: 118%;
+    font-weight: 650;
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink);
+    white-space: nowrap;
+  }
+
+  .fig-title {
+    font-stretch: 118%;
+    font-weight: 550;
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink-2);
+    text-align: right;
+  }
+
+  .fig-hint {
+    font-size: 0.8125rem;
+    line-height: 1.35;
+    color: var(--color-ink-3);
+  }
+
+  .fig-readout {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-ink);
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .fig-stage {
+    position: relative;
+    overflow: hidden;
+    touch-action: pan-y;
+    outline: none;
+    cursor: default;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .fig-stage :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .fig-stage:focus-visible {
+    outline: 1.5px solid var(--color-ink);
+    outline-offset: -6px;
+  }
+
+  .fig-caption {
+    margin-top: 0.75rem;
+    font-size: 0.875rem;
+    line-height: 1.55;
+    color: var(--color-ink-2);
+    max-width: 62ch;
+    text-wrap: pretty;
+  }
+
+  .fig-caption-n {
+    font-weight: 650;
+    color: var(--color-ink);
+    margin-right: 0.4em;
+  }
+
+  .js-on {
+    display: none;
+  }
+
+  :global(html[data-js='on']) .js-on {
+    display: inline;
+  }
+
+  :global(html[data-js='on']) .js-off {
+    display: none;
+  }
+
+  .fig-caption {
+    padding-inline: 9px;
+  }
+
+  /* On a phone the drawing grows into its own margins so its parts stay
+     large enough to read and to touch. */
+  @media (max-width: 559px) {
+    .fig--zoom1 .fig-stage :global(svg) {
+      width: 112%;
+      margin-left: -6%;
+    }
+    .fig--zoom2 .fig-stage :global(svg) {
+      width: 126%;
+      margin-left: -13%;
+    }
+  }
+
+  @media (max-width: 479px) {
+    .fig-frame {
+      padding: 0;
+      background: none;
+    }
+    .fig-head,
+    .fig-foot {
+      padding-inline: 0.7rem;
+    }
+    .fig-foot {
+      flex-wrap: wrap;
+      row-gap: 0.25rem;
+    }
+    .fig-readout {
+      white-space: normal;
+      text-align: left;
+    }
+  }
+</style>

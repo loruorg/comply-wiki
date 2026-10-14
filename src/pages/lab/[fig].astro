@@ -1,0 +1,43 @@
+---
+/**
+ * Development bench for the figures. Builds nothing in production: the paths
+ * list is empty unless the dev server is running. Each figure folder may hold
+ * a Lab.astro that renders its figure in the states worth inspecting.
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Timer from '@/figures/timer/Timer.astro';
+import CardFile from '@/figures/cabinet/CardFile.astro';
+
+// Lazy, and only in development, so a bench never reaches the production build.
+const labs: Record<string, () => Promise<{ default: unknown }>> = import.meta.env.DEV
+  ? import.meta.glob<{ default: unknown }>('../../figures/*/Lab.astro')
+  : {};
+
+export function getStaticPaths() {
+  if (!import.meta.env.DEV) return [];
+  const found = Object.keys(import.meta.glob('../../figures/*/Lab.astro')).map((p) => p.split('/').at(-2)!);
+  return ['timer', 'cabinet', ...found].map((fig) => ({ params: { fig } }));
+}
+
+const { fig } = Astro.params;
+const entry = Object.entries(labs).find(([p]) => p.split('/').at(-2) === fig);
+const Lab = entry ? ((await entry[1]()).default as any) : undefined;
+---
+
+<BaseLayout title={`Lab: ${fig}`} description="Figure bench" path={`/lab/${fig}`} noindex>
+  <div class="mx-auto grid max-w-[1200px] gap-12 px-6 py-10">
+    {fig === 'timer' && (
+      <>
+        <div class="max-w-[720px]"><Timer preset="gdpr" n={1} /></div>
+        <div class="max-w-[720px]"><Timer preset="hipaa" n={2} /></div>
+        <div class="max-w-[720px]"><Timer preset="ccpa" n={3} /></div>
+        <div class="max-w-[720px]"><Timer preset="pci-dss" n={4} /></div>
+        <div class="max-w-[720px]"><Timer preset="eu-ai-act" n={5} /></div>
+        <div class="max-w-[720px]"><Timer preset="dora" n={6} /></div>
+        <div class="max-w-[720px]"><Timer preset="fedramp" n={7} /></div>
+      </>
+    )}
+    {fig === 'cabinet' && <div class="max-w-[760px]"><CardFile n={1} /></div>}
+    {Lab && <Lab />}
+  </div>
+</BaseLayout>

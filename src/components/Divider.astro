@@ -1,0 +1,188 @@
+---
+/**
+ * A tab divider. Each section is filed behind one, and the tabs step across
+ * the width the way a set of printed dividers do, so the four of them read as
+ * one set however they are scrolled.
+ */
+import { SECTIONS, SECTION_ORDER, type SectionKey } from '@/data/types';
+import { SECTION_CODE } from '@/data/frameworks';
+
+interface Props {
+  section: SectionKey;
+  /** Link the tab to the section page. */
+  link?: boolean;
+  /** Heading level for the tab label. */
+  level?: 'h2' | 'h3';
+  count?: number;
+  class?: string;
+}
+
+const { section, link = true, level = 'h2', count, class: className } = Astro.props;
+const H = level;
+const s = SECTIONS[section];
+const step = SECTION_ORDER.indexOf(section);
+---
+
+<section class:list={['dv', className]} data-sec={section} data-step={step} aria-labelledby={`dv-${section}`}>
+  <div class="dv-tabrow">
+    <H class="dv-tab" id={`dv-${section}`}>
+      {
+        link ? (
+          <a href={s.slug} class="dv-tab-in">
+            <span class="dv-tab-label">{s.label}</span>
+            <span class="t-code dv-tab-code">{SECTION_CODE[section]}</span>
+          </a>
+        ) : (
+          <span class="dv-tab-in">
+            <span class="dv-tab-label">{s.label}</span>
+            <span class="t-code dv-tab-code">{SECTION_CODE[section]}</span>
+          </span>
+        )
+      }
+    </H>
+  </div>
+  <div class="dv-body">
+    <div class="dv-gloss">
+      <p>{s.gloss}</p>
+      {count !== undefined && <p class="t-data dv-count">{count} {count === 1 ? 'framework' : 'frameworks'}</p>}
+    </div>
+    <slot />
+  </div>
+</section>
+
+<style>
+  .dv {
+    --step: 0;
+  }
+
+  .dv[data-step='1'] {
+    --step: 1;
+  }
+  .dv[data-step='2'] {
+    --step: 2;
+  }
+  .dv[data-step='3'] {
+    --step: 3;
+  }
+
+  .dv-tabrow {
+    display: flex;
+    padding-left: calc(var(--step) * 0%);
+  }
+
+  @media (min-width: 900px) {
+    .dv-tabrow {
+      padding-left: calc(var(--step) * 21%);
+    }
+  }
+
+  .dv-tab {
+    margin: 0;
+  }
+
+  .dv-tab-in {
+    display: flex;
+    align-items: baseline;
+    gap: 0.9rem;
+    min-width: 13rem;
+    padding: 0.7rem 1rem 0.6rem;
+    background: var(--sec);
+    color: var(--color-card);
+    border-radius: 4px 4px 0 0;
+    position: relative;
+  }
+
+  /* The tab's shoulders: a die-cut divider tab flares into the sheet. */
+  .dv-tab-in::before,
+  .dv-tab-in::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    width: 8px;
+    height: 8px;
+    background: radial-gradient(circle at var(--x) 0, transparent 7.5px, var(--sec) 8px);
+  }
+
+  .dv-tab-in::before {
+    left: -8px;
+    --x: 0;
+  }
+
+  .dv-tab-in::after {
+    right: -8px;
+    --x: 100%;
+  }
+
+  .dv[data-step='0'] .dv-tab-in::before {
+    display: none;
+  }
+
+  @media (max-width: 899px) {
+    .dv-tab-in::before {
+      display: none;
+    }
+  }
+
+  .dv-tab-label {
+    font-stretch: 88%;
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .dv-tab-code {
+    margin-left: auto;
+    opacity: 0.8;
+    font-size: 0.6875rem;
+  }
+
+  a.dv-tab-in {
+    min-height: 2.75rem;
+    transition: filter 160ms ease-out;
+  }
+
+  a.dv-tab-in:active {
+    filter: brightness(1.18);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    a.dv-tab-in:hover {
+    filter: brightness(1.12);
+  }
+  }
+
+  .dv-body {
+    border-top: 3px solid var(--sec);
+    background: var(--color-card);
+    box-shadow: 0 1px 0 var(--color-rule-2);
+  }
+
+  .dv-gloss {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1.5rem;
+    padding: 0.85rem 1rem 0.8rem;
+    border-bottom: 1px solid var(--color-rule);
+    background: var(--sec-tint);
+  }
+
+  .dv-gloss p:first-child {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--color-ink);
+    max-width: 62ch;
+  }
+
+  .dv-count {
+    color: var(--color-ink-3);
+  }
+
+  @media (min-width: 640px) {
+    .dv-gloss {
+      padding-inline: 1.25rem;
+    }
+  }
+</style>

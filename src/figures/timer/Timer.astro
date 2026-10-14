@@ -1,0 +1,63 @@
+---
+import Figure from '@/components/Figure.astro';
+import { buildTimer } from './build';
+import { TIMERS } from './presets';
+
+interface Props {
+  preset: keyof typeof TIMERS;
+  n: number;
+}
+
+const { preset, n } = Astro.props;
+const p = TIMERS[preset]!;
+const { svg, hub, knob, btn } = buildTimer(p.cfg, p.rest);
+
+const live = {
+  span: p.cfg.span,
+  limit: p.cfg.limit,
+  step: p.step,
+  big: p.big,
+  hub,
+  knob,
+  btn,
+  rest: p.rest,
+  soft: p.soft,
+  elapsed: p.elapsed,
+  left: p.left,
+  leftSoft: p.leftSoft,
+  over: p.over,
+  at: p.at,
+  sayElapsed: p.sayElapsed,
+  sayLeft: p.sayLeft,
+  sayLeftSoft: p.sayLeftSoft,
+  sayOver: p.sayOver,
+};
+const first = p.soft ?? p.cfg.limit;
+const fill = (t: string, k: number) => t.replaceAll('{n}', String(k)).replace(/(^|\D)1 (day|hour)s\b/g, '$11 $2');
+const readout = `${fill(p.elapsed, p.rest)} · ${fill(p.left, first - p.rest)}`;
+const valuetext = `${fill(p.sayElapsed, p.rest)}. ${fill(p.sayLeft, first - p.rest)}.`;
+---
+
+<Figure
+  n={n}
+  kind="timer"
+  title={p.title}
+  hint="Press the button to run it, or drag the hand"
+  readout={readout}
+  label={p.label}
+  role="slider"
+  valuemin={0}
+  valuemax={p.cfg.span}
+  valuenow={p.rest}
+  valuetext={valuetext}
+  cfg={JSON.stringify(live)}
+  zoom={2}
+>
+  <Fragment set:html={svg} />
+  <Fragment slot="caption">{p.caption}</Fragment>
+</Figure>
+
+<script>
+  import { mountAll } from './live';
+  mountAll();
+</script>

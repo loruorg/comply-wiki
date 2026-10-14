@@ -1,0 +1,369 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageSection from '@/components/PageSection.astro';
+import Callout from '@/components/Callout.astro';
+import { frameworks, codeOf, latestReview } from '@/data/frameworks';
+import { SECTIONS, SPEC_LABELS, itemCount } from '@/data/types';
+import { SITE, abs, stampDate } from '@/lib/site';
+import { numberWord, plural } from '@/lib/text';
+
+const totalItems = frameworks.reduce((n, f) => n + itemCount(f), 0);
+const specCount = Object.keys(SPEC_LABELS).length;
+const specWord = numberWord(specCount);
+const countWord = numberWord(frameworks.length);
+const reviewed = latestReview();
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'AboutPage',
+    name: 'How comply.wiki is maintained',
+    url: abs('/about'),
+    inLanguage: 'en',
+    isPartOf: { '@type': 'WebSite', name: SITE.name, url: SITE.url },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Index', item: SITE.url },
+      { '@type': 'ListItem', position: 2, name: 'About', item: abs('/about') },
+    ],
+  },
+];
+
+const subject = encodeURIComponent('Correction: ');
+
+/** Newest first. Add a row whenever SITE.revision changes. */
+const REVISIONS = [
+  {
+    rev: SITE.revision,
+    date: reviewed,
+    change: `Every page rechecked against its sources and cut by more than a third. Added key dates, a schedule planner and more incident clocks to the pages, and a scope finder to the index.`,
+  },
+  {
+    rev: '2026-08',
+    date: '2026-08-07',
+    change: `First edition: ${countWord} ${plural(frameworks.length, 'framework')} across four tabs, each checked against its primary sources.`,
+  },
+];
+---
+
+<BaseLayout
+  title={`How this is maintained | ${SITE.name}`}
+  description="What comply.wiki is, where every figure comes from, how pages are kept current, how to report an error, and what this site will not tell you."
+  path="/about"
+  tab="about"
+  jsonLd={jsonLd}
+  crumbs={[{ label: 'About' }]}
+>
+  <div class="ab">
+    <header class="ab-head">
+      <h1 class="t-display ab-h">How this is maintained</h1>
+      <p class="ab-intro">
+        comply.wiki documents the compliance frameworks SaaS companies get asked for. It is free, has no
+        accounts, and holds nothing back for a sales call. This page says where the content comes from and how
+        far to trust it.
+      </p>
+    </header>
+
+    <div class="ab-body">
+      <PageSection n={1} heading={`One structure, ${countWord} ${plural(frameworks.length, 'framework')}`}>
+        <div class="prose-qrh measure body">
+          <p>
+            Every framework page has the same shape: the same {specWord} facts in the same order, then what it
+            is, whether it applies, the memory items, the checklist, what to do when something goes wrong, the
+            cost, what assessors flag, and the sources. Read one page and you know where to look on every
+            other. One schema types every page, so a page with a missing section does not build.
+          </p>
+          <p>
+            The form comes from the Quick Reference Handbook a flight crew opens when something goes wrong: a
+            condition statement that says whether the procedure is yours, items that name a thing and the
+            state it must be in, and the most important points boxed.
+          </p>
+        </div>
+      </PageSection>
+
+      <PageSection n={2} heading="Where the figures come from">
+        <div class="prose-qrh measure body">
+          <p>
+            Every substantive claim traces to the body that issues the rule: the statute or regulation, the
+            standards body, or the enforcing agency. Each page lists its sources and marks the primary ones.
+          </p>
+          <p>
+            Costs and timelines are ranges for a company of about twenty people starting near zero. Audit
+            firms publish no rate cards, so most cost figures come from practitioners, and each page says so.
+            Where a rule is unsettled or sources conflict, the page says that too.
+          </p>
+        </div>
+        <Callout kind="note" class="ab-callout">
+          Each page shows the date it was last checked against its sources. Rules move: penalties are
+          adjusted for inflation, standards are revised, deadlines are moved.
+        </Callout>
+      </PageSection>
+
+      <PageSection n={3} heading="What this will not tell you">
+        <div class="prose-qrh measure body">
+          <p>
+            This is a reference, not legal advice. Whether a framework binds you turns on facts a page cannot
+            know: where your customers are, what data you hold, and what you have signed. Working the
+            checklist makes the auditor, assessor or counsel faster and cheaper. It does not replace them.
+          </p>
+        </div>
+      </PageSection>
+
+      <PageSection n={4} heading="What this site collects">
+        <div class="prose-qrh measure body">
+          <p>
+            Nothing. No accounts, no email capture, no third-party scripts, no analytics, no cookies. Fonts
+            come from this domain. Checklist progress stays in your browser's local storage and never leaves
+            the device; another device shows the list unticked.
+          </p>
+        </div>
+      </PageSection>
+
+      <PageSection n={5} heading="Reporting an error" id="corrections">
+        <div class="prose-qrh measure body">
+          <p>
+            A wrong number here is worse than no page, because somebody acts on it. Corrections go ahead of
+            everything else. Name the page, quote the sentence, and link the primary source that contradicts
+            it.
+          </p>
+        </div>
+        <a href={`mailto:${SITE.corrections}?subject=${subject}`} class="ab-mail">
+          <span class="t-label ab-mail-k">Corrections</span>
+          <span class="ab-mail-v">{SITE.corrections}</span>
+        </a>
+      </PageSection>
+
+      <PageSection n={6} heading="List of effective pages" id="effective-pages">
+        <p class="measure sub">
+          Every page with the date it was last made current. {frameworks.length}
+          {plural(frameworks.length, 'framework')}, {totalItems} checklist items, {specCount} comparable facts on each page.
+        </p>
+        <div class="lep-wrap">
+          <table class="lep">
+            <thead>
+              <tr>
+                <th scope="col" class="t-label">Page</th>
+                <th scope="col" class="t-label">Framework</th>
+                <th scope="col" class="t-label lep-tab">Tab</th>
+                <th scope="col" class="t-label lep-num">Items</th>
+                <th scope="col" class="t-label lep-num">Reviewed</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                frameworks.map((f) => (
+                  <tr data-sec={f.section}>
+                    <td class="t-code lep-code">{codeOf(f)}</td>
+                    <th scope="row">
+                      <a href={`/${f.slug}`} class="lep-name">
+                        {f.designation}
+                      </a>
+                    </th>
+                    <td class="lep-tab">{SECTIONS[f.section].label}</td>
+                    <td class="t-data lep-num">{itemCount(f)}</td>
+                    <td class="t-data lep-num">
+                      <time datetime={f.reviewed}>{stampDate(f.reviewed)}</time>
+                    </td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </PageSection>
+
+      <PageSection n={7} heading="Record of revisions" id="revisions">
+        <table class="lep rev">
+          <thead>
+            <tr>
+              <th scope="col" class="t-label">Revision</th>
+              <th scope="col" class="t-label">Date</th>
+              <th scope="col" class="t-label">Change</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              REVISIONS.map((r) => (
+                <tr>
+                  <td class="t-code">REV {r.rev}</td>
+                  <td class="t-data">
+                    <time datetime={r.date}>{stampDate(r.date)}</time>
+                  </td>
+                  <td>{r.change}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </PageSection>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .ab {
+    max-width: 82rem;
+    margin-inline: auto;
+    padding: 2.25rem 1rem 0;
+    --margin: 5.5rem;
+  }
+
+  @media (min-width: 640px) {
+    .ab {
+      padding: 3rem 1.5rem 0;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .ab {
+      padding-inline: 2.5rem;
+    }
+  }
+
+  .ab-head {
+    padding-bottom: 3rem;
+  }
+
+  @media (min-width: 900px) {
+    .ab-head {
+      padding-left: var(--margin);
+    }
+  }
+
+  .ab-h {
+    font-size: clamp(3rem, 11vw, 6rem);
+    max-width: 13ch;
+  }
+
+  .ab-intro {
+    margin-top: 1.25rem;
+    max-width: 56ch;
+    font-size: 1.125rem;
+    line-height: 1.6;
+    color: var(--color-ink-2);
+  }
+
+  .ab-body {
+    display: grid;
+    gap: 4rem;
+    max-width: 58rem;
+  }
+
+  .body {
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    color: var(--color-ink-2);
+  }
+
+  .sub {
+    margin-bottom: 1.25rem;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--color-ink-3);
+  }
+
+  :global(.ab-callout) {
+    margin-top: 1.5rem;
+  }
+
+  .ab-mail {
+    margin-top: 1.5rem;
+    display: inline-grid;
+    gap: 0.35rem;
+    padding: 0.9rem 1.1rem 1rem;
+    border: 1px solid var(--color-ink);
+    background: var(--color-card);
+    transition: background-color 140ms ease-out;
+  }
+
+  .ab-mail:active {
+    background: var(--color-sunk);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .ab-mail:hover {
+      background: var(--color-sunk);
+    }
+  }
+
+  .ab-mail-k {
+    color: var(--color-ink-3);
+  }
+
+  .ab-mail-v {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-size: 1.0625rem;
+    color: var(--color-ink);
+    overflow-wrap: anywhere;
+  }
+
+  .lep-wrap {
+    overflow-x: auto;
+  }
+
+  .lep {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    background: var(--color-card);
+  }
+
+  .lep th,
+  .lep td {
+    padding: 0.6rem 0.75rem;
+    border-bottom: 1px solid var(--color-rule);
+    vertical-align: baseline;
+  }
+
+  .lep thead th {
+    color: var(--color-ink-3);
+    border-bottom: 1.5px solid var(--color-ink);
+  }
+
+  .lep tbody th {
+    font-weight: 400;
+  }
+
+  .lep-code {
+    color: var(--sec);
+    white-space: nowrap;
+  }
+
+  .lep-name {
+    font-stretch: 84%;
+    font-weight: 680;
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-decoration-color: var(--color-rule-2);
+    text-underline-offset: 0.2em;
+  }
+
+  .lep-tab {
+    font-size: 0.875rem;
+    color: var(--color-ink-2);
+  }
+
+  .lep-num {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .rev td {
+    font-size: 0.9375rem;
+    color: var(--color-ink-2);
+  }
+
+  @media (max-width: 559px) {
+    .lep-tab {
+      display: none;
+    }
+    .lep th,
+    .lep td {
+      padding-inline: 0.45rem;
+    }
+  }
+</style>

@@ -1,0 +1,297 @@
+---
+/**
+ * Index rows: the frameworks filed behind one tab, each with its condition and
+ * the facts a reader decides on. On wide screens the facts line up in columns
+ * across every row, which turns the index into a comparison as well.
+ */
+import { itemCount, SPEC_LABELS, type Framework, type SpecKey } from '@/data/types';
+import { codeOf } from '@/data/frameworks';
+import { firstSentence } from '@/lib/text';
+
+interface Props {
+  list: Framework[];
+  variant?: 'home' | 'hub';
+}
+
+const { list, variant = 'home' } = Astro.props;
+const keys: SpecKey[] = variant === 'home' ? ['binds', 'timeToFirst', 'externalCost'] : ['binds', 'certifiable', 'timeToFirst', 'externalCost'];
+const short: Partial<Record<SpecKey, string>> = {
+  binds: 'Binding by',
+  timeToFirst: 'First result',
+  externalCost: 'Year one, cash',
+  certifiable: 'Certifiable',
+  renewal: 'Renewal',
+  internalEffort: 'Year one, hours',
+};
+const value = (f: Framework, k: SpecKey) => f.spec.find((r) => r.key === k)?.value ?? 'n/a';
+---
+
+<div class:list={['ix', `ix--${variant}`]}>
+  <div class="ix-cols" aria-hidden="true">
+    <span class="t-label">Page</span>
+    <span class="t-label">Framework</span>
+    <span class="t-label">Applies when</span>
+    {keys.map((k) => <span class="t-label">{short[k] ?? SPEC_LABELS[k]}</span>)}
+  </div>
+  <ol class="ix-list">
+    {
+      list.map((f) => (
+        <li class="ix-row" data-slug={f.slug}>
+          <span class="t-code ix-code">{codeOf(f)}</span>
+          <div class="ix-name">
+            <h3 class="ix-h">
+              <a href={`/${f.slug}`} class="ix-link">
+                {f.designation}
+              </a>
+            </h3>
+            <p class="t-data ix-items">{itemCount(f)} items</p>
+            {variant === 'home' && <span class="t-label ix-tag" data-ix-tag hidden />}
+          </div>
+          <p class="ix-cond">{variant === 'home' ? firstSentence(f.condition) : f.condition}</p>
+          <dl class="ix-facts">
+            {keys.map((k) => (
+              <div class="ix-fact">
+                <dt class="ix-k">{short[k] ?? SPEC_LABELS[k]}</dt>
+                <span class="leader ix-leader" aria-hidden="true" />
+                <dd class="ix-v">{value(f, k)}</dd>
+              </div>
+            ))}
+          </dl>
+        </li>
+      ))
+    }
+  </ol>
+</div>
+
+<style>
+  .ix-cols {
+    display: none;
+  }
+
+  .ix-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: 'code name' 'cond cond' 'facts facts';
+    gap: 0.35rem 0.75rem;
+    padding: 1rem 1rem 1.05rem;
+    border-bottom: 1px solid var(--color-rule);
+    transition: background-color 140ms ease-out;
+  }
+
+  .ix-row:active {
+    background: var(--sec-tint);
+  }
+
+  .ix-row:last-child {
+    border-bottom: 0;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .ix-row:hover {
+    background: var(--sec-tint);
+  }
+  }
+
+  .ix-code {
+    grid-area: code;
+    color: var(--sec);
+    padding-top: 0.35rem;
+  }
+
+  .ix-name {
+    grid-area: name;
+  }
+
+  .ix-name {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.2rem 0.75rem;
+  }
+
+  .ix-h {
+    font-stretch: 70%;
+    font-weight: 760;
+    font-size: 1.625rem;
+    line-height: 1;
+    letter-spacing: -0.005em;
+    text-transform: uppercase;
+    color: var(--color-ink);
+  }
+
+  /* The whole row opens the page; the link stays the accessible name. */
+  .ix-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .ix-link:focus-visible {
+    outline: none;
+  }
+
+  .ix-link:focus-visible::after {
+    outline: 2px solid var(--color-ink);
+    outline-offset: -2px;
+  }
+
+  .ix-items {
+    color: var(--color-ink-3);
+  }
+
+  /* Set by the scope finder: matched rows carry how they bind, the rest
+     step back. */
+  .ix-row {
+    transition:
+      background-color 140ms ease-out,
+      opacity 240ms var(--ease-out);
+  }
+
+  :global([data-scoped]) .ix-row:not([data-match]) {
+    opacity: 0.4;
+  }
+
+  .ix-tag {
+    align-self: center;
+    padding: 0.3rem 0.45rem 0.25rem;
+    font-size: 0.5625rem;
+    white-space: nowrap;
+    color: var(--sec);
+    border: 1px solid var(--sec);
+    border-radius: 2px;
+    animation: ix-tag-in 260ms var(--ease-out);
+  }
+
+  .ix-tag[data-how='law'],
+  .ix-tag[data-how='cards'] {
+    background: var(--sec);
+    color: var(--color-card);
+  }
+
+  .ix-tag[data-how='often'],
+  .ix-tag[data-how='organiser'] {
+    border-style: dashed;
+  }
+
+  @keyframes ix-tag-in {
+    from {
+      opacity: 0;
+      transform: scale(0.85);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .ix-tag {
+      align-self: flex-start;
+    }
+  }
+
+  .ix-cond {
+    grid-area: cond;
+  }
+
+  .ix-facts {
+    grid-area: facts;
+  }
+
+  @media (min-width: 640px) {
+    .ix-row {
+      grid-template-columns: 3.75rem minmax(0, 1fr);
+      grid-template-areas: 'code name' '. cond' '. facts';
+    }
+  }
+
+  .ix-cond {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--color-ink-2);
+    max-width: 64ch;
+  }
+
+  .ix-facts {
+    margin-top: 0.35rem;
+    display: grid;
+    gap: 0.15rem;
+  }
+
+  .ix-fact {
+    display: flex;
+    align-items: baseline;
+  }
+
+  .ix-k {
+    flex-shrink: 0;
+    font-size: 0.8125rem;
+    color: var(--color-ink-3);
+  }
+
+  .ix-leader {
+    margin-inline: 0.45rem;
+  }
+
+  .ix-v {
+    text-align: right;
+    font-stretch: 86%;
+    font-weight: 650;
+    font-size: 0.9375rem;
+    line-height: 1.3;
+    color: var(--color-ink);
+  }
+
+  @media (min-width: 1024px) {
+    .ix--home {
+      --cols: 4.25rem 10.5rem minmax(0, 1fr) 10rem 7.5rem 8.5rem;
+    }
+    .ix--hub {
+      --cols: 4.25rem 10.5rem minmax(0, 1fr) 10rem 7rem 7.5rem 8.5rem;
+    }
+
+    .ix-cols {
+      display: grid;
+      grid-template-columns: var(--cols);
+      gap: 1rem;
+      padding: 0.7rem 1.25rem 0.55rem;
+      border-bottom: 1.5px solid var(--color-ink);
+      color: var(--color-ink-3);
+    }
+
+    .ix-row {
+      grid-template-columns: var(--cols);
+      grid-template-areas: none;
+      gap: 1rem;
+      padding: 1.05rem 1.25rem 1.1rem;
+      align-items: baseline;
+    }
+
+    .ix-name {
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .ix-code,
+    .ix-name,
+    .ix-cond,
+    .ix-facts {
+      grid-area: auto;
+    }
+
+    .ix-facts {
+      display: contents;
+    }
+
+    .ix-fact {
+      display: block;
+    }
+
+    .ix-k,
+    .ix-leader {
+      display: none;
+    }
+
+    .ix-v {
+      text-align: left;
+      font-size: 0.9375rem;
+    }
+  }
+</style>

@@ -1,0 +1,645 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import RangeChart from '@/components/RangeChart.astro';
+import Share from '@/components/Share.astro';
+import { frameworks, inSection, codeOf } from '@/data/frameworks';
+import { SECTIONS, SECTION_ORDER, SPEC_LABELS, itemCount, type SpecKey, type Framework } from '@/data/types';
+import { SITE, abs } from '@/lib/site';
+import { numberWord } from '@/lib/text';
+import { costRange, monthsRange, specValue } from '@/lib/ranges';
+
+/**
+ * The comparison exists because the schema guarantees it can: the same nine
+ * facts, in the same order, on every page.
+ */
+const keys = Object.keys(SPEC_LABELS) as SpecKey[];
+const specWord = numberWord(keys.length);
+const title = `Compliance frameworks compared: all ${frameworks.length} side by side | ${SITE.name}`;
+const description =
+  'SOC 2, ISO 27001, GDPR, HIPAA, PCI DSS and more, compared on what makes each binding, whether you can be certified, time to first result, and cost.';
+
+const pairA = frameworks.find((f) => f.slug === 'soc-2') ?? frameworks[0]!;
+const pairB = frameworks.find((f) => f.slug === 'iso-27001') ?? frameworks[1]!;
+const row = (f: Framework, k: SpecKey) => f.spec.find((r) => r.key === k);
+const all = Object.fromEntries(
+  frameworks.map((f) => [
+    f.slug,
+    { d: f.designation, c: codeOf(f), s: f.section, i: itemCount(f), v: keys.map((k) => [row(f, k)?.value ?? '', row(f, k)?.note ?? '']) },
+  ]),
+);
+
+const timeRows = frameworks.map((f) => ({ f, r: monthsRange(specValue(f, 'timeToFirst')), text: specValue(f, 'timeToFirst') }));
+const costRows = frameworks.map((f) => ({ f, r: costRange(specValue(f, 'externalCost')), text: specValue(f, 'externalCost') }));
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: 'Compliance framework comparison',
+    description,
+    url: abs('/compare'),
+    inLanguage: 'en',
+    isPartOf: { '@type': 'WebSite', name: SITE.name, url: SITE.url },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Index', item: SITE.url },
+      { '@type': 'ListItem', position: 2, name: 'Compare', item: abs('/compare') },
+    ],
+  },
+];
+---
+
+<BaseLayout title={title} description={description} path="/compare" tab="compare" jsonLd={jsonLd} crumbs={[{ label: 'Compare' }]}>
+  <div class="cmp">
+    <header class="cmp-head">
+      <h1 class="t-display cmp-h">Compare all {frameworks.length}</h1>
+      <div class="cmp-intro">
+        <p>
+          The same {specWord} facts open every framework page, in the same order. Costs and timelines are
+          ranges for about twenty people starting near zero. A second framework costs less, because the
+          evidence you already collect counts toward both.
+        </p>
+      </div>
+    </header>
+
+    <!-- ---- Two at a time --------------------------------------------- -->
+    <section class="pair" aria-labelledby="pair-h" data-pair data-all={JSON.stringify(all)} data-a={pairA.slug} data-b={pairB.slug}>
+      <div class="pair-top">
+        <h2 id="pair-h" class="t-head pair-h">Two side by side</h2>
+        <div class="pair-pick js-only">
+          {
+            (['a', 'b'] as const).map((side) => (
+              <label class="pair-sel">
+                <span class="t-label">{side === 'a' ? 'Left' : 'Right'}</span>
+                <select data-pick={side} aria-label={side === 'a' ? 'Left framework' : 'Right framework'}>
+                  {SECTION_ORDER.map((k) => (
+                    <optgroup label={SECTIONS[k].label}>
+                      {inSection(k).map((f) => (
+                        <option value={f.slug} selected={(side === 'a' ? pairA : pairB).slug === f.slug}>
+                          {f.designation}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ))}
+                </select>
+              </label>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="pair-sheet">
+        <div class="pair-row pair-row--names">
+          <span class="t-label pair-k">Fact</span>
+          {
+            [pairA, pairB].map((f, i) => (
+              <a href={`/${f.slug}`} class="pair-name" data-sec={f.section} data-name={i === 0 ? 'a' : 'b'}>
+                <span class="t-code pair-code" data-code>{codeOf(f)}</span>
+                <span class="pair-des" data-des>{f.designation}</span>
+              </a>
+            ))
+          }
+        </div>
+        {
+          keys.map((k, n) => (
+            <div class="pair-row">
+              <p class="pair-k">
+                <span class="t-code pair-n">{n + 1}</span>
+                {SPEC_LABELS[k]}
+              </p>
+              {[pairA, pairB].map((f, i) => (
+                <div class="pair-v" data-cell={`${i === 0 ? 'a' : 'b'}-${n}`}>
+                  <p class="pair-val">{row(f, k)?.value}</p>
+                  <p class="pair-note">{row(f, k)?.note ?? ''}</p>
+                </div>
+              ))}
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- ---- Time and money at a glance --------------------------------- -->
+    <section class="charts" aria-labelledby="charts-h">
+      <h2 id="charts-h" class="t-head charts-h">Time and money, all {frameworks.length} at once</h2>
+      <div class="charts-grid">
+        <RangeChart
+          id="rc-time"
+          title={SPEC_LABELS.timeToFirst}
+          unit="Months, from a standing start"
+          rows={timeRows}
+          scale="linear"
+          min={0}
+          max={24}
+          ticks={[
+            { v: 0, label: '0' },
+            { v: 6, label: '6' },
+            { v: 12, label: '12' },
+            { v: 18, label: '18' },
+            { v: 24, label: '24' },
+          ]}
+          note="A faded tail marks a range that starts in days, not months."
+        />
+        <RangeChart
+          id="rc-cost"
+          title={SPEC_LABELS.externalCost}
+          unit="US dollars, log scale"
+          rows={costRows}
+          scale="log"
+          min={1000}
+          max={3000000}
+          ticks={[
+            { v: 1000, label: '$1k' },
+            { v: 10000, label: '$10k' },
+            { v: 100000, label: '$100k' },
+            { v: 1000000, label: '$1m' },
+          ]}
+          note="The scale is logarithmic: each gridline is ten times the last. A faded tail marks a range that starts below $1k or has no stated top."
+        />
+      </div>
+    </section>
+
+    <!-- ---- The whole sheet --------------------------------------------- -->
+    <section class="sheet" aria-labelledby="sheet-h">
+      <div class="sheet-top">
+        <h2 id="sheet-h" class="t-head sheet-h">The whole sheet</h2>
+        <p class="t-label sheet-hint">Scroll the table sideways</p>
+      </div>
+      <div class="sheet-scroll" tabindex="0" role="region" aria-label="All frameworks against all nine facts. Scrolls sideways.">
+        <table class="mx">
+          <caption class="sr-only">
+            Every framework compared on the nine facts each page opens with.
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col" class="mx-first t-label">Framework</th>
+              {keys.map((k) => <th scope="col" class="t-label">{SPEC_LABELS[k]}</th>)}
+            </tr>
+          </thead>
+          {
+            SECTION_ORDER.map((s) => (
+              <tbody data-sec={s}>
+                <tr class="mx-group">
+                  <th scope="rowgroup" colspan={keys.length + 1}>
+                    <span class="mx-group-tab">{SECTIONS[s].label}</span>
+                  </th>
+                </tr>
+                {inSection(s).map((f) => (
+                  <tr>
+                    <th scope="row" class="mx-first">
+                      <a href={`/${f.slug}`} class="mx-name">
+                        <span class="t-code mx-code">{codeOf(f)}</span>
+                        <span class="mx-des">{f.designation}</span>
+                      </a>
+                    </th>
+                    {keys.map((k) => (
+                      <td>{specValue(f, k)}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            ))
+          }
+        </table>
+      </div>
+    </section>
+
+    <div class="cmp-share" data-print="hide">
+      <Share url={abs('/compare')} title={`Compliance frameworks compared: all ${frameworks.length} side by side`} text="The nine facts for every framework a SaaS company gets asked for, on one sheet." />
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .cmp {
+    max-width: 90rem;
+    margin-inline: auto;
+    padding: 2.25rem 1rem 0;
+  }
+
+  @media (min-width: 640px) {
+    .cmp {
+      padding: 3rem 1.5rem 0;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .cmp {
+      padding-inline: 2.5rem;
+    }
+  }
+
+  .cmp-head {
+    display: grid;
+    gap: 1.5rem;
+    padding-bottom: 2.5rem;
+  }
+
+  @media (min-width: 1024px) {
+    .cmp-head {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: end;
+      gap: 3rem;
+    }
+  }
+
+  .cmp-h {
+    font-size: clamp(3.25rem, 12vw, 6rem);
+  }
+
+  .cmp-intro p {
+    max-width: 58ch;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    color: var(--color-ink-2);
+  }
+
+  /* ---- Pair ------------------------------------------------------------ */
+  .pair-top,
+  .sheet-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--color-ink);
+    margin-bottom: 1.25rem;
+  }
+
+  .pair-h,
+  .sheet-h,
+  .charts-h {
+    font-size: 1.75rem;
+  }
+
+  .pair-pick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .pair-sel {
+    display: grid;
+    gap: 0.3rem;
+    color: var(--color-ink-3);
+  }
+
+  .pair-sel select {
+    appearance: none;
+    -webkit-appearance: none;
+    min-width: 11rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 2.25rem 0.5rem 0.75rem;
+    border: 1px solid var(--color-ink);
+    border-radius: 2px;
+    background:
+      linear-gradient(45deg, transparent 50%, var(--color-ink) 50%) calc(100% - 1.05rem) 52% / 0.35rem 0.35rem no-repeat,
+      linear-gradient(135deg, var(--color-ink) 50%, transparent 50%) calc(100% - 0.7rem) 52% / 0.35rem 0.35rem no-repeat,
+      var(--color-card);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--color-ink);
+    cursor: pointer;
+  }
+
+  .pair-sheet {
+    background: var(--color-card);
+    border: 1px solid var(--color-rule-2);
+  }
+
+  .pair-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0.4rem 1rem;
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .pair-row:last-child {
+    border-bottom: 0;
+  }
+
+  .pair-k {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    color: var(--color-ink-2);
+  }
+
+  .pair-n {
+    color: var(--color-ink-3);
+    font-size: 0.6875rem;
+  }
+
+  .pair-row--names {
+    position: sticky;
+    top: 3.25rem;
+    z-index: 2;
+    background: var(--color-card);
+    border-bottom: 1.5px solid var(--color-ink);
+    align-items: end;
+  }
+
+  .pair-row--names .pair-k {
+    display: none;
+  }
+
+  .pair-name {
+    display: grid;
+    gap: 0.2rem;
+    padding-top: 0.2rem;
+    border-top: 3px solid var(--sec);
+  }
+
+  .pair-code {
+    color: var(--sec);
+    font-size: 0.6875rem;
+  }
+
+  .pair-des {
+    font-stretch: 66%;
+    font-weight: 760;
+    font-size: 1.75rem;
+    line-height: 0.95;
+    text-transform: uppercase;
+    color: var(--color-ink);
+  }
+
+  .pair-v.is-new,
+  .pair-name.is-new {
+    animation: pair-in 280ms var(--ease-out);
+  }
+
+  @keyframes pair-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+
+  .pair-val {
+    font-stretch: 84%;
+    font-weight: 680;
+    font-size: 1.0625rem;
+    line-height: 1.25;
+    color: var(--color-ink);
+  }
+
+  .pair-note {
+    margin-top: 0.25rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--color-ink-3);
+  }
+
+  .pair-note:empty {
+    display: none;
+  }
+
+  @media (min-width: 900px) {
+    .pair-row {
+      grid-template-columns: 14rem minmax(0, 1fr) minmax(0, 1fr);
+      gap: 1.75rem;
+      padding: 0.9rem 1.25rem;
+    }
+    .pair-k {
+      grid-column: auto;
+      padding-top: 0.15rem;
+    }
+    .pair-row--names .pair-k {
+      display: flex;
+    }
+    .pair-des {
+      font-size: 2.25rem;
+    }
+  }
+
+  /* ---- Charts ------------------------------------------------------------ */
+  .charts {
+    margin-top: 4.5rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--color-ink);
+  }
+
+  .charts-grid {
+    margin-top: 1.5rem;
+    display: grid;
+    gap: 3rem;
+  }
+
+  @media (min-width: 1100px) {
+    .charts-grid {
+      grid-template-columns: 1fr 1fr;
+      gap: 3.5rem;
+    }
+  }
+
+  /* ---- Sheet --------------------------------------------------------- */
+  .sheet {
+    margin-top: 4.5rem;
+  }
+
+  .sheet-hint {
+    color: var(--color-ink-3);
+  }
+
+  @media (min-width: 1600px) {
+    .sheet-hint {
+      display: none;
+    }
+  }
+
+  .sheet-scroll {
+    overflow-x: auto;
+    background: var(--color-card);
+    border: 1px solid var(--color-rule-2);
+    scrollbar-width: thin;
+    overscroll-behavior-x: contain;
+  }
+
+  .mx {
+    width: 100%;
+    min-width: 76rem;
+    border-collapse: separate;
+    border-spacing: 0;
+    text-align: left;
+  }
+
+  .mx thead th {
+    position: sticky;
+    top: 0;
+    padding: 0.75rem 0.9rem 0.6rem;
+    border-bottom: 1.5px solid var(--color-ink);
+    background: var(--color-card);
+    color: var(--color-ink-3);
+    vertical-align: bottom;
+    white-space: normal;
+    min-width: 7.5rem;
+  }
+
+  .mx td {
+    padding: 0.75rem 0.9rem;
+    border-bottom: 1px solid var(--color-rule);
+    font-stretch: 86%;
+    font-weight: 600;
+    font-size: 0.875rem;
+    line-height: 1.35;
+    color: var(--color-ink);
+    vertical-align: top;
+  }
+
+  .mx-first {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--color-card);
+    min-width: 11rem;
+    padding: 0.7rem 0.9rem;
+    border-bottom: 1px solid var(--color-rule);
+    border-right: 1px solid var(--color-rule);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  thead .mx-first {
+    z-index: 3;
+  }
+
+  .mx-name {
+    display: flex;
+    align-items: baseline;
+    gap: 0.55rem;
+  }
+
+  .mx-code {
+    color: var(--sec);
+    font-size: 0.6875rem;
+  }
+
+  .mx-des {
+    font-stretch: 72%;
+    font-weight: 760;
+    font-size: 1.125rem;
+    text-transform: uppercase;
+    line-height: 1.1;
+    color: var(--color-ink);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .mx-name:hover .mx-des {
+      text-decoration: underline;
+      text-decoration-color: var(--sec);
+      text-underline-offset: 0.18em;
+    }
+    .mx tbody tr:not(.mx-group):hover td,
+    .mx tbody tr:not(.mx-group):hover .mx-first {
+      background: var(--color-sunk);
+    }
+  }
+
+  .mx-group th {
+    padding: 1rem 0.9rem 0;
+    border-bottom: 3px solid var(--sec);
+    background: var(--color-card);
+    position: sticky;
+    left: 0;
+  }
+
+  .mx-group-tab {
+    display: inline-block;
+    padding: 0.35rem 0.7rem 0.3rem;
+    background: var(--sec);
+    color: var(--color-card);
+    border-radius: 3px 3px 0 0;
+    font-stretch: 88%;
+    font-weight: 700;
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .cmp-share {
+    margin-top: 4rem;
+    max-width: 46rem;
+  }
+</style>
+
+<script>
+  type Entry = { d: string; c: string; s: string; i: number; v: [string, string][] };
+  const root = document.querySelector<HTMLElement>('[data-pair]');
+  if (root) {
+    const all = JSON.parse(root.dataset.all ?? '{}') as Record<string, Entry>;
+    const pick = { a: root.dataset.a ?? '', b: root.dataset.b ?? '' };
+    const params = new URLSearchParams(location.search);
+    for (const side of ['a', 'b'] as const) {
+      const want = params.get(side);
+      if (want && all[want]) pick[side] = want;
+    }
+
+    const paint = (side: 'a' | 'b') => {
+      const e = all[pick[side]];
+      if (!e) return;
+      const name = root.querySelector<HTMLAnchorElement>(`[data-name="${side}"]`);
+      if (name) {
+        name.href = `/${pick[side]}`;
+        name.dataset.sec = e.s;
+        name.querySelector('[data-code]')!.textContent = e.c;
+        name.querySelector('[data-des]')!.textContent = e.d;
+      }
+      e.v.forEach(([value, note], n) => {
+        const cell = root.querySelector(`[data-cell="${side}-${n}"]`);
+        if (!cell) return;
+        cell.querySelector('.pair-val')!.textContent = value;
+        cell.querySelector('.pair-note')!.textContent = note;
+      });
+      const sel = root.querySelector<HTMLSelectElement>(`[data-pick="${side}"]`);
+      if (sel && sel.value !== pick[side]) sel.value = pick[side];
+    };
+
+    // The pair also stands out of the two range charts below.
+    const mark = () => {
+      document.querySelectorAll<HTMLElement>('.rc-rows').forEach((list) => {
+        list.dataset.hasPick = '';
+        list.querySelectorAll<HTMLElement>('li[data-slug]').forEach((li) => {
+          const side = li.dataset.slug === pick.a ? 'A' : li.dataset.slug === pick.b ? 'B' : '';
+          if (side) li.dataset.picked = side;
+          else delete li.dataset.picked;
+          const tag = li.querySelector<HTMLElement>('[data-rc-pick]');
+          if (tag) tag.textContent = side;
+        });
+      });
+    };
+
+    // A changed column flashes in, so the eye finds what moved.
+    const flash = (side: 'a' | 'b') => {
+      root.querySelectorAll<HTMLElement>(`[data-cell^="${side}-"], [data-name="${side}"]`).forEach((el) => {
+        el.classList.remove('is-new');
+        void el.offsetWidth;
+        el.classList.add('is-new');
+      });
+    };
+
+    paint('a');
+    paint('b');
+    mark();
+    root.querySelectorAll<HTMLSelectElement>('[data-pick]').forEach((sel) => {
+      sel.addEventListener('change', () => {
+        const side = sel.dataset.pick as 'a' | 'b';
+        pick[side] = sel.value;
+        paint(side);
+        mark();
+        flash(side);
+        // The pair is part of the address, so a comparison can be sent on.
+        const q = new URLSearchParams({ a: pick.a, b: pick.b });
+        history.replaceState(null, '', `${location.pathname}?${q}`);
+      });
+    });
+  }
+</script>

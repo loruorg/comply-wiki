@@ -1,0 +1,66 @@
+---
+import Figure from '@/components/Figure.astro';
+import { SECTIONS } from '@/data/types';
+import { bySlug } from '@/data/frameworks';
+import { buildPress } from './build';
+import type { PressText } from './live';
+
+interface Props {
+  n: number;
+}
+
+const { n } = Astro.props;
+
+// The plate on the casting says whose press it is, in the tab's own words.
+const plate = /accredited firm/i.exec(SECTIONS.attest.blurb)?.[0];
+if (!plate) throw new Error('SealPress: plate text not found in the attestations blurb');
+
+const issuer = (slug: string) => {
+  const v = bySlug.get(slug)?.spec.find((r) => r.key === 'issuer')?.value;
+  if (!v) throw new Error(`SealPress: no issuer for ${slug}`);
+  return v.charAt(0).toLowerCase() + v.slice(1);
+};
+const soc = issuer('soc-2');
+const iso = issuer('iso-27001');
+
+const { svg } = buildPress(n, plate);
+
+const text: PressText = {
+  up: 'Lever up · sheet in the throat',
+  pressing: 'Pressing · {n} mm to contact',
+  releasing: 'Lever up · {n} mm open',
+  closed: 'Dies closed · sealing',
+  empty: 'Dies closed · no sheet',
+  sealed: 'Sealed · report issued',
+  feed: 'New sheet · into the throat',
+  sayPressing: 'Pressing the lever.',
+  sayClosed: 'Dies closed on the sheet.',
+  sayEmpty: 'Dies closed with no sheet in the throat.',
+  saySealed: 'Sealed. The report carries the firm’s seal.',
+  sayFeed: 'A new sheet goes into the throat.',
+  sayUp: 'Lever up. Sheet in the throat.',
+};
+---
+
+<Figure
+  n={n}
+  kind="press"
+  title="The seal press"
+  hint="Pull the lever down, or press Space"
+  readout={text.sealed}
+  label="Desk seal press with the outside firm’s dies. Hold Space or the down arrow to pull the lever, the up arrow to let it go, Enter for one full press."
+  cfg={JSON.stringify(text)}
+  size="hero"
+  zoom={1}
+>
+  <Fragment set:html={svg} />
+  <Fragment slot="caption">
+    An outside firm examines you and puts its name to the result: {soc} issues the SOC 2 opinion, {iso} the ISO 27001
+    certificate. A bridge letter signed by your own management carries no third-party assurance.
+  </Fragment>
+</Figure>
+
+<script>
+  import { mountAll } from './live';
+  mountAll();
+</script>

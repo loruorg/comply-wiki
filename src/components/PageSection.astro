@@ -1,0 +1,87 @@
+---
+/**
+ * A numbered section of a handbook page. The number hangs in the margin in the
+ * tab's colour, so it reads as a reference (section 4 is the checklist on
+ * every page) rather than as decoration, and the heading starts on the text
+ * edge.
+ */
+interface Props {
+  n: number | string;
+  heading: string;
+  id?: string;
+  class?: string;
+}
+
+const { n, heading, id, class: className } = Astro.props;
+---
+
+<section id={id} class:list={['ps', className]}>
+  <h2 class="ps-h">
+    <span class="ps-n" aria-hidden="true">{n}</span>
+    <span class="t-head ps-t">{heading}</span>
+  </h2>
+  <div class="ps-body">
+    <slot />
+  </div>
+</section>
+
+<style>
+  .ps {
+    scroll-margin-top: 5rem;
+    min-width: 0;
+  }
+
+  .ps-body {
+    min-width: 0;
+  }
+
+  .ps-h {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    padding-top: 0.9rem;
+    margin-bottom: 1.4rem;
+    border-top: 1px solid var(--color-ink);
+  }
+
+  .ps-n {
+    font-stretch: 62%;
+    font-weight: 780;
+    font-size: 1.875rem;
+    line-height: 0.8;
+    color: var(--sec);
+    font-variant-numeric: tabular-nums;
+    min-width: 1.1ch;
+  }
+
+  .ps-t {
+    font-size: 1.5rem;
+    color: var(--color-ink);
+  }
+
+  @media (min-width: 640px) {
+    .ps-t {
+      font-size: 1.75rem;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .ps {
+      display: grid;
+      grid-template-columns: var(--margin, 5.5rem) minmax(0, 1fr);
+    }
+    .ps-h {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: subgrid;
+      gap: 0;
+    }
+    .ps-n {
+      font-size: 3.25rem;
+      line-height: 0.74;
+    }
+    .ps-body {
+      grid-column: 2;
+    }
+  }
+</style>

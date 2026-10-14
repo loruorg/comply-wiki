@@ -1,0 +1,130 @@
+---
+import { SPEC_LABELS, type SpecRow } from '@/data/types';
+import { frameworks } from '@/data/frameworks';
+
+interface Props {
+  rows: SpecRow[];
+}
+
+const { rows } = Astro.props;
+---
+
+<!--
+  The head-matter table. The same nine facts, in the same order, on every page:
+  a reader who has seen one can find the same fact on any other without hunting,
+  and two frameworks laid side by side line up row for row.
+-->
+<div class="spec">
+  <div class="spec-cap">
+    <p class="t-label spec-cap-t">The nine facts</p>
+    <a href="/compare" class="t-label spec-cap-a">Same nine on all {frameworks.length} pages · compare</a>
+  </div>
+  <dl class="spec-grid">
+    {
+      rows.map((row, i) => (
+        <div class="spec-row">
+          <div class="spec-line">
+            <dt class="spec-k">
+              <span class="t-code spec-i" aria-hidden="true">{i + 1}</span>
+              {SPEC_LABELS[row.key]}
+            </dt>
+            <span class="leader" aria-hidden="true" />
+            <dd class="spec-v">{row.value}</dd>
+          </div>
+          {row.note && <p class="spec-note">{row.note}</p>}
+        </div>
+      ))
+    }
+  </dl>
+</div>
+
+<style>
+  .spec-cap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 1.5px solid var(--color-ink);
+  }
+
+  .spec-cap-t {
+    color: var(--color-ink);
+  }
+
+  .spec-cap-a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin-block: -0.9rem;
+    color: var(--color-ink-3);
+    transition: color 140ms ease-out;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .spec-cap-a:hover {
+    color: var(--sec);
+  }
+  }
+
+  .spec-grid {
+    display: grid;
+  }
+
+  @media (min-width: 760px) {
+    .spec-grid {
+      grid-template-columns: 1fr 1fr;
+      column-gap: 2.25rem;
+    }
+  }
+
+  .spec-row {
+    padding: 0.7rem 0 0.75rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .spec-line {
+    display: flex;
+    align-items: baseline;
+  }
+
+  .spec-k {
+    display: flex;
+    align-items: baseline;
+    gap: 0.55rem;
+    flex-shrink: 0;
+    font-size: 0.875rem;
+    line-height: 1.35;
+    color: var(--color-ink-2);
+  }
+
+  .spec-i {
+    color: var(--color-ink-3);
+    font-size: 0.6875rem;
+    min-width: 1ch;
+  }
+
+  .spec-line .leader {
+    margin-inline: 0.5rem;
+  }
+
+  .spec-v {
+    flex-shrink: 1;
+    min-width: 0;
+    text-align: right;
+    font-stretch: 84%;
+    font-weight: 680;
+    font-size: 1rem;
+    line-height: 1.25;
+    color: var(--color-ink);
+  }
+
+  .spec-note {
+    margin-top: 0.3rem;
+    padding-left: 1.4rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--color-ink-3);
+  }
+</style>

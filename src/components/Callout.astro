@@ -1,0 +1,84 @@
+---
+import type { Severity } from '@/data/types';
+
+interface Props {
+  kind: Severity;
+  title?: string;
+  class?: string;
+}
+
+const { kind, title, class: className } = Astro.props;
+
+/**
+ * Aviation's three steps, used honestly. WARNING is legal or financial
+ * exposure. CAUTION is an expensive mistake people actually make. NOTE is a
+ * clarification. Printed manuals set these as a ruled block with the word in
+ * capitals, never as an icon.
+ */
+const word: Record<Severity, string> = { warning: 'Warning', caution: 'Caution', note: 'Note' };
+---
+
+<aside class:list={['co', `co--${kind}`, className]} role={kind === 'warning' ? 'note' : undefined}>
+  <p class="co-head">
+    <span class="t-response co-word">{word[kind]}</span>
+    {title && <span class="co-title">{title}</span>}
+  </p>
+  <div class="prose-qrh co-body">
+    <slot />
+  </div>
+</aside>
+
+<style>
+  .co {
+    --c: var(--color-note);
+    --g: oklch(0.45 0.05 250 / 0.05);
+    background: var(--g);
+    border-top: 2px solid var(--c);
+    padding: 0.85rem 1rem 0.95rem;
+  }
+
+  .co--warning {
+    --c: var(--color-warning);
+    --g: oklch(0.47 0.19 27 / 0.05);
+  }
+
+  .co--caution {
+    --c: var(--color-caution);
+    --g: oklch(0.46 0.11 62 / 0.055);
+  }
+
+  .co-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.2rem 0.75rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .co-word {
+    color: var(--c);
+    font-size: 0.9375rem;
+    letter-spacing: 0.06em;
+  }
+
+  .co-title {
+    font-stretch: 92%;
+    font-weight: 650;
+    font-size: 1rem;
+    line-height: 1.35;
+    color: var(--color-ink);
+  }
+
+  .co-body {
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--color-ink-2);
+    max-width: 66ch;
+  }
+
+  @media (min-width: 640px) {
+    .co {
+      padding: 0.95rem 1.25rem 1.05rem;
+    }
+  }
+</style>

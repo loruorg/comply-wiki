@@ -1,0 +1,543 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Divider from '@/components/Divider.astro';
+import FrameworkIndex from '@/components/FrameworkIndex.astro';
+import CardFile from '@/figures/cabinet/CardFile.astro';
+import Finder from '@/components/Finder.astro';
+import { frameworks, inSection, latestReview, codeOf } from '@/data/frameworks';
+import { SECTION_ORDER, SPEC_LABELS, itemCount } from '@/data/types';
+import { SITE, abs, stampDate } from '@/lib/site';
+import { capitalise, numberWord, plural } from '@/lib/text';
+
+const totalItems = frameworks.reduce((n, f) => n + itemCount(f), 0);
+const countWord = capitalise(numberWord(frameworks.length));
+const specWord = numberWord(Object.keys(SPEC_LABELS).length);
+const reviewed = latestReview();
+const soc2 = frameworks.find((f) => f.slug === 'soc-2');
+const specimen = soc2?.procedures.find((p) => p.id === 'access-control')?.items.slice(0, 3) ?? [];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: SITE.name,
+    url: SITE.url,
+    description: SITE.description,
+    inLanguage: 'en',
+    publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url, logo: { '@type': 'ImageObject', url: abs('/icon-512.png') } },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'Compliance frameworks for SaaS companies',
+    numberOfItems: frameworks.length,
+    itemListElement: frameworks.map((f, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: f.designation,
+      url: abs(`/${f.slug}`),
+    })),
+  },
+];
+
+const anatomy: [string, string][] = [
+  ['Condition', 'One sentence that says whether the page is yours.'],
+  ['The nine facts', `The same ${specWord} facts in the same order, so pages line up.`],
+  ['What it is', 'The framework in plain language.'],
+  ['Does it apply to you', 'The full test, the triggers and the carve-outs.'],
+  ['Memory items', 'The few things to know before anything else.'],
+  ['The checklist', 'Each thing that must exist and the state it must be in.'],
+  ['If it goes wrong', 'Procedures that run on a clock.'],
+  ['What it costs', 'Cash and hours for a company of about twenty people.'],
+  ['What gets flagged', 'What assessors and regulators actually find.'],
+  ['Where this comes from', 'Primary sources, with the date they were checked.'],
+];
+---
+
+<BaseLayout title={`${SITE.title} | ${SITE.name}`} description={SITE.description} path="/" tab="index" jsonLd={jsonLd} crumbs={[{ label: 'Index' }]}>
+  <div class="home">
+    <!-- ---- Cover --------------------------------------------------------- -->
+    <section class="cover" aria-labelledby="cover-h">
+      <div class="cover-text">
+        <h1 id="cover-h" class="cover-h">
+          <span class="t-display cover-title">Compliance<br />quick reference<br />handbook</span>
+          <span class="t-lead cover-for">for SaaS companies</span>
+        </h1>
+        <p class="cover-thesis">
+          {countWord} {plural(frameworks.length, 'framework')} SaaS companies get asked for, each in the same
+          order: does it bind you, the full checklist, the cost, and what assessors flag. Every claim cites
+          the statute, standard or agency behind it.
+        </p>
+        <dl class="record">
+          <div class="record-row">
+            <dt>Frameworks</dt>
+            <span class="leader" aria-hidden="true"></span>
+            <dd>{frameworks.length}</dd>
+          </div>
+          <div class="record-row">
+            <dt>Checklist items</dt>
+            <span class="leader" aria-hidden="true"></span>
+            <dd>{totalItems}</dd>
+          </div>
+          <div class="record-row">
+            <dt>Last reviewed</dt>
+            <span class="leader" aria-hidden="true"></span>
+            <dd><time datetime={reviewed}>{stampDate(reviewed)}</time></dd>
+          </div>
+          <div class="record-row">
+            <dt>Price, account</dt>
+            <span class="leader" aria-hidden="true"></span>
+            <dd>Free, none</dd>
+          </div>
+        </dl>
+      </div>
+      <div class="cover-fig">
+        <CardFile n={1} />
+      </div>
+    </section>
+
+    <!-- ---- Which pages are yours ---------------------------------------- -->
+    <Finder />
+
+    <!-- ---- The index: one divider per tab --------------------------------- -->
+    <section class="index" aria-labelledby="index-h" data-scope-target>
+      <div class="index-head">
+        <h2 id="index-h" class="t-head index-h">Index</h2>
+        <p class="index-note">Filed by what makes each one binding. The columns are the same facts every page opens with.</p>
+      </div>
+      <div class="dividers">
+        {
+          SECTION_ORDER.map((key) => (
+            <Divider section={key} level="h3" count={inSection(key).length}>
+              <FrameworkIndex list={inSection(key)} />
+            </Divider>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- ---- How a page reads ---------------------------------------------- -->
+    <section class="read" aria-labelledby="read-h">
+      <div class="read-text">
+        <h2 id="read-h" class="t-head read-h">Read one page and you can read them all</h2>
+        <div class="prose-qrh read-prose">
+          <p>
+            Every page uses one structure, taken from the handbook a flight crew opens when something goes
+            wrong. Nothing is gated: the full checklist is on the page.
+          </p>
+        </div>
+        <ol class="anatomy">
+          {
+            anatomy.map(([k, v], i) => (
+              <li class="anatomy-row">
+                <span class="t-code anatomy-n">{i < 2 ? (i === 0 ? 'C' : 'F') : i - 1}</span>
+                <span class="anatomy-k">{k}</span>
+                <span class="anatomy-v">{v}</span>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+
+      {
+        soc2 && (
+          <figure class="specimen" data-sec="attest">
+            <div class="specimen-sheet">
+              <p class="t-code specimen-code">{codeOf(soc2)} · 4.2</p>
+              <p class="t-sub specimen-title">Access control</p>
+              <ul class="specimen-items">
+                {specimen.map((it) => (
+                  <li class="specimen-item">
+                    <span class="specimen-box" aria-hidden="true" />
+                    <span class="specimen-text">{it.item}</span>
+                    <span class="leader" aria-hidden="true" />
+                    <span class="t-response specimen-resp">{it.response}</span>
+                  </li>
+                ))}
+              </ul>
+              <div class="end-mark" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+                <i />
+              </div>
+            </div>
+            <figcaption class="specimen-cap">
+              Three items from the SOC 2 checklist. Left, the thing that must exist; right, the state it
+              must be in. The row of squares marks the end of a procedure.{' '}
+              <a href="/soc-2#access-control" class="link">Open it</a>.
+            </figcaption>
+          </figure>
+        )
+      }
+    </section>
+
+    <!-- ---- Close --------------------------------------------------------- -->
+    <section class="close" aria-label="Further">
+      <a href="/compare" class="close-link">
+        <span class="t-head close-k">Compare all {frameworks.length}</span>
+        <span class="close-v">The nine facts for every framework on one sheet.</span>
+      </a>
+      <a href="/about" class="close-link">
+        <span class="t-head close-k">How this is maintained</span>
+        <span class="close-v">Sourcing, limits, and what this site collects, which is nothing.</span>
+      </a>
+      <p class="close-note">
+        comply.wiki is a reference, not legal advice. Whether a framework binds you turns on facts about
+        your company that a page cannot know. Where a rule is unsettled, the page says so.
+      </p>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .home {
+    max-width: 90rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .home {
+      padding-inline: 1.5rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .home {
+      padding-inline: 2.5rem;
+    }
+  }
+
+  /* ---- Cover ---------------------------------------------------------- */
+  .cover {
+    display: grid;
+    gap: 2.5rem;
+    padding: 2.5rem 0 3.5rem;
+  }
+
+  /* Phones: the plate runs to the edges of the screen. */
+  @media (max-width: 639px) {
+    .cover-fig {
+      margin-inline: -1rem;
+    }
+    .cover-fig :global(.fig-plate) {
+      border-inline: 0;
+    }
+    .cover-fig :global(.fig-caption) {
+      padding-inline: 1rem;
+    }
+  }
+
+  @media (min-width: 1100px) {
+    .cover {
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+      gap: 3.5rem;
+      align-items: center;
+      padding: 3.25rem 0 4.5rem;
+    }
+  }
+
+  .cover-title {
+    display: block;
+    font-size: clamp(3.4rem, 12.5vw, 6rem);
+    color: var(--color-ink);
+    margin-left: -0.03em;
+  }
+
+  .cover-for {
+    display: block;
+    margin-top: 1rem;
+    font-size: 1.25rem;
+    color: var(--color-ink-2);
+  }
+
+  .cover-thesis {
+    margin-top: 1.5rem;
+    max-width: 50ch;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    color: var(--color-ink-2);
+  }
+
+  .record {
+    margin-top: 1.75rem;
+    max-width: 30rem;
+    border-top: 1.5px solid var(--color-ink);
+  }
+
+  .record-row {
+    display: flex;
+    align-items: baseline;
+    padding: 0.55rem 0;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .record-row dt {
+    font-size: 0.875rem;
+    color: var(--color-ink-2);
+  }
+
+  .record-row .leader {
+    margin-inline: 0.5rem;
+  }
+
+  .record-row dd {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---- Index ------------------------------------------------------------ */
+  .index {
+    padding-top: 1rem;
+  }
+
+  .index-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--color-ink);
+    margin-bottom: 1.75rem;
+  }
+
+  .index-h {
+    font-size: 1.75rem;
+  }
+
+  .index-note {
+    max-width: 52ch;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--color-ink-3);
+  }
+
+  .dividers {
+    display: grid;
+    gap: 2.75rem;
+  }
+
+  /* ---- How a page reads ------------------------------------------------ */
+  .read {
+    display: grid;
+    gap: 3rem;
+    margin-top: 6rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--color-ink);
+  }
+
+  @media (min-width: 1024px) {
+    .read {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 4rem;
+    }
+  }
+
+  .read-text,
+  .specimen,
+  .cover-text,
+  .cover-fig {
+    min-width: 0;
+  }
+
+  .read-h {
+    font-size: 1.75rem;
+    max-width: 22ch;
+  }
+
+  .read-prose {
+    margin-top: 1.25rem;
+    max-width: 60ch;
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    color: var(--color-ink-2);
+  }
+
+  .anatomy {
+    margin-top: 2rem;
+    border-top: 1.5px solid var(--color-ink);
+  }
+
+  .anatomy-row {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 11rem) minmax(0, 1fr);
+    gap: 0.75rem;
+    align-items: baseline;
+    padding: 0.55rem 0;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .anatomy-n {
+    color: var(--color-ink-3);
+  }
+
+  .anatomy-k {
+    font-stretch: 90%;
+    font-weight: 650;
+    font-size: 0.9375rem;
+    color: var(--color-ink);
+  }
+
+  .anatomy-v {
+    font-size: 0.875rem;
+    line-height: 1.45;
+    color: var(--color-ink-2);
+  }
+
+  @media (max-width: 559px) {
+    .anatomy-row {
+      grid-template-columns: 2rem minmax(0, 1fr);
+    }
+    .anatomy-v {
+      grid-column: 2;
+    }
+  }
+
+  .specimen {
+    margin: 0;
+    align-self: start;
+  }
+
+  @media (min-width: 1024px) {
+    .specimen {
+      margin-top: 4.25rem;
+    }
+  }
+
+  .specimen-sheet {
+    background: var(--color-card);
+    border: 1px solid var(--color-rule-2);
+    border-top: 3px solid var(--sec);
+    padding: 1.1rem 1.25rem 1.25rem;
+  }
+
+  .specimen-code {
+    color: var(--sec);
+  }
+
+  .specimen-title {
+    margin-top: 0.3rem;
+    font-size: 1.25rem;
+    padding-bottom: 0.55rem;
+    border-bottom: 2px solid var(--sec);
+  }
+
+  .specimen-item {
+    display: flex;
+    align-items: baseline;
+    gap: 0.7rem;
+    padding: 0.8rem 0.1rem 0.75rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .specimen-box {
+    align-self: flex-start;
+    margin-top: 0.15em;
+    width: 1.125rem;
+    height: 1.125rem;
+    flex-shrink: 0;
+    border: 1.5px solid var(--color-ink-2);
+    border-radius: 2px;
+  }
+
+  .specimen-item:first-child .specimen-box {
+    background: var(--sec);
+    border-color: var(--sec);
+  }
+
+  .specimen-item:first-child .specimen-text,
+  .specimen-item:first-child .specimen-resp {
+    color: var(--color-ink-3);
+  }
+
+  .specimen-text {
+    font-size: 1.0625rem;
+    line-height: 1.4;
+  }
+
+  .specimen-resp {
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 639px) {
+    .specimen-resp {
+      flex-shrink: 1;
+      max-width: 44%;
+      white-space: normal;
+      text-align: right;
+    }
+  }
+
+  .specimen-sheet .end-mark {
+    margin-top: 1.1rem;
+  }
+
+  .specimen-cap {
+    margin-top: 0.75rem;
+    font-size: 0.875rem;
+    line-height: 1.55;
+    color: var(--color-ink-2);
+    max-width: 58ch;
+  }
+
+  /* ---- Close ------------------------------------------------------------ */
+  .close {
+    margin-top: 5rem;
+    display: grid;
+    gap: 1rem 2rem;
+  }
+
+  @media (min-width: 900px) {
+    .close {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .close-link {
+    display: grid;
+    gap: 0.35rem;
+    padding: 1rem 0 1.1rem;
+    border-top: 1.5px solid var(--color-ink);
+    border-bottom: 1px solid var(--color-rule);
+    transition: background-color 140ms ease-out;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .close-link:hover {
+    background: var(--color-sunk);
+  }
+  }
+
+  .close-link:active {
+    background: var(--color-sunk);
+  }
+
+  .close-k {
+    font-size: 1.375rem;
+  }
+
+  .close-k::after {
+    content: ' \2192';
+    font-family: var(--font-mono);
+    font-weight: 500;
+    color: var(--color-ink-3);
+  }
+
+  .close-v {
+    font-size: 0.9375rem;
+    color: var(--color-ink-2);
+  }
+
+  .close-note {
+    grid-column: 1 / -1;
+    max-width: 70ch;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: var(--color-ink-3);
+  }
+</style>

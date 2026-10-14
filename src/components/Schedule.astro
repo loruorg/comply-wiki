@@ -1,0 +1,576 @@
+---
+/**
+ * The road to the first result: each phase as a bar on one time axis, slow
+ * case at rest. The script adds the two things a reader with a deadline needs:
+ * a fast/slow switch, which slides the bars between the two layouts, and a
+ * "needed by" date, which drops a deadline line on the axis and says whether
+ * starting today makes it. Phases that a checklist procedure covers link to it.
+ */
+import type { Framework } from '@/data/types';
+import { axisTicks, layout, span } from '@/lib/schedule';
+
+interface Props {
+  f: Framework;
+  /** Procedure id to its printed code, e.g. "4.1". */
+  codes: Record<string, string>;
+}
+
+const { f, codes } = Astro.props;
+const { placed, total } = layout(f.schedule.phases);
+const max = total[1];
+const ticks = axisTicks(max);
+const POOL = 9;
+const pct = (w: number) => `${((w / max) * 100).toFixed(2)}%`;
+const cfg = { start: placed.map((p) => p.start), end: placed.map((p) => p.end), total };
+const name = `sch-${f.slug}`;
+---
+
+<figure class="sch" data-sch data-cfg={JSON.stringify(cfg)} aria-labelledby={`${name}-t`}>
+  <figcaption class="sch-head">
+    <span id={`${name}-t`} class="t-sub sch-title">The road to the first result</span>
+    <span class="t-label sch-unit">From a standing start</span>
+  </figcaption>
+
+  <div class="sch-ctl js-only" data-print="hide">
+    <fieldset class="sch-seg">
+      <legend class="sr-only">Which case to draw</legend>
+      <label><input type="radio" name={name} value="fast" data-sch-case /> <span>Fast case</span></label>
+      <label><input type="radio" name={name} value="slow" data-sch-case checked /> <span>Slow case</span></label>
+    </fieldset>
+    <label class="sch-date">
+      <span class="t-label">Needed by</span>
+      <input type="date" data-sch-deadline />
+    </label>
+  </div>
+
+  <div class="sch-grid">
+    <div class="sch-row sch-row--axis" aria-hidden="true">
+      <span></span>
+      <svg class="sch-svg sch-svg--axis" width="100%" height="18" data-sch-axis>
+        {
+          Array.from({ length: POOL }, (_, k) => {
+            const t = ticks[k];
+            return (
+              <text x={t ? pct(t.w) : '0'} y="12" text-anchor={k === 0 ? 'start' : 'middle'} data-tick={k} visibility={t ? undefined : 'hidden'}>
+                {t?.label ?? ''}
+              </text>
+            );
+          })
+        }
+        <text class="sch-dl-label" x="0" y="12" text-anchor="middle" visibility="hidden" data-sch-dl-label>
+          your date
+        </text>
+      </svg>
+      <span></span>
+    </div>
+
+    <ol class="sch-rows">
+      {
+        placed.map((p, i) => (
+          <li class="sch-row" data-sch-row={i}>
+            <span class="sch-name">
+              {p.phase.procedure ? (
+                <a href={`#${p.phase.procedure}`} class="sch-link">
+                  <span class="t-code sch-code">{codes[p.phase.procedure]}</span>
+                  {p.phase.label}
+                </a>
+              ) : (
+                <span class="sch-plain">{p.phase.label}</span>
+              )}
+            </span>
+            <svg class="sch-svg" width="100%" height="18" aria-hidden="true">
+              {Array.from({ length: POOL }, (_, k) => {
+                const t = ticks[k];
+                return <line x1={t ? pct(t.w) : '0'} x2={t ? pct(t.w) : '0'} y1="0" y2="18" class="sch-gl" data-tick={k} visibility={t ? undefined : 'hidden'} />;
+              })}
+              <rect x="0" width="0" y="0" height="18" class="sch-over" data-sch-over />
+              <rect x={pct(p.start[1])} width={pct(p.phase.weeks[1])} y="4" height="10" rx="1" class="sch-bar" data-sch-bar />
+              <line x1="0" x2="0" y1="0" y2="18" class="sch-dl" visibility="hidden" data-sch-dl />
+            </svg>
+            <span class="t-data sch-val">{span(p.phase.weeks[0], p.phase.weeks[1])}</span>
+          </li>
+        ))
+      }
+      <li class="sch-row sch-row--goal" data-sch-goal>
+        <span class="sch-name sch-goal">{f.schedule.goal}</span>
+        <svg class="sch-svg" width="100%" height="18" aria-hidden="true">
+          <rect x="0" width="0" y="0" height="18" class="sch-over" data-sch-over />
+          <line x1={pct(total[1])} x2={pct(total[1])} y1="1" y2="17" class="sch-flag" data-sch-flag />
+          <rect x={pct(total[1])} y="1" width="9" height="7" class="sch-flag-cloth" data-sch-cloth />
+          <line x1="0" x2="0" y1="0" y2="18" class="sch-dl" visibility="hidden" data-sch-dl />
+        </svg>
+        <span class="t-data sch-val sch-val--goal" data-sch-total>{span(total[0], total[1])}</span>
+      </li>
+    </ol>
+  </div>
+
+  <p class="sch-sum" data-sch-sum aria-live="polite">
+    From a standing start, {span(total[0], total[1])} for about twenty people. Drawn for the slow case.
+  </p>
+</figure>
+
+<style>
+  .sch {
+    margin: 0 0 2.5rem;
+  }
+
+  .sch-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    padding-bottom: 0.55rem;
+    border-bottom: 1.5px solid var(--color-ink);
+  }
+
+  .sch-title {
+    font-size: 1.0625rem;
+  }
+
+  .sch-unit {
+    color: var(--color-ink-3);
+  }
+
+  .sch-ctl {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.25rem;
+    padding: 0.85rem 0 0.35rem;
+  }
+
+  .sch-seg {
+    display: inline-flex;
+    border: 1px solid var(--color-ink);
+    border-radius: 2px;
+    padding: 2px;
+    margin: 0;
+  }
+
+  .sch-seg label {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+    padding: 0 0.9rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--color-ink-2);
+    transition:
+      color 160ms var(--ease-out),
+      background-color 160ms var(--ease-out);
+  }
+
+  .sch-seg input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+
+  .sch-seg label:has(input:checked) {
+    background: var(--color-ink);
+    color: var(--color-card);
+  }
+
+  .sch-seg label:has(input:focus-visible) {
+    outline: 2px solid var(--sec);
+    outline-offset: 2px;
+  }
+
+  .sch-seg label:active {
+    background: var(--sec-tint);
+  }
+
+  .sch-date {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--color-ink-3);
+  }
+
+  .sch-date input {
+    min-height: 2.75rem;
+    padding: 0 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 16px;
+    color: var(--color-ink);
+    background: var(--color-card);
+    border: 1px solid var(--color-rule-2);
+    border-radius: 2px;
+  }
+
+  .sch-date input:focus-visible {
+    outline: 2px solid var(--sec);
+    outline-offset: 1px;
+  }
+
+  .sch-row {
+    display: grid;
+    grid-template-columns: 13rem minmax(0, 1fr) 8.75rem;
+    gap: 0.75rem;
+    align-items: center;
+    min-height: 2.6rem;
+    padding: 0.25rem 0;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .sch-row--axis {
+    min-height: 0;
+    padding: 0.5rem 0 0.15rem;
+    border-bottom: 0;
+  }
+
+  .sch-row--goal {
+    border-bottom: 1.5px solid var(--color-ink);
+  }
+
+  .sch-svg {
+    display: block;
+    overflow: visible;
+  }
+
+  .sch-svg--axis text {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    fill: var(--color-ink-3);
+  }
+
+  .sch-svg--axis .sch-dl-label {
+    fill: var(--color-warning);
+    font-weight: 700;
+  }
+
+  .sch-name {
+    min-width: 0;
+    font-size: 0.875rem;
+    line-height: 1.3;
+  }
+
+  .sch-link {
+    display: inline-flex;
+    gap: 0.45rem;
+    align-items: baseline;
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-decoration-color: var(--color-rule-2);
+    text-underline-offset: 0.2em;
+    transition: text-decoration-color 140ms ease-out;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .sch-link:hover {
+      text-decoration-color: var(--sec);
+    }
+  }
+
+  .sch-code {
+    color: var(--sec);
+    font-size: 0.6875rem;
+  }
+
+  .sch-plain {
+    color: var(--color-ink-2);
+  }
+
+  .sch-goal {
+    font-weight: 650;
+    color: var(--color-ink);
+  }
+
+  .sch-gl {
+    stroke: var(--color-rule);
+    stroke-width: 1;
+  }
+
+  .sch-bar {
+    fill: var(--sec);
+  }
+
+  .sch-flag {
+    stroke: var(--color-ink);
+    stroke-width: 1.5;
+  }
+
+  .sch-flag-cloth {
+    fill: var(--sec);
+  }
+
+  .sch-over {
+    fill: var(--color-warning);
+    opacity: 0.1;
+  }
+
+  .sch-dl {
+    stroke: var(--color-warning);
+    stroke-width: 1.5;
+    stroke-dasharray: 3 2;
+  }
+
+  .sch-val {
+    font-size: 0.75rem;
+    color: var(--color-ink-2);
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .sch-val--goal {
+    font-weight: 700;
+    color: var(--color-ink);
+  }
+
+  .sch-sum {
+    margin-top: 0.75rem;
+    padding-left: 0.75rem;
+    border-left: 3px solid var(--color-rule-2);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--color-ink-2);
+    max-width: 62ch;
+    transition: border-color 200ms var(--ease-out);
+  }
+
+  .sch-sum[data-state='ok'] {
+    border-left-color: var(--sec);
+  }
+  .sch-sum[data-state='tight'] {
+    border-left-color: var(--color-caution);
+  }
+  .sch-sum[data-state='miss'] {
+    border-left-color: var(--color-warning);
+  }
+
+  .sch-sum :global(strong) {
+    color: var(--color-ink);
+    font-weight: 650;
+  }
+
+  @media (max-width: 639px) {
+    .sch-row {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0.2rem 0.75rem;
+      padding: 0.5rem 0;
+    }
+    .sch-row--axis > span {
+      display: none;
+    }
+    .sch-row--axis .sch-svg {
+      grid-column: 1 / -1;
+    }
+    .sch-row .sch-svg {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+    .sch-ctl {
+      align-items: stretch;
+    }
+    .sch-date {
+      flex: 1 1 auto;
+      justify-content: space-between;
+    }
+  }
+</style>
+
+<script>
+  import { run, settle, spring } from '@/figures/kit/live';
+  import { axisTicks, type Pair } from '@/lib/schedule';
+  import { addDays, daysBetween, longDay } from '@/lib/dates';
+
+  interface Cfg {
+    start: Pair[];
+    end: Pair[];
+    total: Pair;
+  }
+
+  const TAU = 0.11;
+  const STAGGER = 70;
+
+  const weeksText = (days: number) => {
+    const d = Math.abs(days);
+    if (d < 14) return `${d} day${d === 1 ? '' : 's'}`;
+    if (d < 120) return `${Math.round(d / 7)} weeks`;
+    return `${Math.round(d / 30.44)} months`;
+  };
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-sch]')) {
+    const cfg = JSON.parse(root.dataset.cfg ?? 'null') as Cfg | null;
+    if (!cfg) continue;
+    const rows = Array.from(root.querySelectorAll<HTMLElement>('[data-sch-row]'));
+    const bars = rows.map((r) => r.querySelector<SVGRectElement>('[data-sch-bar]')!);
+    const lines = Array.from(root.querySelectorAll<SVGLineElement>('line[data-tick]'));
+    const labels = Array.from(root.querySelectorAll<SVGTextElement>('text[data-tick]'));
+    const overs = Array.from(root.querySelectorAll<SVGRectElement>('[data-sch-over]'));
+    const dls = Array.from(root.querySelectorAll<SVGLineElement>('[data-sch-dl]'));
+    const dlLabel = root.querySelector<SVGTextElement>('[data-sch-dl-label]');
+    const flag = root.querySelector<SVGLineElement>('[data-sch-flag]');
+    const cloth = root.querySelector<SVGRectElement>('[data-sch-cloth]');
+    const sum = root.querySelector<HTMLElement>('[data-sch-sum]');
+    const input = root.querySelector<HTMLInputElement>('[data-sch-deadline]');
+    const today = new Date().toISOString().slice(0, 10);
+    if (input) input.min = today;
+
+    let slow = 1;
+    let deadline: number | null = null;
+    const x = cfg.start.map((s) => spring(s[1]));
+    const w = cfg.start.map(() => spring(0));
+    const goal = spring(0);
+    const max = spring(cfg.total[1]);
+    const grow = cfg.start.map(() => 0);
+
+    // The axis stays on the slow case, so the fast case visibly finishes sooner.
+    const targetMax = () => Math.max(cfg.total[1], deadline !== null ? deadline * 1.06 : 0);
+    const p = (v: number) => `${((v / max.x) * 100).toFixed(3)}%`;
+
+    const drawTicks = () => {
+      const ticks = axisTicks(max.x);
+      const per = ticks.length;
+      lines.forEach((l, i) => {
+        const t = ticks[i % labels.length];
+        const k = i % labels.length;
+        if (k >= per || !t) {
+          l.setAttribute('visibility', 'hidden');
+          return;
+        }
+        l.removeAttribute('visibility');
+        l.setAttribute('x1', p(t.w));
+        l.setAttribute('x2', p(t.w));
+      });
+      const dlAt = deadline !== null ? (deadline / max.x) * 100 : -100;
+      labels.forEach((el, k) => {
+        const t = ticks[k];
+        // The deadline's own label wins over a tick label it would cover.
+        if (!t || Math.abs((t.w / max.x) * 100 - dlAt) < 9) {
+          el.setAttribute('visibility', 'hidden');
+          return;
+        }
+        el.removeAttribute('visibility');
+        el.setAttribute('x', p(t.w));
+        if (el.textContent !== t.label) el.textContent = t.label;
+      });
+    };
+
+    const driver = {
+      frame(dt: number, calm: boolean) {
+        let moving = settle(max, targetMax(), dt, TAU * 1.4, calm);
+        cfg.start.forEach((s, i) => {
+          moving = settle(x[i]!, s[slow]!, dt, TAU, calm) || moving;
+          const want = grow[i] ? cfg.end[i]![slow]! - s[slow]! : 0;
+          moving = settle(w[i]!, want, dt, TAU, calm) || moving;
+          const bar = bars[i];
+          if (!bar) return;
+          bar.setAttribute('x', p(x[i]!.x));
+          bar.setAttribute('width', p(Math.max(0, w[i]!.x)));
+        });
+        const done = grow.every(Boolean);
+        moving = settle(goal, done ? cfg.total[slow] : 0, dt, TAU, calm) || moving;
+        flag?.setAttribute('x1', p(goal.x));
+        flag?.setAttribute('x2', p(goal.x));
+        cloth?.setAttribute('x', p(goal.x));
+        drawTicks();
+        if (deadline !== null) {
+          const at = p(deadline);
+          const late = cfg.total[slow] > deadline;
+          dls.forEach((l) => {
+            l.removeAttribute('visibility');
+            l.setAttribute('x1', at);
+            l.setAttribute('x2', at);
+          });
+          overs.forEach((o) => {
+            o.setAttribute('x', at);
+            o.setAttribute('width', late ? p(Math.max(0, cfg.total[slow] - deadline!)) : '0');
+          });
+          dlLabel?.removeAttribute('visibility');
+          dlLabel?.setAttribute('x', at);
+        } else {
+          dls.forEach((l) => l.setAttribute('visibility', 'hidden'));
+          overs.forEach((o) => o.setAttribute('width', '0'));
+          dlLabel?.setAttribute('visibility', 'hidden');
+        }
+        return moving;
+      },
+    };
+    const runner = run(root, driver);
+
+    const summary = () => {
+      if (!sum) return;
+      const fast = addDays(today, cfg.total[0] * 7);
+      const slowEnd = addDays(today, cfg.total[1] * 7);
+      const due = input?.value;
+      if (!due) {
+        sum.dataset.state = '';
+        sum.innerHTML = `Start today and it lands between <strong>${longDay(fast)}</strong> and <strong>${longDay(slowEnd)}</strong>. Set a date to work back from it.`;
+        return;
+      }
+      const spareSlow = daysBetween(slowEnd, due);
+      const spareFast = daysBetween(fast, due);
+      const latest = addDays(due, -cfg.total[1] * 7);
+      if (daysBetween(today, due) < 0) {
+        sum.dataset.state = 'miss';
+        sum.textContent = 'That date has passed.';
+      } else if (spareSlow === 0) {
+        sum.dataset.state = 'tight';
+        sum.innerHTML = `<strong>Fits, with nothing to spare.</strong> The slow case lands on that day if you start today.`;
+      } else if (spareSlow > 0) {
+        sum.dataset.state = 'ok';
+        sum.innerHTML = `<strong>Fits.</strong> Even the slow case lands ${weeksText(spareSlow)} early. Start by <strong>${longDay(latest)}</strong> at the latest.`;
+      } else if (spareFast >= 0) {
+        sum.dataset.state = 'tight';
+        sum.innerHTML = `<strong>Tight.</strong> Only the fast case makes it, and only if you start by <strong>${longDay(addDays(due, -cfg.total[0] * 7))}</strong>. The slow case is ${weeksText(spareSlow)} late.`;
+      } else {
+        sum.dataset.state = 'miss';
+        sum.innerHTML = `<strong>Misses.</strong> Even the fast case lands ${weeksText(spareFast)} after that date.`;
+      }
+    };
+
+    root.querySelectorAll<HTMLInputElement>('[data-sch-case]').forEach((r) =>
+      r.addEventListener('change', () => {
+        slow = r.value === 'slow' && r.checked ? 1 : r.value === 'fast' && r.checked ? 0 : slow;
+        runner.kick();
+      }),
+    );
+
+    input?.addEventListener('change', () => {
+      const d = input.value ? daysBetween(today, input.value) : null;
+      deadline = d !== null && d >= 0 ? d / 7 : null;
+      summary();
+      runner.kick();
+    });
+
+    summary();
+
+    // Bars grow in order on first view, so the reading order is the work order.
+    const calm = runner.calm();
+    const reveal = () => {
+      cfg.start.forEach((_, i) =>
+        setTimeout(() => {
+          grow[i] = 1;
+          runner.kick();
+        }, i * STAGGER),
+      );
+    };
+    // Paper gets the finished chart, wherever the reader had scrolled to.
+    window.addEventListener('beforeprint', () => {
+      grow.fill(1);
+      driver.frame(1, true);
+    });
+
+    if (calm) {
+      grow.fill(1);
+      driver.frame(1, true);
+    } else {
+      const io = new IntersectionObserver(
+        (entries) => {
+          if (!entries.some((e) => e.isIntersecting)) return;
+          io.disconnect();
+          reveal();
+        },
+        { threshold: 0.35 },
+      );
+      io.observe(root);
+    }
+  }
+</script>

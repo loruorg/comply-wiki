@@ -1,0 +1,18 @@
+---
+/** Dev bench for the key-dates ruler and the schedule, on real pages' data. */
+import KeyDates from '@/components/KeyDates.astro';
+import Schedule from '@/components/Schedule.astro';
+import { bySlug } from '@/data/frameworks';
+
+const pick = ['soc-2', 'eu-ai-act', 'pci-dss'].map((s) => bySlug.get(s)!);
+const codesOf = (f: (typeof pick)[number]) => Object.fromEntries(f.procedures.map((p, i) => [p.id, `4.${i + 1}`]));
+---
+
+{
+  pick.map((f) => (
+    <div data-sec={f.section} class="grid max-w-[920px] gap-12">
+      <KeyDates milestones={f.milestones} sec={f.section} />
+      <Schedule f={f} codes={codesOf(f)} />
+    </div>
+  ))
+}

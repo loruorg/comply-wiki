@@ -1,0 +1,151 @@
+---
+import '@/styles/global.css';
+import { SITE, abs } from '@/lib/site';
+import type { SectionKey } from '@/data/types';
+import SiteHeader, { type Crumb, type HeadFramework } from '@/components/SiteHeader.astro';
+import ThumbIndex from '@/components/ThumbIndex.astro';
+import SiteFooter from '@/components/SiteFooter.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Path only, e.g. "/soc-2". Canonical and OG URL are derived from it. */
+  path: string;
+  /** Sets the page accent: the tab this page is filed behind. */
+  section?: SectionKey;
+  /** Which tab is pulled on the fore-edge. Defaults to the section. */
+  tab?: SectionKey | 'index' | 'compare' | 'about';
+  /** Root-relative OG image. Falls back to the generated card for the path. */
+  ogImage?: string;
+  ogType?: 'website' | 'article';
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  crumbs?: Crumb[];
+  framework?: HeadFramework;
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description,
+  path,
+  section,
+  tab = section,
+  ogImage,
+  ogType = 'website',
+  jsonLd,
+  crumbs = [],
+  framework,
+  noindex = false,
+} = Astro.props;
+
+const canonical = abs(path);
+const image = abs(ogImage ?? `/og${path === '/' ? '/index' : path}.png`);
+---
+
+<!doctype html>
+<html lang="en" data-sec={section}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1'} />
+
+    <link rel="preload" href="/fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/jetbrains-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${title}, from ${SITE.name}`} />
+    <meta property="og:locale" content="en_US" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image} />
+    <meta name="twitter:image:alt" content={`${title}, from ${SITE.name}`} />
+
+    <!-- The running head is white card in both schemes; the bar matches it. -->
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
+    {framework && <link rel="alternate" type="text/markdown" href={`/${framework.slug}.md`} title={`${framework.designation} as markdown`} />}
+
+    <!-- Set before first paint so script-dependent furniture never flashes in. -->
+    <script is:inline>document.documentElement.dataset.js='on'</script>
+
+    {jsonLd && <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />}
+  </head>
+
+  <body class="flex flex-col antialiased">
+    <!--
+      THESIS: Compliance printed as an aviation Quick Reference Handbook, a book
+      you execute under pressure. Refuses the trust-blue SaaS card grid and the
+      cream editorial page alike.
+      OWN-WORLD: White card stock, near-black ink, rule weight as hierarchy,
+      coloured thumb tabs on the fore-edge, dot leaders to a condensed caps
+      response. Archivo across its width axis, JetBrains Mono for data. Figures
+      are drawn instruments in framed plates with crop marks.
+      STORY: A founder with a deadline learns in one sentence whether a
+      framework binds them, works the checklist, and forwards the URL.
+      FIRST VIEWPORT: Running head; designation at full condensed width;
+      CONDITION statement; the nine facts. The home cover pairs the title with
+      Fig. 1, the card file that opens a drawer per tab.
+      FORM: Aviation QRH, pinned by the brief; home structure 5 of 5, a
+      comparison index behind tab dividers. Seed c0mp1y01.
+      FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, and DESIGN.md
+    -->
+    <a href="#main" class="skip">Skip to content</a>
+
+    <SiteHeader crumbs={crumbs} framework={framework} tab={tab} />
+    <ThumbIndex active={tab} />
+
+    <main id="main" class="flex-1">
+      <slot />
+    </main>
+
+    <SiteFooter />
+  </body>
+</html>
+
+<style>
+  body {
+    min-height: 100svh;
+    padding-right: var(--thumb);
+  }
+
+  .skip {
+    position: fixed;
+    left: 0.75rem;
+    top: 0.75rem;
+    z-index: 60;
+    transform: translateY(-200%);
+    background: var(--color-ink);
+    color: var(--color-card);
+    padding: 0.5rem 0.75rem;
+    font-stretch: 116%;
+    font-weight: 640;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .skip:focus {
+    transform: none;
+  }
+</style>

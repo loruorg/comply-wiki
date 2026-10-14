@@ -1,0 +1,139 @@
+---
+/**
+ * Progress persistence for the checklists on this page. Included once per
+ * framework page. Everything here is enhancement: without it the checkboxes
+ * still tick, the details still collapse, and the page still reads. What it
+ * adds is memory between visits, the counters, and the completion stamps.
+ *
+ * No accounts, no backend, no network. Progress lives in this browser only,
+ * which is stated on the page rather than left for the reader to discover.
+ */
+---
+
+<script>
+  const STORAGE_VERSION = 'v1';
+
+  type Root = HTMLElement & { dataset: { slug?: string } };
+
+  function keyFor(slug: string) {
+    return `comply.wiki:${STORAGE_VERSION}:${slug}`;
+  }
+
+  function readSaved(slug: string): Set<string> {
+    try {
+      const raw = localStorage.getItem(keyFor(slug));
+      if (!raw) return new Set();
+      const parsed: unknown = JSON.parse(raw);
+      return Array.isArray(parsed) ? new Set(parsed.filter((v): v is string => typeof v === 'string')) : new Set();
+    } catch {
+      // Private mode, disabled storage, or corrupted value. The page works
+      // without persistence, so this is not worth surfacing to the reader.
+      return new Set();
+    }
+  }
+
+  function writeSaved(slug: string, ids: Set<string>) {
+    try {
+      if (ids.size === 0) localStorage.removeItem(keyFor(slug));
+      else localStorage.setItem(keyFor(slug), JSON.stringify([...ids]));
+    } catch {
+      /* no-op */
+    }
+  }
+
+  function init() {
+    const roots = Array.from(document.querySelectorAll<Root>('[data-checklist]'));
+    if (roots.length === 0) return;
+
+    const slug = roots[0]?.dataset.slug;
+    if (!slug) return;
+
+    const saved = readSaved(slug);
+    const allInputs: HTMLInputElement[] = [];
+
+    for (const root of roots) {
+      for (const item of root.querySelectorAll<HTMLElement>('.checklist-item')) {
+        const input = item.querySelector<HTMLInputElement>('input[type="checkbox"]');
+        const id = item.dataset.itemId;
+        if (!input || !id) continue;
+        if (saved.has(id)) input.checked = true;
+        allInputs.push(input);
+      }
+    }
+
+    const pageDone = document.querySelector<HTMLElement>('[data-page-progress] [data-done]');
+    const pageTotal = document.querySelector<HTMLElement>('[data-page-progress] [data-total]');
+    const pageBar = document.querySelector<HTMLElement>('[data-page-progress-bar]');
+    const pageFill = document.querySelector<HTMLElement>('[data-bar-fill]');
+    if (pageTotal) pageTotal.textContent = String(allInputs.length);
+
+    function sync() {
+      let doneAll = 0;
+
+      for (const root of roots) {
+        for (const proc of root.querySelectorAll<HTMLElement>('[data-procedure]')) {
+          const inputs = Array.from(proc.querySelectorAll<HTMLInputElement>('input[type="checkbox"]'));
+          const done = inputs.filter((i) => i.checked).length;
+          doneAll += done;
+
+          const doneEl = proc.querySelector<HTMLElement>('[data-done]');
+          if (doneEl) doneEl.textContent = String(done);
+
+          const stamp = proc.querySelector<HTMLElement>('[data-complete-stamp]');
+          if (stamp) stamp.hidden = !(inputs.length > 0 && done === inputs.length);
+
+          // The contents rail mirrors each procedure's count.
+          for (const railCount of document.querySelectorAll<HTMLElement>(`[data-rail-count="${proc.id}"]`)) {
+            railCount.textContent = `${done}/${inputs.length}`;
+            railCount.dataset.complete = String(inputs.length > 0 && done === inputs.length);
+          }
+        }
+      }
+
+      if (pageDone) pageDone.textContent = String(doneAll);
+      document.querySelectorAll<HTMLElement>('[data-jb-done]').forEach((el) => (el.textContent = String(doneAll)));
+      if (pageBar) {
+        const share = allInputs.length === 0 ? 0 : doneAll / allInputs.length;
+        // CSSOM, not a style attribute, so the strict CSP still holds.
+        if (pageFill) pageFill.style.transform = `scaleX(${share.toFixed(4)})`;
+        pageBar.setAttribute('aria-valuenow', String(doneAll));
+        pageBar.setAttribute('aria-valuemax', String(allInputs.length));
+      }
+
+      const reset = document.querySelector<HTMLButtonElement>('[data-reset-progress]');
+      if (reset) reset.hidden = doneAll === 0;
+    }
+
+    function persist() {
+      const ids = new Set<string>();
+      for (const root of roots) {
+        for (const item of root.querySelectorAll<HTMLElement>('.checklist-item')) {
+          const input = item.querySelector<HTMLInputElement>('input[type="checkbox"]');
+          if (input?.checked && item.dataset.itemId) ids.add(item.dataset.itemId);
+        }
+      }
+      writeSaved(slug!, ids);
+    }
+
+    for (const input of allInputs) {
+      input.addEventListener('change', () => {
+        persist();
+        sync();
+      });
+    }
+
+    document.querySelector<HTMLButtonElement>('[data-reset-progress]')?.addEventListener('click', () => {
+      for (const input of allInputs) input.checked = false;
+      persist();
+      sync();
+    });
+
+    sync();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init, { once: true });
+  } else {
+    init();
+  }
+</script>

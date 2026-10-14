@@ -1,0 +1,493 @@
+@import 'tailwindcss';
+
+/* Hover styles exist only for a real pointer: a phone never gets a sticky
+   hover state after a tap. */
+@custom-variant hover {
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      @slot;
+    }
+  }
+}
+
+/* Self-hosted from /public so the exact files can be preloaded by the layout.
+   Archivo carries both axes in one file: weight 100-900, width 62-125%. The
+   width axis is the type system: condensed for designations and checklist
+   responses, expanded for printed labels. */
+@font-face {
+  font-family: 'Archivo Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  src: url('/fonts/archivo-latin-standard-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Archivo Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  src: url('/fonts/archivo-latin-ext-standard-normal.woff2') format('woff2-variations');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+    U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+    U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url('/fonts/jetbrains-mono-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ==========================================================================
+   comply.wiki token layer
+
+   An aviation Quick Reference Handbook, printed: white card stock, black ink,
+   rule weight as hierarchy, coloured thumb tabs on the fore-edge. Colour is
+   reserved for the four section tabs and the WARNING / CAUTION / NOTE ladder.
+   ========================================================================== */
+
+@theme {
+  --font-sans: 'Archivo Variable', ui-sans-serif, system-ui, -apple-system,
+    'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular,
+    'SF Mono', Menlo, Consolas, monospace;
+
+  /* ---- Ground and ink ------------------------------------------------- */
+  --color-paper: oklch(0.986 0.0018 262);
+  --color-card: oklch(1 0 0);
+  --color-sunk: oklch(0.967 0.003 262);
+  --color-desk: oklch(0.943 0.004 262);
+
+  --color-ink: oklch(0.2 0.012 262);
+  --color-ink-2: oklch(0.43 0.012 262);
+  --color-ink-3: oklch(0.475 0.011 262);
+  /* 2.4:1. Dot leaders, crop marks and other marks that carry no meaning.
+     Never text. */
+  --color-ink-faint: oklch(0.72 0.008 262);
+
+  --color-rule: oklch(0.906 0.004 262);
+  --color-rule-2: oklch(0.845 0.005 262);
+  --color-rule-strong: oklch(0.2 0.012 262);
+
+  /* ---- Section identity ------------------------------------------------
+     Four evenly spaced hues at one lightness and chroma: one classification
+     system, not four brand colours. Each holds 7:1 or better on paper and
+     carries white text at the same ratio. */
+  --color-sec-attest: oklch(0.42 0.13 262);
+  --color-sec-privacy: oklch(0.42 0.12 158);
+  --color-sec-sector: oklch(0.44 0.14 48);
+  --color-sec-framework: oklch(0.42 0.14 312);
+
+  /* ---- Severity ladder ------------------------------------------------- */
+  --color-warning: oklch(0.47 0.19 27);
+  --color-caution: oklch(0.46 0.11 62);
+  --color-note: oklch(0.45 0.05 250);
+
+  --radius-card: 2px;
+
+  /* ---- shadcn compatibility ------------------------------------------- */
+  --color-background: var(--color-paper);
+  --color-foreground: var(--color-ink);
+  --color-muted: var(--color-sunk);
+  --color-muted-foreground: var(--color-ink-3);
+  --color-popover: var(--color-card);
+  --color-popover-foreground: var(--color-ink);
+  --color-border: var(--color-rule);
+  --color-input: var(--color-rule-2);
+  --color-ring: var(--color-ink);
+  --color-primary: var(--color-ink);
+  --color-primary-foreground: var(--color-card);
+  --color-secondary: var(--color-sunk);
+  --color-secondary-foreground: var(--color-ink);
+  --color-destructive: var(--color-warning);
+  --color-destructive-foreground: var(--color-card);
+  --radius: var(--radius-card);
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --sec: var(--color-ink);
+    --sec-tint: oklch(0.2 0.012 262 / 0.06);
+    /* Width of the thumb index on the fore-edge, where it shows. */
+    --thumb: 0px;
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @media (min-width: 1100px) {
+    :root {
+      --thumb: 44px;
+    }
+  }
+
+  /* The section a page or a row belongs to sets its accent. Attributes, not
+     inline styles, so the Content Security Policy can forbid inline styles. */
+  [data-sec='attest'] {
+    --sec: var(--color-sec-attest);
+    --sec-tint: oklch(0.42 0.13 262 / 0.07);
+  }
+  [data-sec='privacy'] {
+    --sec: var(--color-sec-privacy);
+    --sec-tint: oklch(0.42 0.12 158 / 0.07);
+  }
+  [data-sec='sector'] {
+    --sec: var(--color-sec-sector);
+    --sec-tint: oklch(0.44 0.14 48 / 0.07);
+  }
+  [data-sec='framework'] {
+    --sec: var(--color-sec-framework);
+    --sec-tint: oklch(0.42 0.14 312 / 0.07);
+  }
+
+  * {
+    border-color: var(--color-rule);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+    background: var(--color-paper);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.62;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  table,
+  time,
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  ::selection {
+    background: var(--sec);
+    color: var(--color-card);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+    border-radius: 1px;
+  }
+
+  a {
+    color: inherit;
+  }
+
+  /* Controls: no double-tap zoom delay, no accidental text selection, and
+     inputs at 16px so iOS never zooms the page on focus. */
+  a,
+  button,
+  summary,
+  label,
+  select,
+  input,
+  [role='button'],
+  [role='slider'] {
+    touch-action: manipulation;
+  }
+
+  button,
+  summary,
+  select,
+  label[for] {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  input,
+  select,
+  textarea {
+    font-size: max(16px, 1em);
+  }
+
+  button {
+    font: inherit;
+    color: inherit;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+
+  p,
+  li,
+  dd {
+    text-wrap: pretty;
+  }
+}
+
+@layer components {
+  /* ---- Type roles --------------------------------------------------------
+     One family, four widths. Each role is set once here and used by name. */
+
+  /* Designations and page titles. Condensed to the limit of the axis, the
+     way a handbook stamps the system name across the top of a procedure. */
+  .t-display {
+    font-family: var(--font-sans);
+    font-stretch: 62%;
+    font-weight: 780;
+    letter-spacing: -0.004em;
+    line-height: 0.86;
+    text-transform: uppercase;
+  }
+
+  /* Section heads inside a page. */
+  .t-head {
+    font-family: var(--font-sans);
+    font-stretch: 86%;
+    font-weight: 680;
+    letter-spacing: -0.018em;
+    line-height: 1.1;
+  }
+
+  /* Procedure titles and row heads. */
+  .t-sub {
+    font-family: var(--font-sans);
+    font-stretch: 92%;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+  }
+
+  /* Printed labels: running heads, column heads, tabs. Expanded and tracked,
+     the opposite end of the width axis from the display face. */
+  .t-label {
+    font-family: var(--font-sans);
+    font-stretch: 116%;
+    font-weight: 640;
+    font-size: 0.6875rem;
+    letter-spacing: 0.085em;
+    line-height: 1.2;
+    text-transform: uppercase;
+  }
+
+  /* The condition statement and other single important sentences. */
+  .t-lead {
+    font-family: var(--font-sans);
+    font-stretch: 94%;
+    font-weight: 480;
+    letter-spacing: -0.012em;
+    line-height: 1.38;
+  }
+
+  /* Checklist responses, the state an item must be in: condensed bold caps,
+     as a handbook sets them. */
+  .t-response {
+    font-family: var(--font-sans);
+    font-stretch: 72%;
+    font-weight: 720;
+    font-size: 0.875rem;
+    letter-spacing: 0.035em;
+    line-height: 1.2;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  /* Data, citations, clause numbers, counts. Monospace is measurement here. */
+  .t-data {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Page and procedure codes, e.g. ATT 5 or 4.2. */
+  .t-code {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* ---- Dot leaders ------------------------------------------------------
+     Item on the left, required state on the right, leaders carrying the eye
+     across. The load-bearing gesture of the whole handbook. */
+  .leader {
+    flex: 1 1 auto;
+    min-width: 1.25rem;
+    align-self: baseline;
+    height: 0;
+    border-bottom: 1.5px dotted var(--color-ink-faint);
+    transform: translateY(-0.32em);
+  }
+
+  .measure {
+    max-width: 66ch;
+  }
+
+  .prose-qrh > * + * {
+    margin-top: 0.85em;
+  }
+
+  .prose-qrh a,
+  .link {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    text-decoration-color: var(--color-rule-2);
+    transition: text-decoration-color 140ms ease-out, color 140ms ease-out;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .prose-qrh a:hover,
+    .link:hover {
+    text-decoration-color: var(--sec);
+  }
+  }
+
+  .prose-qrh code {
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    background: var(--color-sunk);
+    padding: 0.1em 0.32em;
+    border-radius: 2px;
+  }
+
+  .prose-qrh strong {
+    font-weight: 640;
+    color: var(--color-ink);
+  }
+
+  /* Script-dependent furniture exists only once the script has run. */
+  html:not([data-js='on']) .js-only {
+    display: none !important;
+  }
+  html[data-js='on'] .no-js {
+    display: none !important;
+  }
+
+  /* Stroke styles shared by thousands of paths in the figures, set once here
+     instead of on every path. Only properties that never vary per path live
+     here, because CSS outranks the attributes a path carries. */
+  .k-t {
+    stroke-width: 0.35;
+    stroke-linejoin: round;
+  }
+  .k-c {
+    fill: none;
+    stroke-width: 0.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .k-o,
+  .k-l {
+    fill: none;
+    stroke-linejoin: round;
+  }
+  .k-o,
+  .k-r {
+    stroke-linecap: round;
+  }
+  .k-j {
+    stroke-linejoin: round;
+  }
+
+  /* Text drawn inside the figures: dial numerals, typed cards, plates. */
+  .fig-mono {
+    font-family: var(--font-mono);
+  }
+  .fig-cond {
+    font-family: var(--font-sans);
+    font-stretch: 76%;
+  }
+  .fig-sans {
+    font-family: var(--font-sans);
+    font-stretch: 100%;
+  }
+
+  /* The end-of-checklist mark: a row of small filled squares. */
+  .end-mark {
+    display: flex;
+    justify-content: center;
+    gap: 0.45rem;
+  }
+  .end-mark i {
+    display: block;
+    width: 0.4rem;
+    height: 0.4rem;
+    background: var(--color-ink);
+  }
+}
+
+/* ==========================================================================
+   Print. A quick reference handbook you cannot print is not one.
+   ========================================================================== */
+@media print {
+  @page {
+    margin: 14mm 12mm;
+  }
+
+  :root {
+    --color-paper: #fff;
+    --color-card: #fff;
+    --thumb: 0px !important;
+  }
+
+  body {
+    font-size: 10.5pt;
+    line-height: 1.42;
+    background: #fff;
+  }
+
+  [data-print='hide'] {
+    display: none !important;
+  }
+
+  a[href^='http']::after {
+    content: ' (' attr(href) ')';
+    font-family: var(--font-mono);
+    font-size: 7.5pt;
+    color: #555;
+    word-break: break-all;
+  }
+
+  .checklist-item {
+    break-inside: avoid;
+  }
+
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+}

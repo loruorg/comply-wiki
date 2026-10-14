@@ -1,0 +1,397 @@
+---
+import type { Procedure, Severity } from '@/data/types';
+import Callout from './Callout.astro';
+
+interface Props {
+  procedures: Procedure[];
+  /** Namespaces saved progress. Use the framework slug. */
+  slug: string;
+  /** Section number the procedure codes hang from: 4.1, 4.2, or 5.1. */
+  base: number;
+  /**
+   * Non-normal procedures are what you run when something has already gone
+   * wrong. A handbook edges that section in red; so does this.
+   */
+  variant?: 'normal' | 'non-normal';
+}
+
+const { procedures, slug, base, variant = 'normal' } = Astro.props;
+const sevWord: Record<Severity, string> = { warning: 'Warning', caution: 'Caution', note: 'Note' };
+---
+
+<div class="cl" data-checklist data-slug={slug} data-variant={variant}>
+  {
+    procedures.map((proc, pi) => (
+      <section id={proc.id} class="proc" data-procedure>
+        <header class="proc-head">
+          <span class="t-code proc-code">
+            {base}.{pi + 1}
+          </span>
+          <h3 class="t-sub proc-title">{proc.title}</h3>
+          <p class="t-data proc-count js-only">
+            <span data-done>0</span>/<span data-total>{proc.items.length}</span>
+          </p>
+        </header>
+
+        {proc.intro && <div class="prose-qrh proc-intro" set:html={proc.intro} />}
+
+        {Astro.slots.has(proc.id) && (
+          <div class="proc-fig">
+            <slot name={proc.id} />
+          </div>
+        )}
+
+        <ol class="items">
+          {proc.items.map((item) => {
+            const domId = `${slug}--${item.id}`;
+            return (
+              <li class="checklist-item" data-item-id={item.id} data-sev={item.severity}>
+                <input type="checkbox" id={domId} class="punch-input" />
+                <label for={domId} class="punch-row">
+                  <span class="punch-box" aria-hidden="true">
+                    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <path d="M3.2 8.3 6.5 11.6 12.8 4" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" pathLength="1" />
+                    </svg>
+                  </span>
+                  <span class="punch-item">{item.item}</span>
+                  <span class="leader" aria-hidden="true" />
+                  <span class="t-response punch-response">{item.response}</span>
+                </label>
+
+                {(item.detail || item.cite || item.severity) && (
+                  <div class="detail-wrap">
+                    <div class="detail-clip">
+                      <div class="detail">
+                        {(item.cite || item.severity) && (
+                          <p class="detail-meta">
+                            {item.severity && <span class:list={['t-response', 'sev', `sev--${item.severity}`]}>{sevWord[item.severity]}</span>}
+                            {item.cite && <span class="t-data detail-cite">{item.cite}</span>}
+                          </p>
+                        )}
+                        {item.detail && <p class="prose-qrh detail-text" set:html={item.detail} />}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+
+        <div class="proc-end">
+          <div class="end-mark" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+            <i />
+          </div>
+          <p class="t-response proc-done js-only" data-complete-stamp hidden>
+            Checklist complete
+          </p>
+        </div>
+
+        {proc.callouts && proc.callouts.length > 0 && (
+          <div class="proc-callouts">
+            {proc.callouts.map((c) => (
+              <Callout kind={c.kind} title={c.title}>
+                <Fragment set:html={c.body} />
+              </Callout>
+            ))}
+          </div>
+        )}
+      </section>
+    ))
+  }
+</div>
+
+<style>
+  .cl {
+    display: grid;
+    gap: 3.25rem;
+    --accent: var(--sec);
+  }
+
+  .cl[data-variant='non-normal'] {
+    --accent: var(--color-warning);
+  }
+
+  .proc {
+    scroll-margin-top: 5rem;
+    min-width: 0;
+  }
+
+  .proc-head {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    padding-bottom: 0.55rem;
+    border-bottom: 2px solid var(--accent);
+  }
+
+  .proc-code {
+    color: var(--accent);
+    font-size: 0.8125rem;
+    flex-shrink: 0;
+  }
+
+  .proc-title {
+    font-size: 1.125rem;
+    color: var(--color-ink);
+    flex: 1 1 auto;
+  }
+
+  @media (min-width: 640px) {
+    .proc-title {
+      font-size: 1.25rem;
+    }
+  }
+
+  .proc-count {
+    color: var(--color-ink-3);
+    flex-shrink: 0;
+  }
+
+  .proc-intro {
+    margin-top: 0.9rem;
+    font-size: 0.9375rem;
+    line-height: 1.62;
+    color: var(--color-ink-2);
+    max-width: 66ch;
+  }
+
+  .proc-fig {
+    margin-top: 1.4rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .items {
+    margin-top: 0.6rem;
+  }
+
+  .checklist-item {
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  /* The input stays in the accessibility tree with native keyboard behaviour;
+     only its box is replaced, and focus is forwarded to the drawn box. */
+  .punch-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .punch-row {
+    display: flex;
+    align-items: baseline;
+    gap: 0.7rem;
+    padding: 0.8rem 0.35rem 0.75rem 0.1rem;
+    cursor: pointer;
+    transition: background-color 140ms ease-out;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .punch-row:hover {
+    background-color: var(--sec-tint);
+  }
+  }
+
+  .punch-input:focus-visible + .punch-row .punch-box {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+
+  .punch-box {
+    align-self: flex-start;
+    margin-top: 0.12em;
+    flex-shrink: 0;
+    width: 1.125rem;
+    height: 1.125rem;
+    border: 1.5px solid var(--color-ink-2);
+    border-radius: 2px;
+    background: var(--color-card);
+    color: var(--color-card);
+    display: grid;
+    place-items: center;
+    transition:
+      background-color 160ms var(--ease-out),
+      border-color 160ms var(--ease-out),
+      transform 160ms var(--ease-out);
+  }
+
+  .punch-row:active {
+    background-color: var(--sec-tint);
+  }
+
+  .punch-row:active .punch-box {
+    transform: scale(0.9);
+  }
+
+  .punch-box svg {
+    width: 0.8125rem;
+    height: 0.8125rem;
+  }
+
+  .punch-box path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 240ms var(--ease-out) 50ms;
+  }
+
+  .punch-item {
+    flex: 0 1 auto;
+    font-size: 1rem;
+    font-weight: 470;
+    line-height: 1.45;
+    color: var(--color-ink);
+    transition: color 200ms var(--ease-out);
+  }
+
+  @media (min-width: 640px) {
+    .punch-item {
+      font-size: 1.0625rem;
+    }
+  }
+
+  .punch-response {
+    flex-shrink: 0;
+    color: var(--color-ink);
+    transition: color 200ms var(--ease-out);
+  }
+
+  /* On a phone a long state wraps onto two right-aligned lines rather than
+     push the row off the screen. */
+  @media (max-width: 639px) {
+    .punch-response {
+      flex-shrink: 1;
+      max-width: 44%;
+      white-space: normal;
+      text-align: right;
+      text-wrap: balance;
+    }
+  }
+
+  /* ---- The punch --------------------------------------------------------
+     One authored moment: the box fills with the tab's colour, the tick
+     strokes in, and the explanation folds away because it is no longer
+     needed. Everything else on the page holds still. */
+  .checklist-item:has(.punch-input:checked) .punch-box {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .checklist-item:has(.punch-input:checked) .punch-box path {
+    stroke-dashoffset: 0;
+  }
+
+  .checklist-item:has(.punch-input:checked) .punch-item,
+  .checklist-item:has(.punch-input:checked) .punch-response {
+    color: var(--color-ink-3);
+  }
+
+  .detail-wrap {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition: grid-template-rows 280ms var(--ease-out);
+  }
+
+  .detail-clip {
+    overflow: hidden;
+  }
+
+  .detail {
+    padding: 0 0.35rem 0.95rem 1.95rem;
+  }
+
+  .checklist-item:has(.punch-input:checked) .detail-wrap {
+    grid-template-rows: 0fr;
+  }
+
+  .detail-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.2rem 0.7rem;
+    margin-bottom: 0.3rem;
+  }
+
+  .sev {
+    font-size: 0.8125rem;
+    letter-spacing: 0.06em;
+  }
+
+  .sev--warning {
+    color: var(--color-warning);
+  }
+
+  .sev--caution {
+    color: var(--color-caution);
+  }
+
+  .sev--note {
+    color: var(--color-note);
+  }
+
+  .detail-cite {
+    color: var(--color-ink-3);
+  }
+
+  .detail-text {
+    font-size: 0.9375rem;
+    line-height: 1.62;
+    color: var(--color-ink-2);
+    max-width: 66ch;
+  }
+
+  .proc-end {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.55rem;
+    padding-top: 1.1rem;
+  }
+
+  .proc-end .end-mark i {
+    transition: background-color 240ms var(--ease-out);
+  }
+
+  .proc:has([data-complete-stamp]:not([hidden])) .end-mark i {
+    background: var(--accent);
+  }
+
+  .proc-done {
+    color: var(--accent);
+    letter-spacing: 0.12em;
+  }
+
+  .proc-done[hidden] {
+    display: none !important;
+  }
+
+  .proc-callouts {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .punch-row,
+    .punch-box,
+    .punch-box path,
+    .punch-item,
+    .detail-wrap {
+      transition: none;
+    }
+  }
+
+  @media print {
+    .detail-wrap {
+      grid-template-rows: 1fr !important;
+    }
+  }
+</style>

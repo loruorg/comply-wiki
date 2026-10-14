@@ -1,0 +1,621 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ConditionBlock from '@/components/ConditionBlock.astro';
+import SpecTable from '@/components/SpecTable.astro';
+import MemoryItems from '@/components/MemoryItems.astro';
+import Checklist from '@/components/Checklist.astro';
+import ChecklistRuntime from '@/components/ChecklistRuntime.astro';
+import Callout from '@/components/Callout.astro';
+import Sources from '@/components/Sources.astro';
+import PageSection from '@/components/PageSection.astro';
+import ContentsRail from '@/components/ContentsRail.astro';
+import ContentsSheet from '@/components/ContentsSheet.astro';
+import AgentActions from '@/components/AgentActions.astro';
+import Share from '@/components/Share.astro';
+import Timer from '@/figures/timer/Timer.astro';
+import Recorder from '@/figures/recorder/Recorder.astro';
+import KeyDates from '@/components/KeyDates.astro';
+import Schedule from '@/components/Schedule.astro';
+import { TIMERS } from '@/figures/timer/presets';
+import { frameworks, codeOf } from '@/data/frameworks';
+import { SECTIONS, itemCount, type Framework } from '@/data/types';
+import { SITE, abs, stampDate } from '@/lib/site';
+
+export function getStaticPaths() {
+  return frameworks.map((f) => ({ params: { slug: f.slug }, props: { f } }));
+}
+
+interface Props {
+  f: Framework;
+}
+
+const { f } = Astro.props;
+const section = SECTIONS[f.section];
+const total = itemCount(f);
+const code = codeOf(f);
+const url = abs(`/${f.slug}`);
+
+/* Section numbers are fixed across every page: 4 is always the checklist. */
+const N = { what: 1, applies: 2, memory: 3, checklist: 4, nonNormal: 5, cost: 6, failures: 7, sources: 8 };
+
+const codes = Object.fromEntries([
+  ...f.procedures.map((p, i) => [p.id, `${N.checklist}.${i + 1}`]),
+  ...(f.nonNormal ?? []).map((p, i) => [p.id, `${N.nonNormal}.${i + 1}`]),
+]);
+
+const timer = TIMERS[f.slug];
+const timerIn = (list: Framework['procedures']) => !!timer && list.some((p) => p.id === timer.procedure);
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    headline: f.seo.title,
+    description: f.seo.description,
+    url,
+    image: abs(`/og/${f.slug}.png`),
+    about: { '@type': 'Thing', name: f.fullName, alternateName: f.aka ?? [f.designation] },
+    dateModified: f.reviewed,
+    inLanguage: 'en',
+    isAccessibleForFree: true,
+    articleSection: section.label,
+    author: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+    publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url, logo: { '@type': 'ImageObject', url: abs('/icon-512.png') } },
+    mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Index', item: SITE.url },
+      { '@type': 'ListItem', position: 2, name: section.title, item: abs(section.slug) },
+      { '@type': 'ListItem', position: 3, name: f.designation, item: url },
+    ],
+  },
+];
+
+const shareText = f.condition;
+---
+
+<BaseLayout
+  title={f.seo.title}
+  description={f.seo.description}
+  path={`/${f.slug}`}
+  section={f.section}
+  ogType="article"
+  jsonLd={jsonLd}
+  crumbs={[
+    { label: section.label, href: section.slug, sec: f.section },
+    { label: f.designation, code },
+  ]}
+  framework={{ slug: f.slug, designation: f.designation, code, total, reviewed: f.reviewed, shareTitle: f.seo.title, shareText }}
+>
+  <div class="fw-page">
+    <div class="fw-grid">
+      <article class="fw">
+        <header class="fw-head">
+          <p class="t-code fw-code">{code}</p>
+          <h1 class="fw-h1">
+            <span class="t-display fw-des">{f.designation}</span>
+            <span class="fw-full">{f.fullName}</span>
+          </h1>
+          {f.aka && f.aka.length > 0 && <p class="fw-aka">Also called {f.aka.join(', ')}.</p>}
+          <p class="t-data fw-record">
+            {code} · {total} items · reviewed <time datetime={f.reviewed}>{stampDate(f.reviewed)}</time>
+          </p>
+          <dl class="fw-stamp" aria-label="Page record">
+            <div>
+              <dt>Page</dt>
+              <dd>{code}</dd>
+            </div>
+            <div>
+              <dt>Checklist</dt>
+              <dd>{total} items</dd>
+            </div>
+            <div>
+              <dt>Reviewed</dt>
+              <dd><time datetime={f.reviewed}>{stampDate(f.reviewed)}</time></dd>
+            </div>
+            <div>
+              <dt>Revision</dt>
+              <dd>{SITE.revision}</dd>
+            </div>
+          </dl>
+        </header>
+
+        <div class="fw-lead">
+          <ConditionBlock condition={f.condition} notFor={f.notFor} />
+          <div class="fw-spec">
+            <SpecTable rows={f.spec} />
+          </div>
+        </div>
+
+        <div class="fw-sections">
+          <PageSection id="what-it-is" n={N.what} heading="What it is">
+            <div class="prose-qrh measure body">
+              {f.whatItIs.map((p) => <p set:html={p} />)}
+            </div>
+            <KeyDates milestones={f.milestones} sec={f.section} />
+          </PageSection>
+
+          <PageSection id="applies" n={N.applies} heading="Does it apply to you">
+            <div class="prose-qrh measure body">
+              {f.applicability.body.map((p) => <p set:html={p} />)}
+            </div>
+
+            {
+              f.applicability.triggers && f.applicability.triggers.length > 0 && (
+                <div class="tests">
+                  <h3 class="t-label tests-h">In scope if any of these is true</h3>
+                  <ul class="tests-list">
+                    {f.applicability.triggers.map((t) => (
+                      <li class="tests-item">
+                        <span class="tests-mark" aria-hidden="true" />
+                        <span>{t}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )
+            }
+
+            {
+              f.applicability.exemptions && f.applicability.exemptions.length > 0 && (
+                <div class="tests tests--out">
+                  <h3 class="t-label tests-h">Carve-outs worth knowing</h3>
+                  <ul class="tests-list">
+                    {f.applicability.exemptions.map((t) => (
+                      <li class="tests-item">
+                        <span class="tests-mark" aria-hidden="true" />
+                        <span>{t}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )
+            }
+
+            {
+              f.applicability.callouts && f.applicability.callouts.length > 0 && (
+                <div class="callouts">
+                  {f.applicability.callouts.map((c) => (
+                    <Callout kind={c.kind} title={c.title}>
+                      <Fragment set:html={c.body} />
+                    </Callout>
+                  ))}
+                </div>
+              )
+            }
+          </PageSection>
+
+          <PageSection id="memory-items" n={N.memory} heading="Memory items">
+            <p class="measure sub">If you keep nothing else from this page, keep these.</p>
+            <MemoryItems items={f.memoryItems} />
+          </PageSection>
+
+          <PageSection id="checklist" n={N.checklist} heading="The checklist">
+            <Schedule f={f} codes={codes} />
+            <p class="measure sub">
+              Each item names the thing that must exist and the state it must be in. Tick one and its
+              explanation folds away. Progress is saved in this browser only.
+            </p>
+            <Checklist procedures={f.procedures} slug={f.slug} base={N.checklist}>
+              {timer && timerIn(f.procedures) && <Timer slot={timer?.procedure ?? "none"} preset={f.slug} n={1} />}
+              {f.slug === 'soc-2' && <Recorder slot="running-the-window" n={1} />}
+            </Checklist>
+            <div class="handoff">
+              <AgentActions framework={f} />
+            </div>
+          </PageSection>
+
+          {
+            f.nonNormal && f.nonNormal.length > 0 && (
+              <PageSection id="non-normal" n={N.nonNormal} heading="If it goes wrong" class="nn">
+                <p class="measure sub">
+                  These run on a clock that starts before you have finished working out what happened.
+                  Read them now, not on the day.
+                </p>
+                <Checklist procedures={f.nonNormal} slug={f.slug} base={N.nonNormal} variant="non-normal">
+                  {timer && timerIn(f.nonNormal) && <Timer slot={timer?.procedure ?? "none"} preset={f.slug} n={1} />}
+                </Checklist>
+              </PageSection>
+            )
+          }
+
+          <PageSection id="cost" n={N.cost} heading="What it costs">
+            <div class="prose-qrh measure body">
+              {f.cost.body.map((p) => <p set:html={p} />)}
+            </div>
+            <dl class="costs">
+              {f.cost.lines.map((line) => (
+                <div class="cost-row">
+                  <div class="cost-line">
+                    <dt class="cost-k">{line.label}</dt>
+                    <span class="leader" aria-hidden="true" />
+                    <dd class="cost-v">{line.value}</dd>
+                  </div>
+                  {line.note && <p class="cost-note">{line.note}</p>}
+                </div>
+              ))}
+            </dl>
+          </PageSection>
+
+          <PageSection id="failures" n={N.failures} heading="What gets flagged">
+            <ol class="finds">
+              {f.commonFailures.map((item, i) => (
+                <li class="find">
+                  <span class="t-code find-n">{N.failures}.{i + 1}</span>
+                  <div>
+                    <h3 class="t-sub find-h">{item.title}</h3>
+                    <div class="prose-qrh find-b" set:html={item.body} />
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </PageSection>
+
+          <PageSection id="sources" n={N.sources} heading="Where this comes from">
+            <Sources sources={f.sources} reviewed={f.reviewed} />
+          </PageSection>
+
+          <div class="fw-share" data-print="hide">
+            <Share url={url} title={f.seo.title} text={shareText} />
+          </div>
+        </div>
+      </article>
+
+      <aside class="fw-rail" data-print="hide">
+        <ContentsRail framework={f} numbers={N} />
+      </aside>
+    </div>
+  </div>
+
+  <ContentsSheet framework={f} numbers={N} total={total} />
+  <ChecklistRuntime />
+</BaseLayout>
+
+<style>
+  .fw-page {
+    max-width: 82rem;
+    margin-inline: auto;
+    padding: 2rem 1rem 0;
+    --margin: 5.5rem;
+  }
+
+  /* Room for the contents bar, which sits over the foot of the page. */
+  @media (max-width: 1239px) {
+    :global(html[data-js='on']) .fw-page {
+      padding-bottom: 4.5rem;
+    }
+  }
+
+  @media (min-width: 640px) {
+    .fw-page {
+      padding: 2.75rem 1.5rem 0;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .fw-page {
+      padding-inline: 2.5rem;
+    }
+  }
+
+  .fw-grid {
+    display: grid;
+    gap: 3rem;
+  }
+
+  @media (min-width: 1240px) {
+    .fw-grid {
+      grid-template-columns: minmax(0, 1fr) 15.5rem;
+      gap: 3.5rem;
+    }
+  }
+
+  .fw-rail {
+    display: none;
+  }
+
+  @media (min-width: 1240px) {
+    .fw-rail {
+      display: block;
+    }
+  }
+
+  .fw {
+    min-width: 0;
+    max-width: 52.5rem;
+  }
+
+  /* ---- Head matter ----------------------------------------------------- */
+  .fw-head {
+    display: grid;
+    gap: 0.3rem;
+  }
+
+  /* On a phone the code would sit above the title like a kicker; there the
+     page record follows the title on one line instead. */
+  .fw-code {
+    display: none;
+    color: var(--sec);
+    font-size: 0.8125rem;
+  }
+
+  .fw-record {
+    margin-top: 0.6rem;
+    color: var(--color-ink-3);
+  }
+
+  @media (min-width: 900px) {
+    .fw-code {
+      display: block;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .fw-record {
+      display: none;
+    }
+  }
+
+  .fw-des {
+    display: block;
+    font-size: clamp(3.25rem, 13vw, 6rem);
+    color: var(--color-ink);
+    margin-left: -0.03em;
+  }
+
+  .fw-full {
+    display: block;
+    margin-top: 0.85rem;
+    max-width: 44ch;
+    font-stretch: 94%;
+    font-weight: 500;
+    font-size: 1.0625rem;
+    line-height: 1.35;
+    color: var(--color-ink-2);
+  }
+
+  .fw-aka {
+    margin-top: 0.35rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--color-ink-3);
+  }
+
+  .fw-lead {
+    margin-top: 1.75rem;
+    display: grid;
+    gap: 2rem;
+  }
+
+  @media (min-width: 640px) {
+    .fw-full {
+      font-size: 1.1875rem;
+    }
+  }
+
+  /* The page record: the box a controlled document carries in its corner,
+     and the reference a printed copy keeps once the running head is gone. */
+  .fw-stamp {
+    display: none;
+  }
+
+  @media (min-width: 1024px) {
+    .fw-stamp {
+      display: grid;
+      grid-column: 3;
+      grid-row: 1 / span 3;
+      align-self: start;
+      min-width: 13rem;
+      margin-top: 0.4rem;
+      border: 1px solid var(--color-ink);
+      background: var(--color-card);
+    }
+    .fw-stamp div {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.45rem 0.7rem;
+    }
+    .fw-stamp div + div {
+      border-top: 1px solid var(--color-rule);
+    }
+    .fw-stamp dt {
+      font-stretch: 116%;
+      font-weight: 600;
+      font-size: 0.625rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--color-ink-3);
+    }
+    .fw-stamp dd {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--color-ink);
+    }
+  }
+
+  @media print {
+    .fw-stamp {
+      display: grid;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .fw-head {
+      grid-template-columns: var(--margin) minmax(0, 1fr) auto;
+      column-gap: 0;
+    }
+    .fw-code {
+      grid-row: 1;
+      grid-column: 1;
+      padding-top: 0.55rem;
+    }
+    .fw-h1,
+    .fw-aka,
+    .fw-record {
+      grid-column: 2;
+    }
+    .fw-lead {
+      margin-left: var(--margin);
+      margin-top: 2.25rem;
+    }
+  }
+
+  /* ---- Sections -------------------------------------------------------- */
+  .fw-sections {
+    margin-top: 4rem;
+    display: grid;
+    gap: 4.25rem;
+  }
+
+  .body {
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    color: var(--color-ink-2);
+  }
+
+  .sub {
+    margin-bottom: 1.4rem;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--color-ink-3);
+  }
+
+  .tests {
+    margin-top: 1.75rem;
+  }
+
+  .tests-h {
+    color: var(--color-ink);
+    padding-bottom: 0.55rem;
+    border-bottom: 1.5px solid var(--color-ink);
+  }
+
+  .tests-item {
+    display: flex;
+    gap: 0.75rem;
+    padding: 0.65rem 0;
+    border-bottom: 1px solid var(--color-rule);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: var(--color-ink);
+  }
+
+  .tests-mark {
+    flex-shrink: 0;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-top: 0.5em;
+    background: var(--sec);
+  }
+
+  .tests--out .tests-item {
+    color: var(--color-ink-2);
+  }
+
+  .tests--out .tests-mark {
+    background: none;
+    border: 1.5px solid var(--color-ink-3);
+  }
+
+  .callouts {
+    margin-top: 1.5rem;
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .handoff {
+    margin-top: 3rem;
+  }
+
+  .costs {
+    margin-top: 1.5rem;
+    border-top: 1.5px solid var(--color-ink);
+  }
+
+  .cost-row {
+    padding: 0.65rem 0 0.7rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .cost-line {
+    display: flex;
+    align-items: baseline;
+  }
+
+  .cost-k {
+    flex-shrink: 1;
+    min-width: 0;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    color: var(--color-ink-2);
+  }
+
+  .cost-line .leader {
+    margin-inline: 0.5rem;
+  }
+
+  .cost-v {
+    flex-shrink: 0;
+    max-width: 55%;
+    text-align: right;
+    font-stretch: 84%;
+    font-weight: 680;
+    font-size: 1rem;
+    line-height: 1.3;
+    color: var(--color-ink);
+  }
+
+  .cost-note {
+    margin-top: 0.25rem;
+    max-width: 60ch;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--color-ink-3);
+  }
+
+  .finds {
+    border-top: 1.5px solid var(--color-ink);
+  }
+
+  .find {
+    display: grid;
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+    gap: 0.5rem;
+    padding: 1rem 0 1.05rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .find-n {
+    color: var(--sec);
+    padding-top: 0.2rem;
+  }
+
+  .find-h {
+    font-size: 1.0625rem;
+    color: var(--color-ink);
+  }
+
+  .find-b {
+    margin-top: 0.35rem;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--color-ink-2);
+    max-width: 66ch;
+  }
+
+  .fw-share {
+    margin-top: -1rem;
+  }
+
+  @media (min-width: 900px) {
+    .fw-share {
+      margin-left: var(--margin);
+    }
+  }
+</style>

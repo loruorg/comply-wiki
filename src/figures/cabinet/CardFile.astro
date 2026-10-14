@@ -1,0 +1,52 @@
+---
+import Figure from '@/components/Figure.astro';
+import { buildCabinet, PULL, LIFT, type DrawerSpec } from './build';
+import { inSection, codeOf, SECTION_CODE } from '@/data/frameworks';
+import { SECTIONS, SECTION_ORDER, itemCount } from '@/data/types';
+
+interface Props {
+  n: number;
+}
+
+const { n } = Astro.props;
+
+const specs: DrawerSpec[] = SECTION_ORDER.map((key) => ({
+  section: key,
+  label: SECTIONS[key].label,
+  code: SECTION_CODE[key],
+  cards: inSection(key).map((f) => ({ slug: f.slug, designation: f.designation, code: codeOf(f), items: itemCount(f) })),
+}));
+
+// At rest, and without script: the first drawer open with its first card up.
+const { svg, live } = buildCabinet(specs, 0, 0);
+const first = specs[0]!.cards[0]!;
+const cfg = {
+  ...live,
+  pullMax: PULL,
+  liftMax: LIFT,
+  sections: specs.map((s) => ({ label: s.label, cards: s.cards })),
+};
+---
+
+<Figure
+  n={n}
+  kind="cabinet"
+  title="The card file"
+  hint="Choose a drawer, then a card. Enter opens it"
+  readout={`${specs[0]!.label} · ${first.designation} · ${first.items} items`}
+  label="Card file cabinet with one drawer per section of the handbook. Arrow keys left and right choose a drawer, up and down choose a card, Enter opens the card's page."
+  cfg={JSON.stringify(cfg)}
+  size="hero"
+  zoom={1}
+>
+  <Fragment set:html={svg} />
+  <Fragment slot="caption">
+    One drawer per tab and one card per framework, every card cut to the same die. The
+    first drawer holds the attestations, filed with the one buyers ask for most at the front.
+  </Fragment>
+</Figure>
+
+<script>
+  import { mountAll } from './live';
+  mountAll();
+</script>

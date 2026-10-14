@@ -1,0 +1,4 @@
+{
+  "//": "Scopes this directory back to CommonJS. session-recover.js is CommonJS, but the project root package.json sets \"type\": \"module\", which makes Node parse every .js as ESM and crash on require(). Node resolves module type from the nearest parent package.json, so this affects .claude/ only.",
+  "type": "commonjs"
+}

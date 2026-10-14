@@ -1,0 +1,274 @@
+---
+/**
+ * Contents for phones and tablets, where the rail does not fit. A bar at the
+ * thumb's edge names the section you are in and the checklist count; tapping
+ * it raises the same contents list as a sheet. The bar arrives once the head
+ * matter has scrolled away and slides its label when the section changes.
+ */
+import ContentsRail from './ContentsRail.astro';
+import Icon from './Icon.astro';
+import type { Framework } from '@/data/types';
+
+interface Props {
+  framework: Framework;
+  numbers: { applies: number; memory: number; checklist: number; nonNormal?: number; cost: number; failures: number; sources: number; what: number };
+  total: number;
+}
+
+const { framework, numbers, total } = Astro.props;
+---
+
+<div class="jb js-only" data-jb data-print="hide">
+  <button type="button" class="jb-btn" data-jb-open aria-haspopup="dialog" aria-controls="contents-sheet">
+    <span class="jb-now">
+      <span class="t-code jb-code" data-jb-code>{numbers.what}</span>
+      <span class="jb-label" data-jb-label>What it is</span>
+    </span>
+    <span class="t-data jb-prog"><span data-jb-done>0</span>/{total}</span>
+    <Icon name="list" size={16} />
+    <span class="sr-only">Open contents</span>
+  </button>
+</div>
+
+<dialog class="sheet" id="contents-sheet" data-sheet aria-label="On this page">
+  <div class="sheet-body">
+    <button type="button" class="sheet-close" data-sheet-close>
+      <Icon name="close" size={14} />
+      <span class="sr-only">Close contents</span>
+    </button>
+    <ContentsRail framework={framework} numbers={numbers} variant="sheet" />
+  </div>
+</dialog>
+
+<style>
+  .jb {
+    position: fixed;
+    z-index: 35;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 0 max(0.75rem, env(safe-area-inset-right)) max(0.75rem, env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left));
+    pointer-events: none;
+    transform: translateY(calc(100% + 1rem));
+    transition: transform 320ms var(--ease-out);
+  }
+
+  .jb[data-shown='true'] {
+    transform: none;
+  }
+
+  @media (min-width: 1240px) {
+    .jb {
+      display: none;
+    }
+  }
+
+  @media print {
+    .jb,
+    .sheet {
+      display: none;
+    }
+  }
+
+  .jb-btn {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    max-width: 30rem;
+    min-height: 3rem;
+    margin: 0 auto;
+    padding: 0 1rem;
+    background: var(--color-ink);
+    color: var(--color-card);
+    border: 0;
+    border-radius: 2px;
+    box-shadow:
+      0 1px 2px oklch(0.2 0.012 262 / 0.2),
+      0 8px 24px oklch(0.2 0.012 262 / 0.18);
+    cursor: pointer;
+    transition: transform 120ms var(--ease-out);
+  }
+
+  .jb-btn:active {
+    transform: scale(0.98);
+  }
+
+  .jb-now {
+    position: relative;
+    display: flex;
+    align-items: baseline;
+    gap: 0.55rem;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-align: left;
+  }
+
+  .jb-code {
+    color: oklch(1 0 0 / 0.65);
+  }
+
+  .jb-label {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .jb-now.is-moving {
+    animation: jb-in 260ms var(--ease-out);
+  }
+
+  .jb-now.is-moving.is-up {
+    animation-name: jb-in-up;
+  }
+
+  @keyframes jb-in {
+    from {
+      transform: translateY(0.6rem);
+      opacity: 0;
+    }
+  }
+
+  @keyframes jb-in-up {
+    from {
+      transform: translateY(-0.6rem);
+      opacity: 0;
+    }
+  }
+
+  .jb-prog {
+    color: oklch(1 0 0 / 0.75);
+  }
+
+  .sheet {
+    position: fixed;
+    inset: auto 0 0 0;
+    width: 100%;
+    max-width: 34rem;
+    max-height: min(80svh, 44rem);
+    margin: 0 auto;
+    padding: 0;
+    border: 0;
+    border-top: 3px solid var(--sec);
+    border-radius: 2px 2px 0 0;
+    background: var(--color-card);
+    color: var(--color-ink);
+    overflow: auto;
+    overscroll-behavior: contain;
+    transform: translateY(100%);
+    transition:
+      transform 340ms var(--ease-out),
+      overlay 340ms allow-discrete,
+      display 340ms allow-discrete;
+  }
+
+  .sheet[open] {
+    transform: none;
+  }
+
+  @starting-style {
+    .sheet[open] {
+      transform: translateY(100%);
+    }
+  }
+
+  .sheet::backdrop {
+    background: oklch(0.2 0.012 262 / 0);
+    transition:
+      background-color 340ms var(--ease-out),
+      overlay 340ms allow-discrete,
+      display 340ms allow-discrete;
+  }
+
+  .sheet[open]::backdrop {
+    background: oklch(0.2 0.012 262 / 0.4);
+  }
+
+  @starting-style {
+    .sheet[open]::backdrop {
+      background: oklch(0.2 0.012 262 / 0);
+    }
+  }
+
+  .sheet-body {
+    position: relative;
+    padding: 1rem 1.25rem max(1.25rem, env(safe-area-inset-bottom));
+  }
+
+  .sheet-close {
+    position: absolute;
+    top: 0.35rem;
+    right: 0.5rem;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    background: none;
+    border: 0;
+    color: var(--color-ink-2);
+    cursor: pointer;
+    border-radius: 2px;
+  }
+
+  .sheet-close:active {
+    background: var(--color-sunk);
+  }
+
+  :global(html:has(.sheet[open])) {
+    overflow: hidden;
+  }
+</style>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-jb]');
+  const sheet = document.querySelector<HTMLDialogElement>('[data-sheet]');
+  const open = document.querySelector<HTMLButtonElement>('[data-jb-open]');
+  const now = bar?.querySelector<HTMLElement>('.jb-now');
+  const code = bar?.querySelector<HTMLElement>('[data-jb-code]');
+  const label = bar?.querySelector<HTMLElement>('[data-jb-label]');
+  const head = document.querySelector<HTMLElement>('.fw-head');
+
+  if (bar && sheet && open && head) {
+    // Shown once the head matter is above the viewport.
+    new IntersectionObserver(([e]) => {
+      if (!e) return;
+      bar.dataset.shown = String(!e.isIntersecting && e.boundingClientRect.top < 0);
+    }).observe(head);
+
+    let order = 0;
+    const seen = new Map<string, number>();
+    document.querySelectorAll<HTMLElement>('[data-rail-link]').forEach((a) => {
+      const id = a.dataset.railLink!;
+      if (!seen.has(id)) seen.set(id, order++);
+    });
+    let last = -1;
+    document.addEventListener('rail:current', (ev) => {
+      const { id, code: c, label: l } = (ev as CustomEvent<{ id: string; code: string; label: string }>).detail;
+      if (!code || !label || !now) return;
+      code.textContent = c;
+      label.textContent = l;
+      const at = seen.get(id) ?? 0;
+      now.classList.remove('is-moving', 'is-up');
+      void now.offsetWidth;
+      now.classList.add('is-moving');
+      if (at < last) now.classList.add('is-up');
+      last = at;
+    });
+
+    open.addEventListener('click', () => {
+      sheet.showModal();
+      sheet.querySelector<HTMLElement>('[aria-current="true"]')?.scrollIntoView({ block: 'center' });
+    });
+    sheet.querySelector('[data-sheet-close]')?.addEventListener('click', () => sheet.close());
+    // A tap on the backdrop lands on the dialog itself.
+    sheet.addEventListener('click', (e) => {
+      if (e.target === sheet) sheet.close();
+    });
+    sheet.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('click', () => sheet.close()));
+    sheet.addEventListener('close', () => open.focus({ preventScroll: true }));
+  }
+</script>

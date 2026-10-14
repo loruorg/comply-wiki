@@ -1,0 +1,165 @@
+---
+import Icon from './Icon.astro';
+import { frameworkToPrompt } from '@/lib/markdown';
+import { itemCount, type Framework } from '@/data/types';
+
+interface Props {
+  framework: Framework;
+}
+
+const { framework: f } = Astro.props;
+const prompt = frameworkToPrompt(f);
+const items = itemCount(f);
+---
+
+<!--
+  After the checklist, most readers go and look at their own codebase, so hand
+  them something that does that.
+-->
+<section id="take-it-with-you" class="agent" data-print="hide" aria-labelledby="agent-h">
+  <div class="agent-head">
+    <h2 id="agent-h" class="t-sub agent-title">Hand the checklist to your coding agent</h2>
+    <p class="t-data agent-count">{items} items</p>
+  </div>
+  <div class="agent-body">
+    <p class="agent-text">
+      Copy a prompt with every item and its required state. Paste it into your coding agent and it
+      checks your repository for what is satisfied, partial, or missing. Nothing is sent anywhere.
+    </p>
+    <div class="agent-actions">
+      <button type="button" class="agent-btn agent-btn--main js-only" data-copy-prompt data-prompt={prompt}>
+        <Icon name="copy" size={14} />
+        <span class="t-label" data-copy-prompt-label>Copy the prompt</span>
+      </button>
+      <a href={`/${f.slug}.md`} class="agent-btn">
+        <Icon name="arrow-right" size={14} />
+        <span class="t-label">Markdown version</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .agent {
+    border: 1px solid var(--color-ink);
+    background: var(--color-card);
+  }
+
+  .agent-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--color-ink);
+    background: var(--color-sunk);
+  }
+
+  .agent-title {
+    font-size: 1.0625rem;
+  }
+
+  .agent-count {
+    color: var(--color-ink-3);
+    flex-shrink: 0;
+  }
+
+  .agent-body {
+    padding: 0.9rem 1rem 1.1rem;
+  }
+
+  .agent-text {
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--color-ink-2);
+    max-width: 66ch;
+  }
+
+  .agent-actions {
+    margin-top: 0.9rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .agent-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.6rem 0.9rem;
+    border: 1px solid var(--color-rule-2);
+    border-radius: 2px;
+    color: var(--color-ink);
+    background: var(--color-card);
+    cursor: pointer;
+    transition:
+      color 140ms ease-out,
+      border-color 140ms ease-out,
+      background-color 140ms ease-out,
+      transform 120ms ease-out;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .agent-btn:hover {
+    border-color: var(--color-ink);
+    background: var(--color-sunk);
+  }
+  }
+
+  .agent-btn:active {
+    transform: translateY(1px);
+    background: var(--color-desk);
+  }
+
+  .agent-btn--main {
+    border-color: var(--color-ink);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .agent-btn--main:hover {
+    background: var(--sec);
+    border-color: var(--sec);
+    color: var(--color-card);
+  }
+  }
+
+  @media (min-width: 640px) {
+    .agent-head,
+    .agent-body {
+      padding-inline: 1.25rem;
+    }
+  }
+</style>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('[data-copy-prompt]');
+  const label = document.querySelector<HTMLElement>('[data-copy-prompt-label]');
+  let revert: ReturnType<typeof setTimeout> | undefined;
+
+  btn?.addEventListener('click', async () => {
+    const text = btn.dataset.prompt;
+    if (!text || !label) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      label.textContent = 'Copied';
+    } catch {
+      // Clipboard blocked: select the text so the reader can copy it by hand.
+      label.textContent = 'Press Ctrl+C';
+      const holder = document.createElement('pre');
+      holder.textContent = text;
+      holder.className = 'sr-only';
+      document.body.appendChild(holder);
+      const range = document.createRange();
+      range.selectNodeContents(holder);
+      const sel = window.getSelection();
+      sel?.removeAllRanges();
+      sel?.addRange(range);
+      setTimeout(() => holder.remove(), 8000);
+    }
+    clearTimeout(revert);
+    revert = setTimeout(() => {
+      label.textContent = 'Copy the prompt';
+    }, 2200);
+  });
+</script>

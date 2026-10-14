@@ -1,0 +1,281 @@
+---
+/**
+ * The thumb index. A handbook is navigated by the coloured tabs cut into its
+ * fore-edge, so that is where the sections live: down the right edge on wide
+ * screens, with the current tab pulled out, and as a row of divider tabs under
+ * the running head on narrow ones.
+ */
+import { SECTIONS, SECTION_ORDER, type SectionKey } from '@/data/types';
+import { SECTION_CODE } from '@/data/frameworks';
+
+interface Props {
+  active?: string;
+}
+
+const { active } = Astro.props;
+
+const tabs: { key: string; href: string; label: string; code: string; sec?: SectionKey }[] = [
+  { key: 'index', href: '/', label: 'Index', code: 'IDX' },
+  ...SECTION_ORDER.map((k) => ({ key: k, href: SECTIONS[k].slug, label: SECTIONS[k].label, code: SECTION_CODE[k], sec: k })),
+  { key: 'compare', href: '/compare', label: 'Compare', code: 'CMP' },
+];
+---
+
+<nav class="thumb" aria-label="Sections" data-print="hide">
+  <ul>
+    {
+      tabs.map((t) => (
+        <li>
+          <a href={t.href} class="thumb-tab" data-sec={t.sec} data-kind={t.sec ? 'sec' : t.key} aria-current={active === t.key ? 'page' : undefined}>
+            <span class="thumb-label">{t.label}</span>
+            <span class="thumb-code" aria-hidden="true">{t.code}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<nav class="strip" aria-label="Sections" data-print="hide">
+  <ul>
+    {
+      tabs.map((t) => (
+        <li>
+          <a href={t.href} class="strip-tab" data-sec={t.sec} data-kind={t.sec ? 'sec' : t.key} aria-current={active === t.key ? 'page' : undefined}>
+            <span class="strip-label">{t.label}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<style>
+  /* ---- Fore-edge, wide screens ---------------------------------------- */
+  .thumb {
+    display: none;
+  }
+
+  @media (min-width: 1100px) {
+    .thumb {
+      display: block;
+      position: fixed;
+      z-index: 30;
+      top: 3.25rem;
+      right: 0;
+      bottom: 0;
+      width: calc(var(--thumb) + env(safe-area-inset-right));
+      padding-right: env(safe-area-inset-right);
+      padding-bottom: env(safe-area-inset-bottom);
+      border-left: 1px solid var(--color-rule-2);
+      background: var(--color-desk);
+    }
+  }
+
+  .thumb ul {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
+    padding-top: 1.25rem;
+  }
+
+  .thumb li {
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  /* Tabs are all full width and slide out of the fore-edge by transform, so
+     pulling one never reflows the strip. */
+  .thumb-tab {
+    --w: 30px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    justify-content: flex-start;
+    padding-left: 9px;
+    width: calc(var(--thumb) + 1px);
+    transform: translateX(calc(var(--thumb) + 1px - var(--w)));
+    height: clamp(74px, calc((100svh - 7rem) / 6 - 3px), 128px);
+    border-radius: 3px 0 0 3px;
+    background: var(--sec);
+    color: var(--color-card);
+    transition: transform 280ms var(--ease-quint), background-color 160ms ease-out;
+  }
+
+  .thumb-tab[data-kind='index'] {
+    background: var(--color-ink);
+  }
+
+  .thumb-tab[data-kind='compare'] {
+    background: var(--color-ink-2);
+  }
+
+  .thumb-tab:focus-visible {
+    --w: 36px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .thumb-tab:hover {
+    --w: 36px;
+  }
+  }
+
+  .thumb-tab:active {
+    --w: 40px;
+  }
+
+  .thumb-tab[aria-current='page'] {
+    --w: calc(var(--thumb) + 1px);
+    margin-right: 0;
+  }
+
+  /* The pulled tab joins the page: a sliver of card runs over the fore-edge. */
+  .thumb-tab[aria-current='page']::before {
+    content: '';
+    position: absolute;
+    left: -1px;
+    top: -6px;
+    bottom: -6px;
+    width: 3px;
+    background: var(--sec);
+  }
+
+  .thumb-tab[data-kind='index'][aria-current='page']::before {
+    background: var(--color-ink);
+  }
+
+  .thumb-tab[data-kind='compare'][aria-current='page']::before {
+    background: var(--color-ink-2);
+  }
+
+  .thumb-label,
+  .thumb-code {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    font-stretch: 92%;
+    font-weight: 650;
+    font-size: 0.65625rem;
+    letter-spacing: 0.075em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    line-height: 1;
+  }
+
+  .thumb-code {
+    display: none;
+    font-family: var(--font-mono);
+    font-stretch: 100%;
+    letter-spacing: 0.04em;
+  }
+
+  /* Short screens: the tabs keep their codes rather than overflow. */
+  @media (max-height: 759px) {
+    .thumb-label {
+      display: none;
+    }
+    .thumb-code {
+      display: block;
+    }
+  }
+
+  /* ---- Divider tabs, narrow screens ----------------------------------- */
+  .strip {
+    display: block;
+    border-bottom: 1px solid var(--color-rule-2);
+    background: var(--color-desk);
+  }
+
+  @media (min-width: 1100px) {
+    .strip {
+      display: none;
+    }
+  }
+
+  .strip ul {
+    display: flex;
+    gap: 3px;
+    overflow-x: auto;
+    padding: 0.5rem max(2.5rem, env(safe-area-inset-right)) 0 max(0.75rem, env(safe-area-inset-left));
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+    /* The row runs off the right edge on a phone; a short fade says there is more. */
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+  }
+
+  .strip ul::-webkit-scrollbar {
+    display: none;
+  }
+
+  .strip li {
+    flex-shrink: 0;
+    scroll-snap-align: start;
+  }
+
+  .strip-tab {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.55rem 0.75rem 0.45rem;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: background-color 120ms ease-out;
+    border-radius: 3px 3px 0 0;
+    background: var(--color-card);
+    color: var(--color-ink-2);
+    border: 1px solid var(--color-rule-2);
+    border-bottom: 0;
+    margin-bottom: -1px;
+  }
+
+  .strip-label {
+    font-stretch: 96%;
+    font-weight: 650;
+    font-size: 0.6875rem;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .strip-tab::before {
+    content: '';
+    position: absolute;
+    inset-inline: -1px;
+    top: -1px;
+    height: 4px;
+    border-radius: 3px 3px 0 0;
+    background: var(--sec);
+  }
+
+  .strip-tab[data-kind='index']::before {
+    background: var(--color-ink);
+  }
+
+  .strip-tab[data-kind='compare']::before {
+    background: var(--color-ink-2);
+  }
+
+  .strip-tab:active {
+    background: var(--color-sunk);
+  }
+
+  .strip-tab[aria-current='page'] {
+    background: var(--sec);
+    border-color: var(--sec);
+    color: var(--color-card);
+  }
+
+  .strip-tab[data-kind='index'][aria-current='page'] {
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+  }
+
+  .strip-tab[data-kind='compare'][aria-current='page'] {
+    background: var(--color-ink-2);
+    border-color: var(--color-ink-2);
+  }
+</style>

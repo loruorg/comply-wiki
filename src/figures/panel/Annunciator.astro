@@ -1,0 +1,68 @@
+---
+import Figure from '@/components/Figure.astro';
+import { bySlug } from '@/data/frameworks';
+import { buildPanel } from './build';
+
+interface Props {
+  n: number;
+}
+
+const { n } = Astro.props;
+
+// One switch per trigger, in the order the tab files them.
+const regimes = ['hipaa', 'pci-dss', 'eu-ai-act', 'dora'].map((slug) => bySlug.get(slug)!);
+const names = regimes.map((f) => f.designation);
+const triggers = [
+  'You handle protected health information for a healthcare provider, a health plan, or a vendor that serves one.',
+  'You store, process or transmit card data, or can affect the security of a payment page.',
+  'You put an AI system on the EU market, or its output is used in the EU.',
+  'You sell software to an EU-regulated financial entity.',
+];
+
+// At rest, and without script: switch 2 thrown, PCI DSS lit.
+const rest = [false, true, false, false];
+const { svg, live } = buildPanel({ id: `an${n}`, legends: names.map((s) => s.toUpperCase()), rest, section: 'sector' });
+const litNow = names.filter((_, i) => rest[i]);
+const readout = litNow.length ? `${litNow.length} lit · ${litNow.join(', ')}` : 'No regime lit';
+---
+
+<Figure
+  n={n}
+  kind="panel"
+  title="The annunciator panel"
+  hint="Flip a switch for the data a deal brings in"
+  readout={readout}
+  label="Annunciator panel with four guarded switches, one per trigger, each under the light of the regime it pulls in. Keys 1 to 4 flip a switch. Arrow keys move between switches, Space or Enter flips the marked one, Escape clears all."
+  cfg={JSON.stringify({ ...live, names, rest })}
+  size="hero"
+  zoom={1}
+>
+  <Fragment set:html={svg} />
+  <Fragment slot="caption">
+    Each switch is a trigger, and the light above it is the regime it pulls in.
+    <ol class="an-key">
+      {triggers.map((t) => <li>{t}</li>)}
+    </ol>
+  </Fragment>
+</Figure>
+
+<style>
+  .an-key {
+    margin: 0.4rem 0 0;
+    padding-left: 1.4em;
+    list-style: decimal;
+  }
+
+  .an-key li + li {
+    margin-top: 0.1rem;
+  }
+
+  :global([data-fig='panel'] [data-stage]:focus-visible [data-focus]) {
+    opacity: 1;
+  }
+</style>
+
+<script>
+  import { mountAll } from './live';
+  mountAll();
+</script>

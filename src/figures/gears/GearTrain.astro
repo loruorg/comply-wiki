@@ -1,0 +1,52 @@
+---
+import Figure from '@/components/Figure.astro';
+import nistCsf from '@/data/frameworks/nist-csf';
+import { buildGears, readoutOf, spokenOf } from './build';
+
+interface Props {
+  n: number;
+}
+
+const { n } = Astro.props;
+
+// The four regimes one mapped control answers, in the order nist-csf.ts names
+// them. The build fails if the source stops naming one.
+const REGIMES = ['SOC 2', 'ISO 27001', 'SP 800-53', 'HIPAA'];
+const source = nistCsf.whatItIs.join(' ');
+for (const r of REGIMES) if (!source.includes(r)) throw new Error(`GearTrain: nist-csf.ts no longer names ${r}`);
+// Six spokes on the driver, one per CSF function.
+const spokes = nistCsf.procedures.find((p) => p.id === 'csf-functions')?.items.length ?? 6;
+
+const rest = 0.25;
+const { svg, live } = buildGears({ section: 'framework', rest, spokes, id: `gt${n}` });
+const cfg = { ...live, rest, step: 0.05, big: 0.25, min: -4, max: 4 };
+const list = `${REGIMES.slice(0, -1).join(', ')} and ${REGIMES.at(-1)}`;
+---
+
+<Figure
+  n={n}
+  kind="gears"
+  title="One control, four regimes"
+  hint="Turn the crank"
+  readout={readoutOf(rest)}
+  label={`Gear train. A crank turns one driver gear, which turns four output gears, each with a dial: ${list}. Arrow keys turn the crank, Shift for a quarter turn, Home returns it to zero.`}
+  role="slider"
+  valuemin={cfg.min}
+  valuemax={cfg.max}
+  valuenow={rest}
+  valuetext={spokenOf(rest)}
+  cfg={JSON.stringify(cfg)}
+  size="hero"
+  zoom={1}
+>
+  <Fragment set:html={svg} />
+  <Fragment slot="caption">
+    One control, written once and mapped through the CSF, moves every regime that depends on it.
+    Dials 1 to 4 are {list}, answered with the same evidence.
+  </Fragment>
+</Figure>
+
+<script>
+  import { mountAll } from './live';
+  mountAll();
+</script>

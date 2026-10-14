@@ -1,0 +1,111 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Divider from '@/components/Divider.astro';
+import FrameworkIndex from '@/components/FrameworkIndex.astro';
+import { inSection } from '@/data/frameworks';
+import { SECTION_ORDER } from '@/data/types';
+import { SITE } from '@/lib/site';
+---
+
+<BaseLayout
+  title={`Page not found | ${SITE.name}`}
+  description="There is no page at this address. Every framework in the handbook is listed here."
+  path="/404"
+  ogImage="/og/index.png"
+  noindex
+  crumbs={[{ label: 'Not found' }]}
+>
+  <div class="nf">
+    <!-- A printed handbook marks a deliberately empty page this way, centred on
+         the sheet. An address with no page behind it gets the same treatment. -->
+    <section class="nf-sheet" aria-labelledby="nf-h">
+      <p class="t-code nf-code">Error 404</p>
+      <h1 id="nf-h" class="nf-h">This page intentionally left blank</h1>
+      <p class="nf-text">
+        Nothing lives at this address. Nothing was removed either; it has never existed. Every framework in
+        the handbook is filed below.
+      </p>
+      <p class="nf-back"><a href="/" class="link">Back to the index</a></p>
+    </section>
+
+    <div class="nf-index">
+      {
+        SECTION_ORDER.map((key) => (
+          <Divider section={key} level="h2" count={inSection(key).length}>
+            <FrameworkIndex list={inSection(key)} />
+          </Divider>
+        ))
+      }
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .nf {
+    max-width: 90rem;
+    margin-inline: auto;
+    padding: 0 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .nf {
+      padding-inline: 1.5rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .nf {
+      padding-inline: 2.5rem;
+    }
+  }
+
+  .nf-sheet {
+    min-height: min(70svh, 40rem);
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    text-align: center;
+    padding: 4rem 0;
+    border-bottom: 1px solid var(--color-ink);
+  }
+
+  .nf-code {
+    color: var(--color-ink-3);
+  }
+
+  .nf-h {
+    margin-top: 1rem;
+    font-stretch: 116%;
+    font-weight: 640;
+    font-size: clamp(0.9375rem, 2.6vw, 1.25rem);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-ink);
+    max-width: 30ch;
+  }
+
+  .nf-text {
+    margin-top: 1.25rem;
+    max-width: 46ch;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--color-ink-2);
+  }
+
+  .nf-back {
+    margin-top: 1.25rem;
+    font-size: 1rem;
+  }
+
+  .nf-back a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  .nf-index {
+    display: grid;
+    gap: 2.75rem;
+    padding-top: 3.5rem;
+  }
+</style>

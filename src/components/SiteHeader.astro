@@ -1,0 +1,408 @@
+---
+/**
+ * The running head. A handbook prints the same band across the top of every
+ * page: whose book it is, which tab and procedure you are in, and the
+ * revision. On a framework page it also carries the checklist progress and
+ * the controls you reach for while working: share, print, clear.
+ */
+import Icon from './Icon.astro';
+import Share from './Share.astro';
+import { SITE, stampDate } from '@/lib/site';
+import type { SectionKey } from '@/data/types';
+
+export interface Crumb {
+  label: string;
+  href?: string;
+  sec?: SectionKey;
+  /** Page code shown before the label on wide screens. */
+  code?: string;
+}
+
+export interface HeadFramework {
+  slug: string;
+  designation: string;
+  code: string;
+  total: number;
+  reviewed: string;
+  shareTitle: string;
+  shareText: string;
+}
+
+interface Props {
+  crumbs: Crumb[];
+  framework?: HeadFramework;
+  tab?: string;
+}
+
+const { crumbs, framework: f } = Astro.props;
+---
+
+<header class="rh" data-print="hide">
+  <div class="rh-row">
+    <a href="/" class="rh-mark" aria-label="comply.wiki, the index">
+      <svg class="rh-logo" width="30" height="28" viewBox="0 0 32 30" aria-hidden="true">
+        <rect x="26" y="3.5" width="3.8" height="5" class="rh-tab" data-sec="attest"></rect>
+        <rect x="26" y="9.5" width="3.8" height="5" class="rh-tab" data-sec="privacy"></rect>
+        <rect x="26" y="15.5" width="3.8" height="5" class="rh-tab" data-sec="sector"></rect>
+        <rect x="26" y="21.5" width="3.8" height="5" class="rh-tab" data-sec="framework"></rect>
+        <rect x="2" y="1.5" width="24" height="27" class="rh-cover"></rect>
+        <path d="M7.4 15.4 12.4 20.4 20.8 8.6" class="rh-tick"></path>
+      </svg>
+      <span class="t-label rh-name">comply<span class="rh-dot">.</span>wiki</span>
+      <span class="t-label rh-book">Quick reference handbook</span>
+    </a>
+
+    {
+      crumbs.length > 0 && (
+        <nav class="rh-crumbs" aria-label="Breadcrumb">
+          <ol>
+            {crumbs.map((c, i) => (
+              <li data-sec={c.sec}>
+                {c.sec && <span class="rh-swatch" aria-hidden="true" />}
+                {c.href && i < crumbs.length - 1 ? (
+                  <a href={c.href} class="t-label">
+                    {c.label}
+                  </a>
+                ) : (
+                  <span class="t-label rh-here" aria-current={i === crumbs.length - 1 ? 'page' : undefined}>
+                    {c.code && <span class="rh-code">{c.code} · </span>}
+                    {c.label}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )
+    }
+
+    <div class="rh-meta">
+      {
+        f ? (
+          <>
+            <p class="t-data rh-cell rh-reviewed">
+              <span class="rh-cell-k">Reviewed</span> <time datetime={f.reviewed}>{stampDate(f.reviewed)}</time>
+            </p>
+            <p class="t-data rh-cell rh-progress js-only" data-page-progress>
+              <span data-done>0</span>/<span data-total>{f.total}</span>
+            </p>
+            <button type="button" class="rh-btn js-only" data-reset-progress hidden title="Clear saved progress on this page">
+              <Icon name="reset" size={14} />
+              <span class="sr-only">Clear saved progress</span>
+            </button>
+            <Share url={`${SITE.url}/${f.slug}`} title={f.shareTitle} text={f.shareText} variant="head" />
+            <button type="button" class="rh-btn js-only" data-print-page title="Print this checklist">
+              <Icon name="printer" size={14} />
+              <span class="t-label rh-btn-label">Print</span>
+            </button>
+          </>
+        ) : (
+          <p class="t-data rh-cell rh-rev">REV {SITE.revision}</p>
+        )
+      }
+    </div>
+  </div>
+
+  {
+    f && (
+      <div
+        class="rh-bar"
+        data-page-progress-bar
+        role="progressbar"
+        aria-label="Checklist progress"
+        aria-valuemin="0"
+        aria-valuenow="0"
+        aria-valuemax={f.total}
+      >
+        <div class="rh-bar-fill" data-bar-fill />
+      </div>
+    )
+  }
+</header>
+
+<style>
+  .rh {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--color-card);
+    border-bottom: 1px solid var(--color-ink);
+  }
+
+  .rh {
+    padding-top: env(safe-area-inset-top);
+  }
+
+  .rh-row {
+    display: flex;
+    align-items: stretch;
+    min-height: 3.25rem;
+    padding-left: max(0.75rem, env(safe-area-inset-left));
+    padding-right: max(0.25rem, env(safe-area-inset-right));
+  }
+
+  @media (min-width: 640px) {
+    .rh-row {
+      padding-left: max(1.25rem, env(safe-area-inset-left));
+      padding-right: max(0.5rem, env(safe-area-inset-right));
+    }
+  }
+
+  .rh-mark {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding-right: 1rem;
+    flex-shrink: 0;
+    min-height: 2.75rem;
+  }
+
+
+  .rh-logo {
+    flex-shrink: 0;
+  }
+
+  .rh-tab {
+    fill: var(--sec);
+  }
+
+  .rh-cover {
+    fill: var(--color-card);
+    stroke: var(--color-ink);
+    stroke-width: 2.4;
+    transition: fill 160ms var(--ease-out);
+  }
+
+  .rh-tick {
+    fill: none;
+    stroke: var(--color-ink);
+    stroke-width: 3.6;
+    stroke-linecap: square;
+    transition: stroke 160ms var(--ease-out);
+  }
+
+  .rh-mark:active .rh-cover {
+    fill: var(--color-ink);
+  }
+
+  .rh-mark:active .rh-tick {
+    stroke: var(--color-card);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .rh-mark:hover .rh-cover {
+      fill: var(--color-ink);
+    }
+    .rh-mark:hover .rh-tick {
+      stroke: var(--color-card);
+    }
+  }
+
+
+
+  .rh-name {
+    font-size: 0.8125rem;
+    letter-spacing: 0.12em;
+    color: var(--color-ink);
+  }
+
+  .rh-dot {
+    color: var(--color-ink-3);
+  }
+
+  .rh-book {
+    display: none;
+    color: var(--color-ink-3);
+    padding-left: 0.9rem;
+    margin-left: 0.3rem;
+    border-left: 1px solid var(--color-rule-2);
+  }
+
+  @media (min-width: 1280px) {
+    .rh-book {
+      display: inline;
+    }
+  }
+
+  .rh-crumbs {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    padding-inline: 1rem;
+    border-left: 1px solid var(--color-rule);
+  }
+
+  .rh-crumbs ol {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    gap: 0.6rem;
+  }
+
+  .rh-crumbs li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  .rh-crumbs li + li::before {
+    content: '/';
+    color: var(--color-ink-faint);
+    font-size: 0.75rem;
+    margin-right: 0.1rem;
+  }
+
+  .rh-crumbs a {
+    color: var(--color-ink-3);
+    white-space: nowrap;
+    transition: color 140ms ease-out;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .rh-crumbs a:hover {
+    color: var(--color-ink);
+  }
+  }
+
+  .rh-here {
+    color: var(--color-ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .rh-swatch {
+    width: 0.625rem;
+    height: 0.625rem;
+    background: var(--sec);
+    flex-shrink: 0;
+  }
+
+  /* Phones: the page's own title and the tab strip say where you are, so the
+     band keeps only the mark and the controls. */
+  @media (max-width: 479px) {
+    .rh-crumbs,
+    .rh-rev {
+      display: none;
+    }
+  }
+
+  @media (max-width: 639px) {
+    .rh-code {
+      display: none;
+    }
+    .rh-crumbs li:not(:last-child) {
+      display: none;
+    }
+    .rh-crumbs li + li::before {
+      content: none;
+    }
+    .rh-crumbs {
+      padding-inline: 0.75rem;
+    }
+  }
+
+  .rh-meta {
+    margin-left: auto;
+    display: flex;
+    align-items: stretch;
+    flex-shrink: 0;
+  }
+
+  .rh-cell {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding-inline: 0.85rem;
+    border-left: 1px solid var(--color-rule);
+    color: var(--color-ink-2);
+    white-space: nowrap;
+  }
+
+  .rh-cell-k {
+    color: var(--color-ink-3);
+  }
+
+  .rh-reviewed {
+    display: none;
+  }
+
+  @media (min-width: 1024px) {
+    .rh-reviewed {
+      display: flex;
+    }
+  }
+
+  .rh-progress {
+    color: var(--color-ink);
+  }
+
+  @media (max-width: 479px) {
+    .rh-progress {
+      display: none !important;
+    }
+  }
+
+  .rh-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-width: 2.75rem;
+    padding-inline: 0.8rem;
+    color: var(--color-ink-2);
+    border-left: 1px solid var(--color-rule);
+    cursor: pointer;
+    transition:
+      color 140ms ease-out,
+      background-color 140ms ease-out;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .rh-btn:hover {
+    color: var(--color-ink);
+    background: var(--color-sunk);
+  }
+  }
+
+  .rh-btn:active {
+    background: var(--color-desk);
+    color: var(--color-ink);
+  }
+
+  .rh-btn[hidden] {
+    display: none !important;
+  }
+
+  .rh-btn-label {
+    display: none;
+  }
+
+  @media (min-width: 1024px) {
+    .rh-btn-label {
+      display: inline;
+    }
+  }
+
+  .rh-bar {
+    position: absolute;
+    inset-inline: 0;
+    bottom: -1px;
+    height: 3px;
+    pointer-events: none;
+  }
+
+  .rh-bar-fill {
+    height: 100%;
+    width: 100%;
+    background: var(--sec);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 420ms var(--ease-out);
+  }
+</style>
+
+<script>
+  document.querySelector<HTMLButtonElement>('[data-print-page]')?.addEventListener('click', () => window.print());
+</script>
