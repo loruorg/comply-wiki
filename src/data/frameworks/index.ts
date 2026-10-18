@@ -54,11 +54,6 @@ export function codeOf(f: Framework): string {
   return `${SECTION_CODE[f.section]} ${n}`;
 }
 
-/** Most recent review date across a set of frameworks. */
-export function latestReview(list: Framework[] = frameworks): string {
-  return list.map((f) => f.reviewed).sort().at(-1) ?? '';
-}
-
 export const bySlug = new Map(frameworks.map((f) => [f.slug, f]));
 
 export function inSection(key: SectionKey): Framework[] {
