@@ -1,0 +1,1214 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageSection from '@/components/PageSection.astro';
+import Icon from '@/components/Icon.astro';
+import { frameworks, codeOf, bySlug } from '@/data/frameworks';
+import { CONTROLS, FAMILY_LABEL, type Family } from '@/data/crosswalk';
+import { SITE, abs } from '@/lib/site';
+import { numberWord, capitalise } from '@/lib/text';
+
+/**
+ * The crosswalk: one piece of work, every framework that asks for it. The loom
+ * draws a thread from each framework to each control it requires; choosing
+ * the frameworks you need pulls their threads taut and shows which controls
+ * serve more than one of them. The matrix below carries every citation.
+ */
+
+// A crosswalk entry pointing at a page or item that does not exist is a broken promise.
+for (const c of CONTROLS) {
+  for (const m of c.maps) {
+    const f = bySlug.get(m.slug);
+    if (!f) throw new Error(`crosswalk ${c.id}: no framework ${m.slug}`);
+    const ids = [...f.procedures, ...(f.nonNormal ?? [])].flatMap((p) => p.items.map((i) => i.id));
+    if (m.item && !ids.includes(m.item)) throw new Error(`crosswalk ${c.id}: ${m.slug} has no item ${m.item}`);
+  }
+}
+
+const FAMILIES = Object.keys(FAMILY_LABEL) as Family[];
+const controls = FAMILIES.flatMap((fam) => CONTROLS.filter((c) => c.family === fam));
+const mappings = controls.reduce((n, c) => n + c.maps.length, 0);
+const DEFAULT = ['soc-2', 'iso-27001', 'gdpr'];
+
+/* ---- Loom geometry, in viewBox units ---------------------------------- */
+const VW = 1000;
+const ROW = 23;
+const FAM_GAP = 16;
+const TOP = 20;
+const cy: Record<string, number> = {};
+let y = TOP;
+FAMILIES.forEach((fam, fi) => {
+  if (fi > 0) y += FAM_GAP;
+  for (const c of controls.filter((x) => x.family === fam)) {
+    cy[c.id] = y;
+    y += ROW;
+  }
+});
+const VH = y + 4;
+const famY = FAMILIES.map((fam) => {
+  const ys = controls.filter((c) => c.family === fam).map((c) => cy[c.id]!);
+  return { fam, top: Math.min(...ys), bottom: Math.max(...ys) };
+});
+const FX = 196;
+const CX = 610;
+const fStep = (VH - TOP * 2) / (frameworks.length - 1);
+const fy = Object.fromEntries(frameworks.map((f, i) => [f.slug, TOP + i * fStep]));
+const MID = (FX + CX) / 2;
+const thread = (slug: string, id: string) => {
+  const a = fy[slug]!;
+  const b = cy[id]!;
+  return `M${FX} ${a.toFixed(1)}C${MID} ${a.toFixed(1)} ${MID} ${b.toFixed(1)} ${CX} ${b.toFixed(1)}`;
+};
+
+const maps = Object.fromEntries(controls.map((c) => [c.id, c.maps.map((m) => m.slug)]));
+
+const title = `Compliance crosswalk: ${controls.length} shared controls | ${SITE.name}`;
+const description = `Build it once, satisfy several: ${controls.length} shared controls mapped to SOC 2, ISO 27001, HIPAA, GDPR, PCI DSS and ${frameworks.length - 5} more, with the clause each one cites.`;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: 'Compliance crosswalk',
+    description,
+    url: abs('/crosswalk'),
+    inLanguage: 'en',
+    isPartOf: { '@type': 'WebSite', name: SITE.name, url: SITE.url },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Index', item: SITE.url },
+      { '@type': 'ListItem', position: 2, name: 'Crosswalk', item: abs('/crosswalk') },
+    ],
+  },
+];
+---
+
+<BaseLayout title={title} description={description} path="/crosswalk" tab="crosswalk" jsonLd={jsonLd} crumbs={[{ label: 'Crosswalk' }]}>
+  <div class="xw" data-xw data-maps={JSON.stringify(maps)} data-default={DEFAULT.join(',')}>
+    <header class="xw-head">
+      <h1 class="t-display xw-h">Build once</h1>
+      <div class="xw-intro">
+        <p>
+          {capitalise(numberWord(controls.length))} pieces of work that more than one framework demands, mapped to the
+          clause each one cites: {mappings} citations in all. Choose the frameworks you need. The threads show what
+          one build covers, and the tally counts the duplicate work you avoid.
+        </p>
+      </div>
+    </header>
+
+    {/* ---- Choose ------------------------------------------------------- */}
+    <section class="pick" aria-labelledby="pick-h">
+      <h2 id="pick-h" class="t-label pick-h">Frameworks you need</h2>
+      <div class="pick-list" role="group" aria-labelledby="pick-h">
+        {
+          frameworks.map((f) => (
+            <label class="pick-chip" data-sec={f.section}>
+              <input type="checkbox" value={f.slug} checked={DEFAULT.includes(f.slug)} data-pick />
+              <span class="t-code pick-code">{codeOf(f)}</span>
+              <span class="pick-des">{f.designation}</span>
+            </label>
+          ))
+        }
+      </div>
+      <div class="pick-actions js-only">
+        <button type="button" class="t-label pick-btn" data-pick-all>All</button>
+        <button type="button" class="t-label pick-btn" data-pick-none>None</button>
+      </div>
+    </section>
+
+    {/* ---- Tally -------------------------------------------------------- */}
+    <section class="tally js-only" aria-label="Work saved" aria-live="polite">
+      <div class="tally-cell">
+        <p class="t-label tally-k">Built one framework at a time</p>
+        <p class="tally-v"><span data-t-sep>0</span><span class="tally-u">builds</span></p>
+        <div class="tally-bar" aria-hidden="true"><span class="tally-fill tally-fill--sep" data-t-bar-sep /></div>
+      </div>
+      <div class="tally-cell">
+        <p class="t-label tally-k">Built once and shared</p>
+        <p class="tally-v"><span data-t-uni>0</span><span class="tally-u">controls</span></p>
+        <div class="tally-bar" aria-hidden="true"><span class="tally-fill tally-fill--uni" data-t-bar-uni /></div>
+      </div>
+      <div class="tally-cell tally-cell--saved">
+        <p class="t-label tally-k">Duplicate builds avoided</p>
+        <p class="tally-v"><span data-t-saved>0</span><span class="tally-u" data-t-pct></span></p>
+        <p class="t-data tally-note" data-t-note></p>
+      </div>
+    </section>
+
+    {/* ---- The loom ----------------------------------------------------- */}
+    <figure class="loom" aria-labelledby="loom-cap">
+      <div class="loom-plate">
+        <p class="t-label loom-fig"><span>Fig. 1</span><span>The loom</span></p>
+        <svg viewBox={`0 0 ${VW} ${VH}`} class="loom-svg" role="img" aria-labelledby="loom-cap" data-loom>
+          <g class="loom-fams">
+            {
+              famY.map((f) => (
+                <g>
+                  <line x1={VW - 6} x2={VW - 6} y1={f.top - 8} y2={f.bottom + 8} class="loom-fam-rule" />
+                  <text x={VW - 14} y={(f.top + f.bottom) / 2 + 3} text-anchor="end" class="loom-fam fig-sans">
+                    {FAMILY_LABEL[f.fam].toUpperCase()}
+                  </text>
+                </g>
+              ))
+            }
+          </g>
+          <g class="loom-threads">
+            {
+              controls.flatMap((c) =>
+                c.maps.map((m) => (
+                  <path d={thread(m.slug, c.id)} class="loom-thread" data-sec={bySlug.get(m.slug)!.section} data-f={m.slug} data-c={c.id} />
+                )),
+              )
+            }
+          </g>
+          <g class="loom-fws">
+            {
+              frameworks.map((f) => (
+                <g class="loom-fw" data-sec={f.section} data-f={f.slug}>
+                  <text x={FX - 16} y={fy[f.slug]! + 4} text-anchor="end" class="loom-fw-label fig-cond">
+                    {f.designation.toUpperCase()}
+                  </text>
+                  <text x="4" y={fy[f.slug]! + 4} class="loom-fw-code fig-mono">
+                    {codeOf(f)}
+                  </text>
+                  <circle cx={FX} cy={fy[f.slug]} r="6.5" class="loom-fw-node" />
+                </g>
+              ))
+            }
+          </g>
+          <g class="loom-cs">
+            {
+              controls.map((c) => (
+                <g class="loom-c" data-c={c.id}>
+                  <rect x={CX - 7} y={cy[c.id]! - 7} width="14" height="14" rx="1.5" class="loom-c-node" />
+                  <text x={CX} y={cy[c.id]! + 3.4} text-anchor="middle" class="loom-c-n fig-mono" data-c-n>
+                    0
+                  </text>
+                  <text x={CX + 16} y={cy[c.id]! + 4} class="loom-c-label fig-sans">
+                    {c.label}
+                  </text>
+                </g>
+              ))
+            }
+          </g>
+        </svg>
+        <p class="loom-foot">
+          <span class="loom-key"><i class="loom-key-sq is-shared" /> Serves two or more of your frameworks</span>
+          <span class="loom-key"><i class="loom-key-sq is-one" /> Serves one</span>
+        </p>
+      </div>
+      <figcaption id="loom-cap" class="loom-cap">
+        <strong>Fig. 1</strong> Each thread is a citation: the framework on the left requires the control on the right.
+        The number in each square counts the chosen frameworks it serves.
+      </figcaption>
+    </figure>
+
+    {/* ---- Build order -------------------------------------------------- */}
+    <PageSection n="1" heading="Build in this order" id="order" class="xw-sec">
+      <p class="measure xw-note">
+        The controls your frameworks share most come first. Each one links to the checklist item that carries it on
+        each page.
+      </p>
+      <div class="ord-top js-only">
+        <button type="button" class="ord-copy" data-copy-plan>
+          <Icon name="copy" size={14} />
+          <span class="t-label" data-copy-plan-label>Copy as a checklist</span>
+        </button>
+      </div>
+      <ol class="ord" data-ord>
+        {
+          controls.map((c) => (
+            <li class="ord-row" data-c={c.id} data-label={c.label}>
+              <div class="ord-main">
+                <p class="t-data ord-n" data-ord-n>
+                  {c.maps.length}
+                </p>
+                <div>
+                  <h3 class="t-sub ord-h">{c.label}</h3>
+                  <p class="ord-gloss">{c.gloss}</p>
+                </div>
+              </div>
+              <ul class="ord-cites">
+                {c.maps.map((m) => {
+                  const f = bySlug.get(m.slug)!;
+                  return (
+                    <li data-sec={f.section} data-f={m.slug}>
+                      <a href={m.item ? `/${m.slug}#${m.slug}--${m.item}` : `/${m.slug}`} class="ord-cite">
+                        <span class="ord-des">{f.designation}</span>
+                        <span class="t-data ord-ref">{m.cite}</span>
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </li>
+          ))
+        }
+      </ol>
+    </PageSection>
+
+    {/* ---- Matrix ------------------------------------------------------- */}
+    <PageSection n="2" heading="The whole crosswalk" id="matrix" class="xw-sec">
+      <p class="measure xw-note">
+        Every control against every framework, with the clause it cites. A blank cell means the framework's own
+        text does not require it, which is not the same as an auditor never asking.
+      </p>
+      <div class="mx-wrap">
+        <table class="mx">
+          <thead>
+            <tr>
+              <th scope="col" class="t-label mx-corner">Control</th>
+              {
+                frameworks.map((f) => (
+                  <th scope="col" class="mx-fh" data-sec={f.section} data-f={f.slug}>
+                    <a href={`/${f.slug}`}>
+                      <span class="t-code mx-code">{codeOf(f)}</span>
+                      <span class="mx-des">{f.designation}</span>
+                    </a>
+                  </th>
+                ))
+              }
+            </tr>
+          </thead>
+          {
+            FAMILIES.map((fam) => (
+              <tbody>
+                <tr class="mx-fam">
+                  <th scope="colgroup" colspan={frameworks.length + 1} class="t-label">
+                    {FAMILY_LABEL[fam]}
+                  </th>
+                </tr>
+                {controls
+                  .filter((c) => c.family === fam)
+                  .map((c) => (
+                    <tr data-c={c.id}>
+                      <th scope="row" class="mx-ch">
+                        {c.label}
+                      </th>
+                      {frameworks.map((f) => {
+                        const m = c.maps.find((x) => x.slug === f.slug);
+                        return (
+                          <td class:list={['mx-cell', m && 'is-on']} data-sec={f.section} data-f={f.slug}>
+                            {m ? <span class="t-data mx-ref">{m.cite}</span> : <span class="sr-only">Not required</span>}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+              </tbody>
+            ))
+          }
+        </table>
+      </div>
+      <p class="xw-foot">
+        Cites name the clause in the framework's own numbering: Trust Services Criteria for SOC 2, Annex A and
+        clauses for ISO, CFR sections for HIPAA, CSF control references for HITRUST, NIST SP 800-53 controls for
+        FedRAMP. Check the primary source on each framework page before you rely on a mapping in an audit.
+      </p>
+    </PageSection>
+  </div>
+</BaseLayout>
+
+<style>
+  .xw {
+    max-width: 90rem;
+    margin-inline: auto;
+    padding: 2.25rem 1rem 5rem;
+  }
+
+  @media (min-width: 640px) {
+    .xw {
+      padding: 3rem 1.5rem 5rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .xw {
+      padding-inline: 2.5rem;
+    }
+  }
+
+  .xw-head {
+    display: grid;
+    gap: 1.5rem;
+    padding-bottom: 2rem;
+  }
+
+  @media (min-width: 1024px) {
+    .xw-head {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: end;
+      gap: 3rem;
+    }
+  }
+
+  .xw-h {
+    font-size: clamp(3.25rem, 12vw, 6rem);
+  }
+
+  .xw-intro p {
+    max-width: 58ch;
+    line-height: 1.6;
+    color: var(--color-ink-2);
+  }
+
+  /* ---- Picker ---------------------------------------------------------- */
+  .pick {
+    position: sticky;
+    top: 3.25rem;
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 1rem;
+    padding: 0.75rem 0;
+    background: var(--color-paper);
+    border-top: 1.5px solid var(--color-ink);
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  @media (max-width: 1099px) {
+    .pick {
+      position: static;
+    }
+  }
+
+  .pick-h {
+    color: var(--color-ink-3);
+  }
+
+  .pick-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+
+  .pick-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.25rem;
+    padding: 0 0.65rem;
+    border: 1px solid var(--color-rule-2);
+    border-radius: 2px;
+    background: var(--color-card);
+    cursor: pointer;
+    transition:
+      background-color 160ms ease-out,
+      border-color 160ms ease-out,
+      color 160ms ease-out,
+      transform 120ms var(--ease-out);
+  }
+
+  .pick-chip:active {
+    transform: scale(0.96);
+  }
+
+  .pick-chip input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+
+  .pick-chip:has(input:focus-visible) {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+
+  .pick-chip:has(input:checked) {
+    background: var(--sec);
+    border-color: var(--sec);
+    color: var(--color-card);
+  }
+
+  .pick-code {
+    font-size: 0.625rem;
+    opacity: 0.75;
+  }
+
+  .pick-des {
+    font-stretch: 72%;
+    font-weight: 720;
+    font-size: 0.9375rem;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .pick-chip:not(:has(input:checked)):hover {
+      border-color: var(--sec);
+      color: var(--sec);
+    }
+  }
+
+  .pick-actions {
+    display: flex;
+    gap: 0.3rem;
+    margin-left: auto;
+  }
+
+  .pick-btn {
+    min-height: 2.25rem;
+    padding: 0 0.7rem;
+    color: var(--color-ink-2);
+    text-decoration: underline;
+    text-decoration-color: var(--color-rule-2);
+    text-underline-offset: 0.25em;
+  }
+
+  /* ---- Tally ----------------------------------------------------------- */
+  .tally {
+    display: grid;
+    gap: 1px;
+    margin-top: 1.5rem;
+    background: var(--color-rule);
+    border: 1px solid var(--color-rule);
+  }
+
+  @media (min-width: 760px) {
+    .tally {
+      grid-template-columns: 1fr 1fr 1.2fr;
+    }
+  }
+
+  .tally-cell {
+    padding: 1rem 1.1rem 1.1rem;
+    background: var(--color-card);
+  }
+
+  .tally-cell--saved {
+    background: var(--color-ink);
+    color: var(--color-card);
+  }
+
+  .tally-k {
+    color: var(--color-ink-3);
+  }
+
+  .tally-cell--saved .tally-k,
+  .tally-cell--saved .tally-note {
+    color: oklch(0.78 0.006 262);
+  }
+
+  .tally-v {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin-top: 0.35rem;
+    font-family: var(--font-mono);
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    font-weight: 600;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tally-u {
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-ink-3);
+  }
+
+  .tally-cell--saved .tally-u {
+    color: oklch(0.85 0.006 262);
+  }
+
+  .tally-note {
+    margin-top: 0.5rem;
+  }
+
+  .tally-bar {
+    height: 6px;
+    margin-top: 0.75rem;
+    background: var(--color-sunk);
+    overflow: hidden;
+  }
+
+  .tally-fill {
+    display: block;
+    height: 100%;
+    transform-origin: left;
+    transform: scaleX(0);
+    transition: transform 700ms var(--ease-quint);
+  }
+
+  .tally-fill--sep {
+    background: repeating-linear-gradient(90deg, var(--color-ink-2) 0 6px, transparent 6px 8px);
+  }
+
+  .tally-fill--uni {
+    background: var(--color-ink);
+  }
+
+  /* ---- Loom ------------------------------------------------------------ */
+  .loom {
+    margin: 2rem 0 0;
+  }
+
+  .loom-plate {
+    position: relative;
+    padding: 0.75rem 0.75rem 0.6rem;
+    background: var(--color-card);
+    border: 1px solid var(--color-rule-2);
+  }
+
+  .loom-fig {
+    display: flex;
+    justify-content: space-between;
+    color: var(--color-ink);
+  }
+
+  .loom-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-top: 0.5rem;
+  }
+
+  .loom-thread {
+    fill: none;
+    stroke: var(--color-rule-2);
+    stroke-width: 0.8;
+    opacity: 0.55;
+    transition:
+      stroke 260ms ease-out,
+      stroke-width 260ms ease-out,
+      opacity 260ms ease-out;
+  }
+
+  /* A chosen framework's threads draw from its node to the controls. */
+  .loom-thread.is-on {
+    stroke: var(--sec);
+    stroke-width: 1.6;
+    opacity: 0.85;
+    stroke-dasharray: var(--len, 1000) var(--len, 1000);
+    animation: thread-draw 760ms var(--ease-quint) both;
+    animation-delay: var(--d, 0ms);
+  }
+
+  @keyframes thread-draw {
+    from {
+      stroke-dashoffset: var(--len, 1000);
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  .loom-svg.is-focus .loom-thread {
+    opacity: 0.12;
+  }
+
+  .loom-svg.is-focus .loom-thread.is-lit {
+    opacity: 1;
+    stroke-width: 2.2;
+    stroke: var(--sec);
+  }
+
+  .loom-fw-label {
+    font-size: 15px;
+    font-weight: 720;
+    fill: var(--color-ink-3);
+    transition: fill 200ms ease-out;
+  }
+
+  .loom-fw-code {
+    font-size: 10px;
+    fill: var(--color-ink-3);
+  }
+
+  .loom-fw-node {
+    fill: var(--color-card);
+    stroke: var(--sec);
+    stroke-width: 1.75;
+    transition: fill 200ms ease-out;
+  }
+
+  .loom-fw.is-on .loom-fw-label {
+    fill: var(--sec);
+  }
+
+  .loom-fw.is-on .loom-fw-node {
+    fill: var(--sec);
+  }
+
+  .loom-fw {
+    cursor: pointer;
+  }
+
+  .loom-c {
+    cursor: default;
+  }
+
+  .loom-c-node {
+    fill: var(--color-card);
+    stroke: var(--color-rule-2);
+    stroke-width: 1.25;
+    transform-box: fill-box;
+    transform-origin: center;
+    transition:
+      fill 220ms ease-out,
+      stroke 220ms ease-out;
+  }
+
+  .loom-c-n {
+    font-size: 9px;
+    font-weight: 700;
+    fill: var(--color-ink-3);
+    opacity: 0;
+    transition: opacity 200ms ease-out;
+  }
+
+  .loom-c-label {
+    font-size: 13px;
+    fill: var(--color-ink-3);
+    transition: fill 200ms ease-out;
+  }
+
+  .loom-c.is-one .loom-c-node {
+    stroke: var(--color-ink-2);
+  }
+
+  .loom-c.is-one .loom-c-n {
+    opacity: 1;
+    fill: var(--color-ink-2);
+  }
+
+  .loom-c.is-one .loom-c-label {
+    fill: var(--color-ink-2);
+  }
+
+  .loom-c.is-shared .loom-c-node {
+    fill: var(--color-ink);
+    stroke: var(--color-ink);
+  }
+
+  .loom-c.is-shared .loom-c-n {
+    opacity: 1;
+    fill: var(--color-card);
+  }
+
+  .loom-c.is-shared .loom-c-label {
+    fill: var(--color-ink);
+    font-weight: 600;
+  }
+
+  .loom-c.is-bump .loom-c-node {
+    animation: c-bump 380ms var(--ease-out);
+  }
+
+  @keyframes c-bump {
+    40% {
+      transform: scale(1.35);
+    }
+  }
+
+  .loom-fam {
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
+    fill: var(--color-ink-3);
+  }
+
+  .loom-fam-rule {
+    stroke: var(--color-rule-2);
+    stroke-width: 1.5;
+  }
+
+  .loom-foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.5rem;
+    margin-top: 0.4rem;
+    font-size: 0.8125rem;
+    color: var(--color-ink-3);
+  }
+
+  .loom-key {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .loom-key-sq {
+    display: inline-block;
+    width: 0.75rem;
+    height: 0.75rem;
+    border: 1.25px solid var(--color-ink-2);
+    border-radius: 1.5px;
+  }
+
+  .loom-key-sq.is-shared {
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+  }
+
+  .loom-cap {
+    margin-top: 0.6rem;
+    max-width: 70ch;
+    font-size: 0.875rem;
+    color: var(--color-ink-2);
+  }
+
+  .loom-cap strong {
+    font-weight: 650;
+    color: var(--color-ink);
+  }
+
+  /* On a phone the loom is too small to read; the build order says the same. */
+  @media (max-width: 639px) {
+    .loom {
+      display: none;
+    }
+  }
+
+  /* ---- Build order ----------------------------------------------------- */
+  .xw-sec {
+    margin-top: 4rem;
+  }
+
+  .xw-note {
+    color: var(--color-ink-2);
+  }
+
+  .ord-top {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 1rem;
+  }
+
+  .ord-copy {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+    padding: 0 0.9rem;
+    border: 1.5px solid var(--color-ink);
+    border-radius: 2px;
+    transition: transform 120ms var(--ease-out), background-color 140ms ease-out;
+  }
+
+  .ord-copy:active {
+    transform: scale(0.97);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .ord-copy:hover {
+      background: var(--color-sunk);
+    }
+  }
+
+  .ord {
+    margin-top: 0.75rem;
+    border-top: 1.5px solid var(--color-ink);
+  }
+
+  .ord-row {
+    display: grid;
+    gap: 0.6rem 2rem;
+    padding: 0.9rem 0;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  @media (min-width: 900px) {
+    .ord-row {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    }
+  }
+
+  .ord-row[hidden] {
+    display: none;
+  }
+
+  .ord-row.is-moved {
+    animation: ord-in 420ms var(--ease-quint) both;
+    animation-delay: var(--d, 0ms);
+  }
+
+  @keyframes ord-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+
+  .ord-main {
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  .ord-n {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    background: var(--color-ink);
+    color: var(--color-card);
+    font-size: 0.9375rem;
+    font-weight: 700;
+  }
+
+  .ord-row.is-one .ord-n {
+    background: var(--color-card);
+    color: var(--color-ink);
+    border: 1.5px solid var(--color-ink);
+  }
+
+  .ord-h {
+    font-size: 1.0625rem;
+  }
+
+  .ord-gloss {
+    margin-top: 0.2rem;
+    font-size: 0.9375rem;
+    color: var(--color-ink-2);
+    max-width: 60ch;
+  }
+
+  .ord-cites {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: start;
+    gap: 0.3rem;
+  }
+
+  .ord-cites li[hidden] {
+    display: none;
+  }
+
+  .ord-cite {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    padding: 0.3rem 0.55rem;
+    border: 1px solid var(--color-rule-2);
+    border-left: 3px solid var(--sec);
+    border-radius: 2px;
+    background: var(--color-card);
+    transition: border-color 140ms ease-out, background-color 140ms ease-out;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .ord-cite:hover {
+      background: var(--sec-tint);
+    }
+  }
+
+  .ord-des {
+    font-stretch: 72%;
+    font-weight: 720;
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .ord-ref {
+    color: var(--color-ink-2);
+    font-size: 0.6875rem;
+  }
+
+  /* ---- Matrix ---------------------------------------------------------- */
+  .mx-wrap {
+    margin-top: 1.25rem;
+    overflow-x: auto;
+    border: 1px solid var(--color-rule-2);
+    background: var(--color-card);
+  }
+
+  .mx {
+    border-collapse: separate;
+    border-spacing: 0;
+    min-width: 72rem;
+    width: 100%;
+    font-size: 0.8125rem;
+  }
+
+  .mx th,
+  .mx td {
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .mx-corner,
+  .mx-ch {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    min-width: 13rem;
+    padding: 0.45rem 0.75rem;
+    text-align: left;
+    background: var(--color-card);
+    border-right: 1px solid var(--color-rule-2);
+  }
+
+  .mx-ch {
+    font-weight: 560;
+  }
+
+  .mx-fh {
+    padding: 0.5rem 0.4rem;
+    vertical-align: bottom;
+    text-align: left;
+    border-bottom: 1.5px solid var(--color-ink) !important;
+  }
+
+  .mx-fh a {
+    display: grid;
+  }
+
+  .mx-code {
+    color: var(--sec);
+    font-size: 0.625rem;
+  }
+
+  .mx-des {
+    font-stretch: 72%;
+    font-weight: 720;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .mx-fam th {
+    padding: 0.9rem 0.75rem 0.35rem;
+    text-align: left;
+    color: var(--color-ink-3);
+    background: var(--color-sunk);
+  }
+
+  .mx-cell {
+    padding: 0.4rem;
+    vertical-align: middle;
+    transition: background-color 200ms ease-out, opacity 200ms ease-out;
+  }
+
+  .mx-cell.is-on {
+    background: var(--sec-tint);
+    box-shadow: inset 3px 0 0 var(--sec);
+  }
+
+  .mx-ref {
+    font-size: 0.6875rem;
+    color: var(--color-ink);
+  }
+
+  .mx.is-picked .mx-cell:not(.is-picked),
+  .mx.is-picked .mx-fh:not(.is-picked) {
+    opacity: 0.35;
+  }
+
+  .xw-foot {
+    margin-top: 1rem;
+    max-width: 72ch;
+    font-size: 0.875rem;
+    color: var(--color-ink-3);
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-xw]');
+  if (root) {
+    const maps = JSON.parse(root.dataset.maps ?? '{}') as Record<string, string[]>;
+    const boxes = Array.from(root.querySelectorAll<HTMLInputElement>('[data-pick]'));
+    const svg = root.querySelector<SVGSVGElement>('[data-loom]');
+    const threads = Array.from(root.querySelectorAll<SVGPathElement>('.loom-thread'));
+    const fws = Array.from(root.querySelectorAll<SVGGElement>('.loom-fw'));
+    const cs = new Map(Array.from(root.querySelectorAll<SVGGElement>('.loom-c')).map((g) => [g.dataset.c!, g]));
+    const ord = root.querySelector<HTMLOListElement>('[data-ord]')!;
+    const rows = new Map(Array.from(ord.querySelectorAll<HTMLLIElement>('.ord-row')).map((r) => [r.dataset.c!, r]));
+    const original = Array.from(rows.keys());
+    const mx = root.querySelector<HTMLTableElement>('.mx');
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const $ = (s: string) => root.querySelector<HTMLElement>(s);
+    const counters = new Map<HTMLElement, number>();
+
+    const tween = (el: HTMLElement | null, to: number) => {
+      if (!el) return;
+      const from = counters.get(el) ?? 0;
+      counters.set(el, to);
+      if (calm || from === to) {
+        el.textContent = String(to);
+        return;
+      }
+      const t0 = performance.now();
+      const step = (now: number) => {
+        const t = Math.min(1, (now - t0) / 600);
+        el.textContent = String(Math.round(from + (to - from) * (1 - Math.pow(1 - t, 3))));
+        if (t < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    };
+
+    // Picks come from the URL, then from the index page's scope finder, then the default.
+    const params = new URLSearchParams(location.search);
+    const want = (params.get('f') ?? '').split(',').filter(Boolean);
+    if (want.length) for (const b of boxes) b.checked = want.includes(b.value);
+
+    let prev = new Set<string>();
+    const weave = threads[0]?.parentNode;
+    for (const t of threads) t.style.setProperty('--len', `${Math.ceil(t.getTotalLength())}`);
+
+    const render = (first = false) => {
+      const on = new Set(boxes.filter((b) => b.checked).map((b) => b.value));
+      const added = [...on].filter((s) => !prev.has(s));
+
+      // Threads: newly chosen ones draw in, staggered by their control's row.
+      threads.forEach((t, i) => {
+        const was = t.classList.contains('is-on');
+        const now = on.has(t.dataset.f!);
+        if (now && !was) t.style.setProperty('--d', calm ? '0ms' : `${(i % 40) * 9}ms`);
+        t.classList.toggle('is-on', now);
+        // Chosen threads lie over the rest.
+        if (now && !was) weave?.append(t);
+      });
+      for (const g of fws) g.classList.toggle('is-on', on.has(g.dataset.f!));
+
+      let sep = 0;
+      let uni = 0;
+      const counts = new Map<string, number>();
+      for (const [c, list] of Object.entries(maps)) {
+        const n = list.filter((s) => on.has(s)).length;
+        counts.set(c, n);
+        sep += n;
+        if (n) uni++;
+        const g = cs.get(c);
+        if (g) {
+          const before = g.classList.contains('is-shared');
+          g.classList.toggle('is-one', n === 1);
+          g.classList.toggle('is-shared', n >= 2);
+          const label = g.querySelector('[data-c-n]');
+          if (label) label.textContent = String(n);
+          if (!first && !calm && n >= 2 && (!before || list.some((s) => added.includes(s)))) {
+            g.classList.remove('is-bump');
+            void g.getBoundingClientRect();
+            g.classList.add('is-bump');
+          }
+        }
+      }
+
+      // Tally.
+      const saved = sep - uni;
+      tween($('[data-t-sep]'), sep);
+      tween($('[data-t-uni]'), uni);
+      tween($('[data-t-saved]'), saved);
+      const pct = $('[data-t-pct]');
+      if (pct) pct.textContent = sep ? `${Math.round((saved / sep) * 100)}% less` : '';
+      const note = $('[data-t-note]');
+      if (note) {
+        const shared = [...counts.values()].filter((n) => n >= 2).length;
+        note.textContent = on.size < 2 ? 'Choose two or more frameworks to see the overlap.' : `${shared} controls serve two or more of the ${on.size} you chose.`;
+      }
+      const max = Object.values(maps).reduce((n, l) => n + l.length, 0) || 1;
+      $('[data-t-bar-sep]')?.style.setProperty('transform', `scaleX(${sep / max})`);
+      $('[data-t-bar-uni]')?.style.setProperty('transform', `scaleX(${uni / max})`);
+
+      // Build order: most shared first, untouched controls hidden.
+      const order = [...original].sort((a, b) => counts.get(b)! - counts.get(a)! || original.indexOf(a) - original.indexOf(b));
+      order.forEach((c, i) => {
+        const r = rows.get(c)!;
+        const n = counts.get(c)!;
+        r.hidden = on.size > 0 && n === 0;
+        r.classList.toggle('is-one', n === 1);
+        const badge = r.querySelector<HTMLElement>('[data-ord-n]');
+        if (badge) badge.textContent = String(on.size ? n : maps[c]!.length);
+        for (const li of r.querySelectorAll<HTMLElement>('.ord-cites li')) li.hidden = on.size > 0 && !on.has(li.dataset.f!);
+        ord.append(r);
+        if (!first && !calm && !r.hidden && i < 10) {
+          r.classList.remove('is-moved');
+          void r.offsetWidth;
+          r.style.setProperty('--d', `${i * 30}ms`);
+          r.classList.add('is-moved');
+        }
+      });
+
+      // Matrix: chosen columns stay at full strength.
+      if (mx) {
+        mx.classList.toggle('is-picked', on.size > 0);
+        for (const el of mx.querySelectorAll<HTMLElement>('[data-f]')) el.classList.toggle('is-picked', on.has(el.dataset.f!));
+      }
+
+      if (!first) {
+        const u = new URL(location.href);
+        if (on.size) u.searchParams.set('f', [...on].join(','));
+        else u.searchParams.delete('f');
+        history.replaceState(null, '', u);
+      }
+      prev = on;
+    };
+
+    for (const b of boxes) b.addEventListener('change', () => render());
+    root.querySelector('[data-pick-all]')?.addEventListener('click', () => {
+      for (const b of boxes) b.checked = true;
+      render();
+    });
+    root.querySelector('[data-pick-none]')?.addEventListener('click', () => {
+      for (const b of boxes) b.checked = false;
+      render();
+    });
+
+    // Hover or focus a framework or a control to trace its threads.
+    if (svg) {
+      const light = (pred: (t: SVGPathElement) => boolean) => {
+        svg.classList.add('is-focus');
+        for (const t of threads) t.classList.toggle('is-lit', pred(t));
+      };
+      const clear = () => {
+        svg.classList.remove('is-focus');
+        for (const t of threads) t.classList.remove('is-lit');
+      };
+      for (const g of fws) {
+        g.addEventListener('pointerenter', () => light((t) => t.dataset.f === g.dataset.f));
+        g.addEventListener('pointerleave', clear);
+        g.addEventListener('click', () => {
+          const b = boxes.find((x) => x.value === g.dataset.f);
+          if (b) {
+            b.checked = !b.checked;
+            render();
+          }
+        });
+      }
+      for (const [id, g] of cs) {
+        g.addEventListener('pointerenter', () => light((t) => t.dataset.c === id));
+        g.addEventListener('pointerleave', clear);
+      }
+    }
+
+    // Copy the plan as a markdown checklist.
+    const copy = root.querySelector<HTMLButtonElement>('[data-copy-plan]');
+    const copyLabel = root.querySelector<HTMLElement>('[data-copy-plan-label]');
+    copy?.addEventListener('click', async () => {
+      const on = boxes.filter((b) => b.checked).map((b) => b.value);
+      const lines = [`# Shared controls for ${on.length ? on.join(', ') : 'all frameworks'}`, '', `From ${location.href}`, ''];
+      for (const r of ord.querySelectorAll<HTMLLIElement>('.ord-row:not([hidden])')) {
+        const cites = Array.from(r.querySelectorAll<HTMLElement>('.ord-cites li:not([hidden])')).map(
+          (li) => `${li.querySelector('.ord-des')?.textContent?.trim()} ${li.querySelector('.ord-ref')?.textContent?.trim()}`,
+        );
+        lines.push(`- [ ] ${r.dataset.label} (${cites.join('; ')})`);
+      }
+      try {
+        await navigator.clipboard.writeText(lines.join('\n') + '\n');
+        if (copyLabel) copyLabel.textContent = 'Copied';
+      } catch {
+        if (copyLabel) copyLabel.textContent = 'Copy failed';
+      }
+      window.setTimeout(() => copyLabel && (copyLabel.textContent = 'Copy as a checklist'), 1800);
+    });
+
+    // Draw the default threads in when the loom first comes into view.
+    render(true);
+    if (svg && !calm) {
+      for (const t of threads) t.classList.remove('is-on');
+      prev = new Set();
+      const io = new IntersectionObserver(
+        (es) => {
+          if (!es.some((e) => e.isIntersecting)) return;
+          io.disconnect();
+          render(true);
+        },
+        { threshold: 0.2 },
+      );
+      io.observe(svg);
+    }
+  }
+</script>

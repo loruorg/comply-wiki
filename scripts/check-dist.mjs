@@ -103,7 +103,7 @@ for (const [route, src] of pages) {
 
   for (const m of src.matchAll(/\shref="([^"]+)"/g)) {
     const href = m[1].replace(/&amp;/g, '&');
-    if (/^(https?:|mailto:|tel:)/.test(href)) continue;
+    if (/^(https?:|mailto:|tel:|webcal:)/.test(href)) continue;
     if (href.startsWith('#')) {
       if (href.length > 1 && !ids.get(route).has(decodeURIComponent(href.slice(1)))) fail.push(`${route}: missing anchor ${href}`);
       continue;

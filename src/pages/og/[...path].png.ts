@@ -5,6 +5,8 @@ import { SECTIONS, SECTION_ORDER, itemCount } from '@/data/types';
 import { SITE } from '@/lib/site';
 import { capitalise, numberWord, plural } from '@/lib/text';
 import { specValue } from '@/lib/ranges';
+import { CONTROLS } from '@/data/crosswalk';
+import { BOOK_DATES } from '@/lib/timeline';
 
 export const getStaticPaths: GetStaticPaths = () => {
   const total = frameworks.reduce((n, f) => n + itemCount(f), 0);
@@ -30,6 +32,28 @@ export const getStaticPaths: GetStaticPaths = () => {
         subtitle: 'What makes each binding, whether you can be certified, time to first result, and what it costs, on one sheet.',
         foot: `${frameworks.length} frameworks · 9 facts each`,
         url: `${host}/compare`,
+        tabs: SECTION_ORDER.map((s) => ({ section: s, count: inSection(s).length })),
+      },
+    },
+    {
+      path: 'crosswalk',
+      card: {
+        kind: 'page',
+        title: 'Build once',
+        subtitle: `${CONTROLS.length} controls that several frameworks demand, each mapped to the clause it cites. Choose yours and see the duplicate work you avoid.`,
+        foot: `${CONTROLS.length} controls · ${CONTROLS.reduce((n, c) => n + c.maps.length, 0)} citations`,
+        url: `${host}/crosswalk`,
+        tabs: SECTION_ORDER.map((s) => ({ section: s, count: inSection(s).length })),
+      },
+    },
+    {
+      path: 'deadlines',
+      card: {
+        kind: 'page',
+        title: 'Dates ahead',
+        subtitle: 'Every compliance date from every framework page on one board and one ruler. Subscribe as a calendar.',
+        foot: `${BOOK_DATES.length} dates · ${frameworks.length} frameworks`,
+        url: `${host}/deadlines`,
         tabs: SECTION_ORDER.map((s) => ({ section: s, count: inSection(s).length })),
       },
     },
