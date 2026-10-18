@@ -527,7 +527,7 @@ const pciDss: Framework = {
     },
   ],
 
-  reviewed: '2026-10-14',
+  reviewed: '2026-10-18',
 
   seo: {
     title: 'PCI DSS 4.0.1 checklist and requirements for SaaS (2026)',

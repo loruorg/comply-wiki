@@ -411,7 +411,7 @@ const dora: Framework = {
     },
   ],
 
-  reviewed: '2026-10-14',
+  reviewed: '2026-10-18',
 
   seo: {
     title: 'DORA checklist for SaaS vendors in EU finance (2026)',

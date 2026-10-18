@@ -545,7 +545,7 @@ const iso27001: Framework = {
     },
   ],
 
-  reviewed: '2026-10-14',
+  reviewed: '2026-10-18',
 
   seo: {
     title: 'ISO 27001 checklist and requirements for SaaS (2026)',

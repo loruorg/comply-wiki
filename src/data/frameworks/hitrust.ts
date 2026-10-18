@@ -379,7 +379,7 @@ const hitrust: Framework = {
     },
   ],
 
-  reviewed: '2026-10-14',
+  reviewed: '2026-10-18',
 
   seo: {
     title: 'HITRUST checklist and costs for SaaS companies (2026)',

@@ -335,7 +335,7 @@ const nistCsf: Framework = {
     },
   ],
 
-  reviewed: '2026-10-14',
+  reviewed: '2026-10-18',
 
   seo: {
     title: 'NIST CSF 2.0 checklist for SaaS companies (2026)',

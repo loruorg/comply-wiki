@@ -523,7 +523,7 @@ const gdpr: Framework = {
     },
   ],
 
-  reviewed: '2026-10-14',
+  reviewed: '2026-10-18',
 
   seo: {
     title: 'GDPR checklist and requirements for SaaS companies (2026)',

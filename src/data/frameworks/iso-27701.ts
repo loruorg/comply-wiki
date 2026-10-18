@@ -361,7 +361,7 @@ const iso27701: Framework = {
     },
   ],
 
-  reviewed: '2026-10-14',
+  reviewed: '2026-10-18',
 
   seo: {
     title: 'ISO 27701 checklist and costs for SaaS companies (2026)',

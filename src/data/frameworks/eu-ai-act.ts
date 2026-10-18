@@ -223,7 +223,8 @@ const euAiAct: Framework = {
           response: 'Before market placement',
           cite: 'Arts. 43, 48',
           severity: 'caution',
-          detail: 'A formal process with lead time, and the largest cost in the Act.',
+          detail:
+            'A formal process with lead time, and the largest cost in the Act. Since 14 October 2026, meeting EN 18286:2026 presumes conformity for the Article 17 quality management system. No other harmonised standard is cited yet.',
         },
       ],
     },
@@ -318,6 +319,11 @@ const euAiAct: Framework = {
       primary: true,
     },
     {
+      label: 'Commission Implementing Decision (EU) 2026/2274, harmonised standard EN 18286:2026 (14 October 2026)',
+      url: 'https://eur-lex.europa.eu/eli/dec_impl/2026/2274/oj',
+      primary: true,
+    },
+    {
       label: 'European Commission, AI Act policy page and application timeline',
       url: 'https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai',
       primary: true,
@@ -344,7 +350,7 @@ const euAiAct: Framework = {
     },
   ],
 
-  reviewed: '2026-10-14',
+  reviewed: '2026-10-18',
 
   seo: {
     title: 'EU AI Act checklist for SaaS companies (2026)',

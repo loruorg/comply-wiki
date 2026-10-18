@@ -501,7 +501,7 @@ const ccpa: Framework = {
     },
   ],
 
-  reviewed: '2026-10-14',
+  reviewed: '2026-10-18',
 
   seo: {
     title: 'CCPA and CPRA checklist for SaaS companies (2026)',
