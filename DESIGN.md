@@ -109,11 +109,27 @@ use `.fig-mono`, `.fig-cond` and `.fig-sans` for text drawn in the SVG.
   axis, a fast/slow switch, and a "needed by" date that says whether starting
   today makes it. Contents rail on the right from 1240px with per-procedure
   progress; below that, a contents bar at the foot of the screen names the
-  current section and opens the same list as a sheet.
+  current section and opens the same list as a sheet. After the checklist,
+  **Work this page shares** ranks the five frameworks that cite most of the
+  same crosswalk controls, with bars that grow on first view.
 - **Compare**: two frameworks side by side with a picker (the pair is kept in
   the URL), two range charts (time to first result, cash in year one on a log
   scale) in which the chosen pair stands out marked A and B, and the whole
   sheet as a scrolling table with a sticky first column.
+- **Crosswalk** (`/crosswalk`): pick the frameworks you need (kept in `?f=`).
+  A tally counts builds done one framework at a time, controls built once, and
+  the duplicates avoided. Fig. 1, the loom: frameworks on the left, controls on
+  the right, one thread per citation; chosen threads draw in, in the tab
+  colour, and a control serving two or more turns solid with its count. Then
+  the build order (most shared first, copyable as a markdown checklist) and the
+  full matrix with every cite. Data in `src/data/crosswalk.ts`.
+- **Dates ahead** (`/deadlines`): every milestone in the book. A departures
+  board, the one dark surface, with split-flap tiles for date, page code and
+  days remaining that flip through the alphabet on view and on filter; lamps
+  for 30 and 90 days. Then all twelve frameworks on one ruler with a draggable
+  date (a range input over the tracks) that says what was last in force and
+  what comes next per framework. `/deadlines.ics` is the same dates as a
+  calendar feed.
 - **About**: numbered sections, the corrections address, a List of Effective
   Pages and a Record of Revisions, as a handbook carries them.
 - **404**: "This page intentionally left blank", centred on the sheet, then the
@@ -166,6 +182,18 @@ slides with the direction of reading, and the contents sheet rises from the
 foot. Exponential ease-out, 120 to 420ms. Reduced motion jumps to the end
 state; printing draws the end state. Nothing else moves.
 
+## Page turns
+
+Navigation is a cross-document view transition (`@view-transition` in
+`global.css`, off under reduced motion). The running head and each thumb tab
+keep their place; the sheet under them turns forward or back by its position in
+the book (an inline script reads it from the page order and sets the `fwd` or
+`back` type). Parts on both pages travel: an index row's designation and page
+code grow into the framework title, a divider tab moves to the hub cover, and a
+hub cover with no partner is cut down from its tab. Names come from `/vt.css`,
+generated from the registry (`data-vt` on the element). `scripts/turn-check.mjs`
+clicks through turns and fails on transition errors.
+
 ## Mobile
 
 Hover styles exist only under `(hover: hover) and (pointer: fine)`; every
@@ -177,8 +205,9 @@ Figures enlarge into their own margins on phones (`zoom` on `Figure`).
 ## Machine-readable surfaces
 
 A markdown twin of every framework at `/{slug}.md`, `/llms.txt`, JSON-LD per
-page (WebSite and ItemList, CollectionPage, TechArticle with `dateModified`,
-BreadcrumbList), a sitemap with real review dates, and 1200 by 630 share cards
+page (WebSite and ItemList, CollectionPage, TechArticle, BreadcrumbList), a
+calendar feed at `/deadlines.ics`, a sitemap with real review dates (pages do
+not show them), and 1200 by 630 share cards
 drawn in the same grammar (`src/lib/og.ts`, fonts instanced at the site's widths).
 
 ## Where things live
@@ -187,6 +216,8 @@ drawn in the same grammar (`src/lib/og.ts`, fonts instanced at the site's widths
 | --- | --- |
 | `src/data/types.ts`, `src/data/frameworks/` | The schema and one file per framework |
 | `src/data/finder.ts` | The scope finder's statements and what each pulls in |
+| `src/data/crosswalk.ts` | Shared controls and the clause each framework cites |
+| `src/lib/timeline.ts` | Every milestone in the book, for the board, ruler and calendar |
 | `src/lib/schedule.ts`, `src/lib/dates.ts` | Schedule layout and checks, calendar maths |
 | `src/styles/global.css` | Tokens, type roles, fonts, print |
 | `src/components/` | Running head, thumb index, dividers, checklist, figure frame, share |
@@ -197,5 +228,5 @@ drawn in the same grammar (`src/lib/og.ts`, fonts instanced at the site's widths
 
 ## Direction contract
 
-The first child of `<body>` in `BaseLayout.astro` is an HTML comment recording
-the thesis, world, story, first viewport and form. It ships on every page.
+The first child of `<body>` in `BaseLayout.astro` is a template comment
+recording the thesis, world, story, first viewport and form. It does not ship.

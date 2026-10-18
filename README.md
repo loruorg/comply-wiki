@@ -19,6 +19,8 @@ each interactive part is a small module script over server-rendered HTML.
 | `npm run check` | Astro and TypeScript diagnostics |
 | `npm run deploy` | Build, then `wrangler deploy` |
 | `node scripts/validate-data.mjs [slug...]` | Checks framework files without a build: schema, ids, tags, em dashes, milestones, schedule totals; prints word counts |
+| `node scripts/validate-crosswalk.mjs` | Checks the crosswalk: ids, families, slugs, checklist item ids |
+| `node scripts/turn-check.mjs [base] [--frames]` | Clicks through page turns in Chromium, fails on view transition errors |
 | `node scripts/check-dist.mjs` | Checks the build: one h1, canonicals, OG images, JSON-LD, links, anchors, no inline styles, no em dashes |
 | `node scripts/serve-dist.mjs` | Serves `dist/` with its `_headers`, for local CSP checks |
 | `node scripts/shoot.mjs jobs.json` | Screenshot runner for design review |
@@ -33,7 +35,8 @@ its page code, comes from `FILING` in `src/data/frameworks/index.ts`. The
 comparison charts parse its `timeToFirst` and `externalCost` strings and fail
 the build if they cannot. Its `schedule` phases must add up to `timeToFirst`,
 and its `milestones` drive the key-dates ruler. If it should appear in the
-index page's scope finder, add a statement to `src/data/finder.ts`.
+index page's scope finder, add a statement to `src/data/finder.ts`. To put it on the crosswalk, add its
+cites to the controls in `src/data/crosswalk.ts`.
 
 ## Content rules
 
