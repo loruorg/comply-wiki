@@ -25,7 +25,7 @@ const step = SECTION_ORDER.indexOf(section);
 
 <section class:list={['dv', className]} data-sec={section} data-step={step} aria-labelledby={`dv-${section}`}>
   <div class="dv-tabrow">
-    <H class="dv-tab" id={`dv-${section}`}>
+    <H class="dv-tab" id={`dv-${section}`} data-vt={`tab-${section}`}>
       {
         link ? (
           <a href={s.slug} class="dv-tab-in">

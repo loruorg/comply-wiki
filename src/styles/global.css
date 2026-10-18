@@ -451,6 +451,101 @@
 }
 
 /* ==========================================================================
+   Page turns. Moving between pages is a cross-document view transition: the
+   running head and the thumb tabs stay put, the sheet under them turns
+   forward or back by its place in the book, and parts that exist on both
+   pages (a designation, its page code, a tab) travel to their new place.
+   Names come from /vt.css. Reduced motion gets a plain page load.
+   ========================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+    types: fwd;
+  }
+}
+
+::view-transition-group(*) {
+  animation-duration: 480ms;
+  animation-timing-function: var(--ease-quint);
+}
+
+::view-transition-old(root) {
+  animation: turn-out 240ms cubic-bezier(0.55, 0, 1, 0.45) both;
+}
+
+::view-transition-new(root) {
+  animation: turn-in 520ms var(--ease-quint) 40ms both;
+}
+
+html:active-view-transition-type(back)::view-transition-old(root) {
+  animation-name: turn-out-back;
+}
+
+html:active-view-transition-type(back)::view-transition-new(root) {
+  animation-name: turn-in-back;
+}
+
+@keyframes turn-out {
+  to {
+    opacity: 0;
+    transform: translateX(-2.5%) scale(0.985);
+  }
+}
+
+@keyframes turn-in {
+  from {
+    opacity: 0;
+    transform: translateX(5%);
+  }
+}
+
+@keyframes turn-out-back {
+  to {
+    opacity: 0;
+    transform: translateX(2.5%) scale(0.985);
+  }
+}
+
+@keyframes turn-in-back {
+  from {
+    opacity: 0;
+    transform: translateX(-5%);
+  }
+}
+
+/* The running head is the same band on every page: no movement, a quick fade
+   of what changed in it. */
+::view-transition-group(rh) {
+  animation-duration: 200ms;
+}
+
+/* A section cover arriving from a page that has none is cut down from its
+   tab like a divider pulled from the book. */
+::view-transition-new(hub):only-child {
+  animation: hub-in 640ms var(--ease-quint) both;
+}
+
+::view-transition-old(hub):only-child {
+  animation: hub-out 260ms cubic-bezier(0.55, 0, 1, 0.45) both;
+}
+
+@keyframes hub-in {
+  from {
+    clip-path: inset(0 100% 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes hub-out {
+  to {
+    clip-path: inset(0 0 100% 0);
+  }
+}
+
+
+/* ==========================================================================
    Print. A quick reference handbook you cannot print is not one.
    ========================================================================== */
 @media print {

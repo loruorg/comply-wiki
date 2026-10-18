@@ -37,11 +37,11 @@ const value = (f: Framework, k: SpecKey) => f.spec.find((r) => r.key === k)?.val
     {
       list.map((f) => (
         <li class="ix-row" data-slug={f.slug}>
-          <span class="t-code ix-code">{codeOf(f)}</span>
+          <span class="t-code ix-code" data-vt={`code-${f.slug}`}>{codeOf(f)}</span>
           <div class="ix-name">
             <h3 class="ix-h">
               <a href={`/${f.slug}`} class="ix-link">
-                {f.designation}
+                <span data-vt={`des-${f.slug}`}>{f.designation}</span>
               </a>
             </h3>
             <p class="t-data ix-items">{itemCount(f)} items</p>

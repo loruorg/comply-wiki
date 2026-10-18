@@ -48,9 +48,9 @@ const jsonLd = [
 ---
 
 <BaseLayout title={title} description={s.metaDescription} path={s.slug} section={section} jsonLd={jsonLd} crumbs={[{ label: s.label, sec: section }]}>
-  <section class:list={['hub-cover', hasFig && 'hub-cover--fig']} data-step={step} aria-labelledby="hub-h">
+  <section class:list={['hub-cover', hasFig && 'hub-cover--fig']} data-step={step} data-vt="hub" aria-labelledby="hub-h">
     <div class="hub-tabrow" aria-hidden="true">
-      <p class="hub-tab">
+      <p class="hub-tab" data-vt={`tab-${section}`}>
         <span class="hub-tab-label">{s.label}</span>
         <span class="t-code hub-tab-code">{SECTION_CODE[section]}</span>
       </p>

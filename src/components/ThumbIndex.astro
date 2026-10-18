@@ -26,7 +26,7 @@ const tabs: { key: string; href: string; label: string; code: string; sec?: Sect
     {
       tabs.map((t) => (
         <li>
-          <a href={t.href} class="thumb-tab" data-sec={t.sec} data-kind={t.sec ? 'sec' : t.key} aria-current={active === t.key ? 'page' : undefined}>
+          <a href={t.href} class="thumb-tab" data-vt={`thumb-${t.key}`} data-sec={t.sec} data-kind={t.sec ? 'sec' : t.key} aria-current={active === t.key ? 'page' : undefined}>
             <span class="thumb-label">{t.label}</span>
             <span class="thumb-code" aria-hidden="true">{t.code}</span>
           </a>

@@ -1,6 +1,8 @@
 ---
 import '@/styles/global.css';
 import { SITE, abs } from '@/lib/site';
+import { frameworks } from '@/data/frameworks';
+import { SECTIONS, SECTION_ORDER } from '@/data/types';
 import type { SectionKey } from '@/data/types';
 import SiteHeader, { type Crumb, type HeadFramework } from '@/components/SiteHeader.astro';
 import ThumbIndex from '@/components/ThumbIndex.astro';
@@ -39,6 +41,18 @@ const {
 } = Astro.props;
 
 const canonical = abs(path);
+
+/* Page order in the book. A move to a later page turns forward, an earlier one
+   turns back; the transition reads the direction from this list. */
+const ORDER = [
+  '/',
+  ...SECTION_ORDER.flatMap((k) => [SECTIONS[k].slug, ...frameworks.filter((f) => f.section === k).map((f) => `/${f.slug}`)]),
+  '/crosswalk',
+  '/deadlines',
+  '/compare',
+  '/about',
+];
+const turnScript = `(()=>{const O=${JSON.stringify(ORDER)};const r=u=>{try{const p=new URL(u,location.href).pathname.replace(/\\/$/,'')||'/';const i=O.indexOf(p);return i<0?O.length:i}catch(e){return O.length}};const d=(a,b)=>r(b)<r(a)?'back':'fwd';addEventListener('pageswap',e=>{if(e.viewTransition&&e.activation&&e.activation.entry)e.viewTransition.types.add(d(location.href,e.activation.entry.url))});addEventListener('pagereveal',e=>{const a=e.viewTransition&&window.navigation&&navigation.activation;if(a&&a.from)e.viewTransition.types.add(d(a.from.url,location.href))})})()`;
 const image = abs(ogImage ?? `/og${path === '/' ? '/index' : path}.png`);
 ---
 
@@ -88,6 +102,8 @@ const image = abs(ogImage ?? `/og${path === '/' ? '/index' : path}.png`);
 
     {/* Set before first paint so script-dependent furniture never flashes in. */}
     <script is:inline>document.documentElement.dataset.js='on'</script>
+    <link rel="stylesheet" href="/vt.css" />
+    <script is:inline set:html={turnScript} />
 
     {jsonLd && <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />}
   </head>

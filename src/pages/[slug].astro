@@ -93,9 +93,9 @@ const shareText = f.condition;
     <div class="fw-grid">
       <article class="fw">
         <header class="fw-head">
-          <p class="t-code fw-code">{code}</p>
+          <p class="t-code fw-code"><span data-vt={`code-${f.slug}`}>{code}</span></p>
           <h1 class="fw-h1">
-            <span class="t-display fw-des">{f.designation}</span>
+            <span class="t-display fw-des" data-vt={`des-${f.slug}`}>{f.designation}</span>
             <span class="fw-full">{f.fullName}</span>
           </h1>
           {f.aka && f.aka.length > 0 && <p class="fw-aka">Also called {f.aka.join(', ')}.</p>}
