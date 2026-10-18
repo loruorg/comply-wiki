@@ -86,7 +86,7 @@ use `.fig-mono`, `.fig-cond` and `.fig-sans` for text drawn in the SVG.
   apply, 3 Memory items, 4 The checklist, 5 If it goes wrong, 6 What it costs,
   7 What gets flagged, 8 Sources. They hang in the margin in the tab colour.
 - **Page record**: the boxed stamp beside the designation (page, items,
-  reviewed, revision), which also survives in print.
+  revision), which also survives in print.
 - **Tab dividers** (`Divider`): a die-cut tab stepped across the width by its
   place in the set, over a ruled sheet.
 

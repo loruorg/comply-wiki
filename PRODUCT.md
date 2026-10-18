@@ -62,7 +62,7 @@ Explicitly not in scope at launch: user accounts, saved workspaces, team collabo
 
 Every substantive claim traces to a primary source: statute or regulation text, the standards body, or the enforcing agency. Secondary sources may inform synthesis but do not stand alone as authority.
 
-Each page carries a visible last-reviewed date. Undated compliance content is untrustworthy content.
+Pages do not show a last-reviewed date (user decision, 2026-10-18). Currency shows through the revision stamp, the record of revisions on /about, and the key-dates ruler on each page.
 
 The site is a reference, not legal advice, and says so without letting the disclaimer dominate the page.
 

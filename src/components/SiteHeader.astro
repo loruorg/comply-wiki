@@ -7,7 +7,7 @@
  */
 import Icon from './Icon.astro';
 import Share from './Share.astro';
-import { SITE, stampDate } from '@/lib/site';
+import { SITE } from '@/lib/site';
 import type { SectionKey } from '@/data/types';
 
 export interface Crumb {
@@ -23,7 +23,6 @@ export interface HeadFramework {
   designation: string;
   code: string;
   total: number;
-  reviewed: string;
   shareTitle: string;
   shareText: string;
 }
@@ -80,9 +79,6 @@ const { crumbs, framework: f } = Astro.props;
       {
         f ? (
           <>
-            <p class="t-data rh-cell rh-reviewed">
-              <span class="rh-cell-k">Reviewed</span> <time datetime={f.reviewed}>{stampDate(f.reviewed)}</time>
-            </p>
             <p class="t-data rh-cell rh-progress js-only" data-page-progress>
               <span data-done>0</span>/<span data-total>{f.total}</span>
             </p>
@@ -322,16 +318,6 @@ const { crumbs, framework: f } = Astro.props;
 
   .rh-cell-k {
     color: var(--color-ink-3);
-  }
-
-  .rh-reviewed {
-    display: none;
-  }
-
-  @media (min-width: 1024px) {
-    .rh-reviewed {
-      display: flex;
-    }
   }
 
   .rh-progress {

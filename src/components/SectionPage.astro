@@ -7,9 +7,9 @@
  */
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import FrameworkIndex from '@/components/FrameworkIndex.astro';
-import { inSection, SECTION_CODE, latestReview } from '@/data/frameworks';
+import { inSection, SECTION_CODE } from '@/data/frameworks';
 import { SECTIONS, SECTION_ORDER, itemCount, type SectionKey } from '@/data/types';
-import { SITE, abs, stampDate } from '@/lib/site';
+import { SITE, abs } from '@/lib/site';
 
 interface Props {
   section: SectionKey;
@@ -20,7 +20,7 @@ const s = SECTIONS[section];
 const members = inSection(section);
 const items = members.reduce((n, f) => n + itemCount(f), 0);
 const step = SECTION_ORDER.indexOf(section);
-const reviewed = latestReview(members);
+const primary = members.reduce((n, f) => n + f.sources.filter((x) => x.primary).length, 0);
 const hasFig = Astro.slots.has('figure');
 
 const title = `${s.title} for SaaS companies | ${SITE.name}`;
@@ -34,7 +34,7 @@ const jsonLd = [
     url: abs(s.slug),
     inLanguage: 'en',
     isPartOf: { '@type': 'WebSite', name: SITE.name, url: SITE.url },
-    hasPart: members.map((f) => ({ '@type': 'TechArticle', headline: f.seo.title, url: abs(`/${f.slug}`), dateModified: f.reviewed })),
+    hasPart: members.map((f) => ({ '@type': 'TechArticle', headline: f.seo.title, url: abs(`/${f.slug}`)})),
   },
   {
     '@context': 'https://schema.org',
@@ -69,8 +69,8 @@ const jsonLd = [
             <dd>{items}</dd>
           </div>
           <div>
-            <dt>Last reviewed</dt>
-            <dd><time datetime={reviewed}>{stampDate(reviewed)}</time></dd>
+            <dt>Primary sources</dt>
+            <dd>{primary}</dd>
           </div>
         </dl>
       </div>

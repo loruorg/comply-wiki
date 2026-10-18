@@ -254,7 +254,7 @@ export interface Framework {
 
   sources: Source[];
 
-  /** ISO date. Undated compliance content is untrustworthy content. */
+  /** ISO date of the last check against sources. Feeds the sitemap only; no page shows it. */
   reviewed: string;
 
   seo: {

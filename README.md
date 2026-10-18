@@ -41,7 +41,7 @@ index page's scope finder, add a statement to `src/data/finder.ts`.
   body, or the enforcing agency. Secondary sources are marked as such.
 - Costs and timelines are ranges, for about twenty people starting near zero.
 - Where a rule is unsettled, the page says so.
-- Every page carries a `reviewed` date.
+- Each framework file has a `reviewed` date. It feeds the sitemap only; pages do not show it.
 - No em dashes, and no bullet lists standing in for explanation.
 - Counts in copy are derived from the registry, never typed.
 - Figures show only facts that are on the page they illustrate.

@@ -2,16 +2,15 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import PageSection from '@/components/PageSection.astro';
 import Callout from '@/components/Callout.astro';
-import { frameworks, codeOf, latestReview } from '@/data/frameworks';
+import { frameworks, codeOf } from '@/data/frameworks';
 import { SECTIONS, SPEC_LABELS, itemCount } from '@/data/types';
-import { SITE, abs, stampDate } from '@/lib/site';
+import { SITE, abs } from '@/lib/site';
 import { numberWord, plural } from '@/lib/text';
 
 const totalItems = frameworks.reduce((n, f) => n + itemCount(f), 0);
 const specCount = Object.keys(SPEC_LABELS).length;
 const specWord = numberWord(specCount);
 const countWord = numberWord(frameworks.length);
-const reviewed = latestReview();
 
 const jsonLd = [
   {
@@ -38,12 +37,10 @@ const subject = encodeURIComponent('Correction: ');
 const REVISIONS = [
   {
     rev: SITE.revision,
-    date: reviewed,
     change: `Every page rechecked against its sources and cut by more than a third. Added key dates, a schedule planner and more incident clocks to the pages, and a scope finder to the index.`,
   },
   {
     rev: '2026-08',
-    date: '2026-08-07',
     change: `First edition: ${countWord} ${plural(frameworks.length, 'framework')} across four tabs, each checked against its primary sources.`,
   },
 ];
@@ -97,8 +94,9 @@ const REVISIONS = [
           </p>
         </div>
         <Callout kind="note" class="ab-callout">
-          Each page shows the date it was last checked against its sources. Rules move: penalties are
-          adjusted for inflation, standards are revised, deadlines are moved.
+          Rules move: penalties are adjusted for inflation, standards are revised, deadlines are moved. Each
+          page is rechecked against its sources when they change, and the record of revisions below says what
+          moved.
         </Callout>
       </PageSection>
 
@@ -138,7 +136,7 @@ const REVISIONS = [
 
       <PageSection n={6} heading="List of effective pages" id="effective-pages">
         <p class="measure sub">
-          Every page with the date it was last made current. {frameworks.length}
+          Every page in the book. {frameworks.length}
           {plural(frameworks.length, 'framework')}, {totalItems} checklist items, {specCount} comparable facts on each page.
         </p>
         <div class="lep-wrap">
@@ -149,7 +147,7 @@ const REVISIONS = [
                 <th scope="col" class="t-label">Framework</th>
                 <th scope="col" class="t-label lep-tab">Tab</th>
                 <th scope="col" class="t-label lep-num">Items</th>
-                <th scope="col" class="t-label lep-num">Reviewed</th>
+                <th scope="col" class="t-label lep-num">Sources</th>
               </tr>
             </thead>
             <tbody>
@@ -164,9 +162,7 @@ const REVISIONS = [
                     </th>
                     <td class="lep-tab">{SECTIONS[f.section].label}</td>
                     <td class="t-data lep-num">{itemCount(f)}</td>
-                    <td class="t-data lep-num">
-                      <time datetime={f.reviewed}>{stampDate(f.reviewed)}</time>
-                    </td>
+                    <td class="t-data lep-num">{f.sources.length}</td>
                   </tr>
                 ))
               }
@@ -180,7 +176,6 @@ const REVISIONS = [
           <thead>
             <tr>
               <th scope="col" class="t-label">Revision</th>
-              <th scope="col" class="t-label">Date</th>
               <th scope="col" class="t-label">Change</th>
             </tr>
           </thead>
@@ -189,9 +184,6 @@ const REVISIONS = [
               REVISIONS.map((r) => (
                 <tr>
                   <td class="t-code">REV {r.rev}</td>
-                  <td class="t-data">
-                    <time datetime={r.date}>{stampDate(r.date)}</time>
-                  </td>
                   <td>{r.change}</td>
                 </tr>
               ))

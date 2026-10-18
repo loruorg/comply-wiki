@@ -2,7 +2,7 @@ import type { APIRoute, GetStaticPaths } from 'astro';
 import { renderOg, type OgCard } from '@/lib/og';
 import { frameworks, inSection, codeOf } from '@/data/frameworks';
 import { SECTIONS, SECTION_ORDER, itemCount } from '@/data/types';
-import { SITE, stampDate } from '@/lib/site';
+import { SITE } from '@/lib/site';
 import { capitalise, numberWord, plural } from '@/lib/text';
 import { specValue } from '@/lib/ranges';
 
@@ -77,7 +77,7 @@ export const getStaticPaths: GetStaticPaths = () => {
           { k: 'First result', v: specValue(f, 'timeToFirst') },
           { k: 'Year one, cash', v: specValue(f, 'externalCost') },
         ],
-        foot: `${itemCount(f)} checklist items · reviewed ${stampDate(f.reviewed)}`,
+        foot: `${itemCount(f)} checklist items · ${f.sources.length} sources`,
         url: `${host}/${f.slug}`,
       },
     });

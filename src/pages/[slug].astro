@@ -19,7 +19,7 @@ import Schedule from '@/components/Schedule.astro';
 import { TIMERS } from '@/figures/timer/presets';
 import { frameworks, codeOf } from '@/data/frameworks';
 import { SECTIONS, itemCount, type Framework } from '@/data/types';
-import { SITE, abs, stampDate } from '@/lib/site';
+import { SITE, abs } from '@/lib/site';
 
 export function getStaticPaths() {
   return frameworks.map((f) => ({ params: { slug: f.slug }, props: { f } }));
@@ -55,7 +55,6 @@ const jsonLd = [
     url,
     image: abs(`/og/${f.slug}.png`),
     about: { '@type': 'Thing', name: f.fullName, alternateName: f.aka ?? [f.designation] },
-    dateModified: f.reviewed,
     inLanguage: 'en',
     isAccessibleForFree: true,
     articleSection: section.label,
@@ -88,7 +87,7 @@ const shareText = f.condition;
     { label: section.label, href: section.slug, sec: f.section },
     { label: f.designation, code },
   ]}
-  framework={{ slug: f.slug, designation: f.designation, code, total, reviewed: f.reviewed, shareTitle: f.seo.title, shareText }}
+  framework={{ slug: f.slug, designation: f.designation, code, total, shareTitle: f.seo.title, shareText }}
 >
   <div class="fw-page">
     <div class="fw-grid">
@@ -101,7 +100,7 @@ const shareText = f.condition;
           </h1>
           {f.aka && f.aka.length > 0 && <p class="fw-aka">Also called {f.aka.join(', ')}.</p>}
           <p class="t-data fw-record">
-            {code} · {total} items · reviewed <time datetime={f.reviewed}>{stampDate(f.reviewed)}</time>
+            {code} · {total} items · rev {SITE.revision}
           </p>
           <dl class="fw-stamp" aria-label="Page record">
             <div>
@@ -111,10 +110,6 @@ const shareText = f.condition;
             <div>
               <dt>Checklist</dt>
               <dd>{total} items</dd>
-            </div>
-            <div>
-              <dt>Reviewed</dt>
-              <dd><time datetime={f.reviewed}>{stampDate(f.reviewed)}</time></dd>
             </div>
             <div>
               <dt>Revision</dt>
@@ -255,7 +250,7 @@ const shareText = f.condition;
           </PageSection>
 
           <PageSection id="sources" n={N.sources} heading="Where this comes from">
-            <Sources sources={f.sources} reviewed={f.reviewed} />
+            <Sources sources={f.sources} />
           </PageSection>
 
           <div class="fw-share" data-print="hide">

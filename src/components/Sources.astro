@@ -1,21 +1,19 @@
 ---
 import Icon from './Icon.astro';
 import type { Source } from '@/data/types';
-import { longDate } from '@/lib/site';
 
 interface Props {
   sources: Source[];
-  reviewed: string;
 }
 
-const { sources, reviewed } = Astro.props;
+const { sources } = Astro.props;
 const primary = sources.filter((s) => s.primary).length;
 ---
 
 <div class="src">
   <p class="src-stamp">
     <span class="t-label src-stamp-k">Checked against these sources</span>
-    <time datetime={reviewed} class="t-data src-stamp-v">{longDate(reviewed)}</time>
+    <span class="t-data src-stamp-v">{primary} primary · {sources.length - primary} secondary</span>
   </p>
   <ol class="src-list">
     {

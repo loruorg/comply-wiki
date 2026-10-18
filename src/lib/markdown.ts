@@ -54,7 +54,6 @@ export function frameworkToMarkdown(f: Framework): string {
   l.push(
     `Source: ${url}`,
     `Section: ${SECTIONS[f.section].label}`,
-    `Last reviewed: ${f.reviewed}`,
     `Checklist items: ${itemCount(f)}`,
     '',
     '---',
@@ -129,7 +128,7 @@ export function frameworkToMarkdown(f: Framework): string {
     '',
     '---',
     '',
-    `Every figure above was checked against those sources on ${f.reviewed}. This is a reference, not legal advice: whether a framework binds you turns on facts about your company that a page cannot know.`,
+    `Every figure above traces to those sources. This is a reference, not legal advice: whether a framework binds you turns on facts about your company that a page cannot know.`,
     '',
     `From ${SITE.name}. Free and ungated.`,
     '',

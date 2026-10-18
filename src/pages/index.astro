@@ -4,15 +4,15 @@ import Divider from '@/components/Divider.astro';
 import FrameworkIndex from '@/components/FrameworkIndex.astro';
 import CardFile from '@/figures/cabinet/CardFile.astro';
 import Finder from '@/components/Finder.astro';
-import { frameworks, inSection, latestReview, codeOf } from '@/data/frameworks';
+import { frameworks, inSection, codeOf } from '@/data/frameworks';
 import { SECTION_ORDER, SPEC_LABELS, itemCount } from '@/data/types';
-import { SITE, abs, stampDate } from '@/lib/site';
+import { SITE, abs } from '@/lib/site';
 import { capitalise, numberWord, plural } from '@/lib/text';
 
 const totalItems = frameworks.reduce((n, f) => n + itemCount(f), 0);
 const countWord = capitalise(numberWord(frameworks.length));
 const specWord = numberWord(Object.keys(SPEC_LABELS).length);
-const reviewed = latestReview();
+const primarySources = frameworks.reduce((n, f) => n + f.sources.filter((s) => s.primary).length, 0);
 const soc2 = frameworks.find((f) => f.slug === 'soc-2');
 const specimen = soc2?.procedures.find((p) => p.id === 'access-control')?.items.slice(0, 3) ?? [];
 
@@ -56,7 +56,7 @@ const anatomy: [string, string][] = [
 
 <BaseLayout title={`${SITE.title} | ${SITE.name}`} description={SITE.description} path="/" tab="index" jsonLd={jsonLd} crumbs={[{ label: 'Index' }]}>
   <div class="home">
-    <!-- ---- Cover --------------------------------------------------------- -->
+    {/* ---- Cover --------------------------------------------------------- */}
     <section class="cover" aria-labelledby="cover-h">
       <div class="cover-text">
         <h1 id="cover-h" class="cover-h">
@@ -80,9 +80,9 @@ const anatomy: [string, string][] = [
             <dd>{totalItems}</dd>
           </div>
           <div class="record-row">
-            <dt>Last reviewed</dt>
+            <dt>Primary sources</dt>
             <span class="leader" aria-hidden="true"></span>
-            <dd><time datetime={reviewed}>{stampDate(reviewed)}</time></dd>
+            <dd>{primarySources}</dd>
           </div>
           <div class="record-row">
             <dt>Price, account</dt>
@@ -96,10 +96,10 @@ const anatomy: [string, string][] = [
       </div>
     </section>
 
-    <!-- ---- Which pages are yours ---------------------------------------- -->
+    {/* ---- Which pages are yours ---------------------------------------- */}
     <Finder />
 
-    <!-- ---- The index: one divider per tab --------------------------------- -->
+    {/* ---- The index: one divider per tab --------------------------------- */}
     <section class="index" aria-labelledby="index-h" data-scope-target>
       <div class="index-head">
         <h2 id="index-h" class="t-head index-h">Index</h2>
@@ -116,7 +116,7 @@ const anatomy: [string, string][] = [
       </div>
     </section>
 
-    <!-- ---- How a page reads ---------------------------------------------- -->
+    {/* ---- How a page reads ---------------------------------------------- */}
     <section class="read" aria-labelledby="read-h">
       <div class="read-text">
         <h2 id="read-h" class="t-head read-h">Read one page and you can read them all</h2>
@@ -172,7 +172,7 @@ const anatomy: [string, string][] = [
       }
     </section>
 
-    <!-- ---- Close --------------------------------------------------------- -->
+    {/* ---- Close --------------------------------------------------------- */}
     <section class="close" aria-label="Further">
       <a href="/compare" class="close-link">
         <span class="t-head close-k">Compare all {frameworks.length}</span>

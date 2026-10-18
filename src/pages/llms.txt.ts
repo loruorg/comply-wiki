@@ -35,7 +35,7 @@ export const GET: APIRoute = () => {
     l.push(`## ${SECTIONS[key].label}`, '', `${SECTIONS[key].gloss}`, '');
     for (const f of members) {
       l.push(
-        `- [${f.designation}](${new URL(`/${f.slug}.md`, SITE.url).href}): ${f.condition} (${itemCount(f)} checklist items, reviewed ${f.reviewed})`,
+        `- [${f.designation}](${new URL(`/${f.slug}.md`, SITE.url).href}): ${f.condition} (${itemCount(f)} checklist items)`,
       );
     }
     l.push('');

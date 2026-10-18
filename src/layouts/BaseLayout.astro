@@ -73,7 +73,7 @@ const image = abs(ogImage ?? `/og${path === '/' ? '/index' : path}.png`);
     <meta name="twitter:image" content={image} />
     <meta name="twitter:image:alt" content={`${title}, from ${SITE.name}`} />
 
-    <!-- The running head is white card in both schemes; the bar matches it. -->
+    {/* The running head is white card in both schemes; the bar matches it. */}
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: dark)" />
     <meta name="color-scheme" content="light" />
@@ -86,14 +86,14 @@ const image = abs(ogImage ?? `/og${path === '/' ? '/index' : path}.png`);
     <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
     {framework && <link rel="alternate" type="text/markdown" href={`/${framework.slug}.md`} title={`${framework.designation} as markdown`} />}
 
-    <!-- Set before first paint so script-dependent furniture never flashes in. -->
+    {/* Set before first paint so script-dependent furniture never flashes in. */}
     <script is:inline>document.documentElement.dataset.js='on'</script>
 
     {jsonLd && <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />}
   </head>
 
   <body class="flex flex-col antialiased">
-    <!--
+    {/*
       THESIS: Compliance printed as an aviation Quick Reference Handbook, a book
       you execute under pressure. Refuses the trust-blue SaaS card grid and the
       cream editorial page alike.
@@ -109,7 +109,7 @@ const image = abs(ogImage ?? `/og${path === '/' ? '/index' : path}.png`);
       FORM: Aviation QRH, pinned by the brief; home structure 5 of 5, a
       comparison index behind tab dividers. Seed c0mp1y01.
       FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, and DESIGN.md
-    -->
+    */}
     <a href="#main" class="skip">Skip to content</a>
 
     <SiteHeader crumbs={crumbs} framework={framework} tab={tab} />
