@@ -11,6 +11,7 @@ import PageSection from '@/components/PageSection.astro';
 import ContentsRail from '@/components/ContentsRail.astro';
 import ContentsSheet from '@/components/ContentsSheet.astro';
 import AgentActions from '@/components/AgentActions.astro';
+import Overlap from '@/components/Overlap.astro';
 import Share from '@/components/Share.astro';
 import Timer from '@/figures/timer/Timer.astro';
 import Recorder from '@/figures/recorder/Recorder.astro';
@@ -200,6 +201,7 @@ const shareText = f.condition;
             </Checklist>
             <div class="handoff">
               <AgentActions framework={f} />
+              <Overlap framework={f} />
             </div>
           </PageSection>
 

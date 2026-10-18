@@ -1,0 +1,183 @@
+---
+/**
+ * Which other frameworks reuse this page's work, from the crosswalk. Each bar
+ * is the share of this framework's shared controls that the other one also
+ * cites; the row opens the crosswalk with both chosen.
+ */
+import { CONTROLS } from '@/data/crosswalk';
+import { frameworks, codeOf } from '@/data/frameworks';
+import type { Framework } from '@/data/types';
+
+interface Props {
+  framework: Framework;
+}
+
+const { framework: f } = Astro.props;
+const mine = CONTROLS.filter((c) => c.maps.some((m) => m.slug === f.slug));
+const rows = frameworks
+  .filter((g) => g.slug !== f.slug)
+  .map((g) => ({ g, n: mine.filter((c) => c.maps.some((m) => m.slug === g.slug)).length }))
+  .filter((r) => r.n > 0)
+  .sort((a, b) => b.n - a.n)
+  .slice(0, 5);
+const pct = (n: number) => `${((n / mine.length) * 100).toFixed(1)}%`;
+---
+
+{
+  mine.length > 0 && rows.length > 0 && (
+    <section class="ov" data-print="hide" aria-labelledby="ov-h" data-ov>
+      <div class="ov-head">
+        <h2 id="ov-h" class="t-sub ov-title">Work this page shares</h2>
+        <p class="t-data ov-count">{mine.length} shared controls</p>
+      </div>
+      <ol class="ov-list">
+        {rows.map(({ g, n }, i) => (
+          <li data-sec={g.section}>
+            <a href={`/crosswalk?f=${f.slug},${g.slug}`} class="ov-row">
+              <span class="t-code ov-code">{codeOf(g)}</span>
+              <span class="ov-des">{g.designation}</span>
+              <svg class="ov-bar" width="100%" height="10" aria-hidden="true">
+                <rect x="0" y="0" width="100%" height="10" class="ov-track" />
+                <rect x="0" y="0" width={pct(n)} height="10" class:list={['ov-fill', `ov-d${i}`]} />
+              </svg>
+              <span class="t-data ov-n">
+                {n} of {mine.length}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ol>
+      <p class="ov-foot">
+        <a href={`/crosswalk?f=${f.slug}`} class="link">Open the crosswalk</a> to see every control and the clause each
+        framework cites for it.
+      </p>
+    </section>
+  )
+}
+
+<style>
+  .ov {
+    margin-top: 1.5rem;
+    border: 1px solid var(--color-rule-2);
+    background: var(--color-card);
+  }
+
+  .ov-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--color-rule-2);
+  }
+
+  .ov-title {
+    font-size: 1.0625rem;
+  }
+
+  .ov-count {
+    color: var(--color-ink-3);
+  }
+
+  .ov-list {
+    padding: 0.35rem 0;
+  }
+
+  .ov-row {
+    display: grid;
+    grid-template-columns: 3.4rem 6.5rem minmax(0, 1fr) 4.5rem;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.4rem 1rem;
+    transition: background-color 140ms ease-out;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .ov-row:hover {
+      background: var(--sec-tint);
+    }
+  }
+
+  .ov-code {
+    color: var(--sec);
+    font-size: 0.6875rem;
+  }
+
+  .ov-des {
+    font-stretch: 72%;
+    font-weight: 720;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .ov-bar {
+    display: block;
+  }
+
+  .ov-track {
+    fill: var(--color-sunk);
+  }
+
+  .ov-fill {
+    fill: var(--sec);
+    transform-box: view-box;
+    transform-origin: 0 0;
+  }
+
+  /* Bars grow from the left once, when the panel comes into view. */
+  :global(html[data-js='on']) .ov:not(.is-in) .ov-fill {
+    transform: scaleX(0);
+  }
+
+  .ov.is-in .ov-fill {
+    transition: transform 900ms var(--ease-quint);
+  }
+
+  .ov-d1 {
+    transition-delay: 70ms !important;
+  }
+  .ov-d2 {
+    transition-delay: 140ms !important;
+  }
+  .ov-d3 {
+    transition-delay: 210ms !important;
+  }
+  .ov-d4 {
+    transition-delay: 280ms !important;
+  }
+
+  .ov-n {
+    text-align: right;
+    color: var(--color-ink-2);
+  }
+
+  .ov-foot {
+    padding: 0.6rem 1rem 0.9rem;
+    border-top: 1px solid var(--color-rule);
+    font-size: 0.875rem;
+    color: var(--color-ink-2);
+  }
+
+  @media (max-width: 479px) {
+    .ov-row {
+      grid-template-columns: 5.5rem minmax(0, 1fr) 3.75rem;
+    }
+    .ov-code {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  for (const el of document.querySelectorAll<HTMLElement>('[data-ov]')) {
+    const io = new IntersectionObserver(
+      (es) => {
+        if (!es.some((e) => e.isIntersecting)) return;
+        io.disconnect();
+        el.classList.add('is-in');
+      },
+      { threshold: 0.4 },
+    );
+    io.observe(el);
+  }
+</script>

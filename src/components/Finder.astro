@@ -298,6 +298,13 @@ const cfg = {
       if (often.length) nodes.push(...sentence(often, 'often comes next.'));
       if (org.length) nodes.push(...sentence(org, 'can organise the rest.'));
       if (!on.size) nodes.push(document.createTextNode('Nothing ticked. Every page is listed below.'));
+      if (found.size > 1) {
+        const link = document.createElement('a');
+        link.href = `/crosswalk?f=${[...found.keys()].join(',')}`;
+        link.className = 'link';
+        link.textContent = 'See the work they share';
+        nodes.push(link, document.createTextNode('.'));
+      }
       sum.replaceChildren(...nodes);
 
       if (write) {
