@@ -1,0 +1,1241 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageSection from '@/components/PageSection.astro';
+import Icon from '@/components/Icon.astro';
+import { frameworks, codeOf, SECTION_CODE } from '@/data/frameworks';
+import { SECTIONS, SECTION_ORDER } from '@/data/types';
+import { BOOK_DATES } from '@/lib/timeline';
+import { SITE, abs, longDate, stampDate } from '@/lib/site';
+import { datePos, ms, rulerTicks, isoOf, type Span } from '@/lib/dates';
+
+/**
+ * Every dated event in the book on one page. The board lists what is coming,
+ * the way a departures board does; the ruler below puts all twelve frameworks
+ * on one time axis with a date the reader can drag. Both are drawn for the
+ * build date and moved to the reader's date by the script.
+ */
+const today = new Date().toISOString().slice(0, 10);
+const DAY = 86_400_000;
+const daysTo = (iso: string) => Math.round((ms(iso) - ms(today)) / DAY);
+const left = (iso: string) => {
+  const d = daysTo(iso);
+  return d < 0 ? 'PASSED' : d === 0 ? 'TODAY' : `${d.toLocaleString('en-US')} DAYS`;
+};
+const ahead = BOOK_DATES.filter((d) => d.date >= today);
+const nextOne = ahead[0];
+
+/* The ruler starts three years back: older dates are history, listed on each page. */
+const startYear = Number(today.slice(0, 4)) - 3;
+const last = BOOK_DATES.at(-1)?.date ?? today;
+const span: Span = { a: ms(`${startYear}-01-01`), b: ms(last) + 120 * DAY };
+const ticks = rulerTicks(span);
+const pct = (iso: string) => `${datePos(iso, span).toFixed(2)}%`;
+const inRuler = (iso: string) => ms(iso) >= span.a;
+const lanes = frameworks.map((f) => ({ f, code: codeOf(f), dates: BOOK_DATES.filter((d) => d.slug === f.slug) }));
+
+const W = 12;
+const pad = (s: string, n: number) => s.padEnd(n, ' ');
+
+const title = `Compliance deadlines ahead: every date in one place | ${SITE.name}`;
+const description = `Upcoming dates for ${frameworks.length} compliance frameworks on one board and one ruler: EU AI Act, DORA, FedRAMP, ISO 27701, HIPAA and more. Subscribe as a calendar.`;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: 'Compliance dates ahead',
+    description,
+    url: abs('/deadlines'),
+    inLanguage: 'en',
+    isPartOf: { '@type': 'WebSite', name: SITE.name, url: SITE.url },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'Upcoming compliance dates',
+    itemListElement: ahead.slice(0, 20).map((d, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: `${d.designation}: ${d.label} (${longDate(d.date)})`,
+      url: abs(`/${d.slug}`),
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Index', item: SITE.url },
+      { '@type': 'ListItem', position: 2, name: 'Dates ahead', item: abs('/deadlines') },
+    ],
+  },
+];
+---
+
+<BaseLayout title={title} description={description} path="/deadlines" tab="deadlines" jsonLd={jsonLd} crumbs={[{ label: 'Dates ahead' }]}>
+  <div class="dl">
+    <header class="dl-head">
+      <h1 class="t-display dl-h">Dates ahead</h1>
+      <div class="dl-intro">
+        <p>
+          Every dated event from the {frameworks.length} framework pages: rules coming into force, transitions
+          ending, standards retiring. {ahead.length} are still ahead.
+          {nextOne && (
+            <>
+              The next is <a href={`/${nextOne.slug}`} class="link">{nextOne.designation}</a> on{' '}
+              <time datetime={nextOne.date}>{longDate(nextOne.date)}</time>.
+            </>
+          )}
+        </p>
+        <div class="dl-sub">
+          <a href="/deadlines.ics" class="dl-btn dl-btn--main" download>
+            <Icon name="arrow-right" size={14} />
+            <span class="t-label">Download calendar</span>
+          </a>
+          <a href={`webcal://${new URL(SITE.url).host}/deadlines.ics`} class="dl-btn">
+            <Icon name="link" size={14} />
+            <span class="t-label">Subscribe</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    {/* ---- The board ----------------------------------------------------- */}
+    <section class="bd-wrap" aria-labelledby="bd-h" data-board data-today={today}>
+      <div class="bd-top">
+        <h2 id="bd-h" class="t-head bd-h">On the board</h2>
+        <div class="bd-ctl js-only" role="group" aria-label="Filter the board">
+          <button type="button" class="t-label bd-chip" data-filter="all" aria-pressed="true">All</button>
+          {
+            SECTION_ORDER.map((k) => (
+              <button type="button" class="t-label bd-chip" data-filter={k} data-sec={k} aria-pressed="false">
+                {SECTION_CODE[k]}
+                <span class="sr-only">, {SECTIONS[k].label}</span>
+              </button>
+            ))
+          }
+          <label class="t-label bd-past">
+            <input type="checkbox" data-show-past />
+            Show passed
+          </label>
+        </div>
+      </div>
+
+      <div class="bd">
+        <table class="bd-table">
+          <caption class="sr-only">Compliance dates, soonest first</caption>
+          <thead>
+            <tr>
+              <th scope="col" class="t-label bd-c-lamp"><span class="sr-only">Status</span></th>
+              <th scope="col" class="t-label">Date</th>
+              <th scope="col" class="t-label">Page</th>
+              <th scope="col" class="t-label">Framework</th>
+              <th scope="col" class="t-label bd-c-what">What happens</th>
+              <th scope="col" class="t-label bd-c-left">Remaining</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              BOOK_DATES.map((d) => {
+                const dd = daysTo(d.date);
+                return (
+                  <tr
+                    class:list={['bd-row', dd < 0 && 'is-past', dd >= 0 && dd <= 30 && 'is-soon', dd > 30 && dd <= 90 && 'is-near']}
+                    data-date={d.date}
+                    data-sec={d.section}
+                    data-bd-row
+                  >
+                    <td class="bd-c-lamp">
+                      <span class="bd-lamp" aria-hidden="true" />
+                    </td>
+                    <td class="bd-c-date">
+                      <time datetime={d.date} class="flaps" data-flap={stampDate(d.date)}>
+                        {stampDate(d.date)}
+                      </time>
+                    </td>
+                    <td class="bd-c-code">
+                      <span class="flaps flaps--sec" data-flap={pad(d.code, 5)}>
+                        {pad(d.code, 5)}
+                      </span>
+                    </td>
+                    <td class="bd-c-name">
+                      <a href={`/${d.slug}`} class="bd-name">
+                        {d.designation}
+                      </a>
+                    </td>
+                    <td class="bd-c-what">
+                      <span class="bd-what">{d.label}</span>
+                      {d.tentative && <span class="t-label bd-flag">Proposed</span>}
+                    </td>
+                    <td class="bd-c-left">
+                      <span class="flaps" data-flap={pad(left(d.date), W)} data-left>
+                        {pad(left(d.date), W)}
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })
+            }
+          </tbody>
+        </table>
+        <p class="t-data bd-empty" data-bd-empty hidden>Nothing on the board for this tab.</p>
+      </div>
+      <p class="bd-key">
+        <span class="bd-key-i"><span class="bd-lamp is-soon" aria-hidden="true" /> 30 days or less</span>
+        <span class="bd-key-i"><span class="bd-lamp is-near" aria-hidden="true" /> 31 to 90 days</span>
+        <span class="bd-key-i"><span class="t-label bd-flag">Proposed</span> Not yet fixed in law or a published standard</span>
+      </p>
+    </section>
+
+    {/* ---- The ruler ----------------------------------------------------- */}
+    <PageSection n="2" heading="All twelve on one ruler" id="ruler" class="ln-sec">
+      <p class="measure ln-note">
+        Drag the date, or use the arrow keys on it. Each row says what was last in force for that framework on
+        that day, and what comes next. Dates before {startYear} are on each page.
+      </p>
+      <div class="ln" data-lanes data-span={JSON.stringify(span)} data-today={today}>
+        <div class="ln-read" aria-live="polite">
+          <p class="t-data ln-asof">
+            <span class="t-label ln-asof-k">As of</span>
+            <time data-ln-date datetime={today}>{stampDate(today)}</time>
+          </p>
+          <p class="t-data ln-count" data-ln-count></p>
+          <button type="button" class="t-label ln-reset js-only" data-ln-reset hidden>Back to today</button>
+        </div>
+
+        <div class="ln-grid">
+          <div class="ln-axis" aria-hidden="true">
+            <svg width="100%" height="24">
+              {
+                ticks.map((t) => (
+                  <g>
+                    <line x1={`${t.pos}%`} x2={`${t.pos}%`} y1="17" y2="24" class="ln-tick" />
+                    <text x={`${t.pos}%`} y="11" text-anchor="middle">
+                      {t.label}
+                    </text>
+                  </g>
+                ))
+              }
+            </svg>
+          </div>
+
+          {
+            lanes.map(({ f, code, dates }) => {
+              const shown = dates.filter((d) => inRuler(d.date));
+              const first = shown[0]?.date;
+              const lastD = shown.at(-1)?.date;
+              return (
+                <div class="ln-row" data-sec={f.section} data-ln-row data-dates={JSON.stringify(dates.map((d) => [d.date, d.label]))}>
+                  <a href={`/${f.slug}`} class="ln-name">
+                    <span class="t-code ln-code">{code}</span>
+                    <span class="ln-des">{f.designation}</span>
+                  </a>
+                  <svg class="ln-track" width="100%" height="30" aria-hidden="true">
+                    <line x1="0" x2="100%" y1="15" y2="15" class="ln-base" />
+                    {first && lastD && <line x1={pct(first)} x2={pct(lastD)} y1="15" y2="15" class="ln-life" />}
+                    {shown.map((d) => (
+                      <circle
+                        cx={pct(d.date)}
+                        cy="15"
+                        r="5"
+                        class:list={['ln-dot', d.date <= today && 'is-past', d.tentative && 'is-tentative']}
+                        data-date={d.date}
+                      >
+                        <title>{`${stampDate(d.date)}: ${d.label}`}</title>
+                      </circle>
+                    ))}
+                  </svg>
+                  <p class="ln-now">
+                    <span class="ln-was" data-ln-was />
+                    <span class="t-data ln-next" data-ln-next />
+                  </p>
+                </div>
+              );
+            })
+          }
+
+          <div class="ln-over">
+          <div class="ln-needle" data-ln-needle aria-hidden="true">
+            <span class="ln-needle-line" />
+            <span class="ln-needle-head" />
+          </div>
+          <div class="ln-today" data-ln-today aria-hidden="true"><span class="t-label">Today</span></div>
+          <input
+            type="range"
+            class="ln-scrub js-only"
+            min={Math.round(span.a / DAY)}
+            max={Math.round(span.b / DAY)}
+            value={Math.round(ms(today) / DAY)}
+            step="1"
+            aria-label="Date on the ruler"
+            aria-valuetext={longDate(today)}
+            data-ln-scrub
+          />
+          </div>
+        </div>
+      </div>
+    </PageSection>
+
+    <PageSection n="3" heading="Take the dates with you" class="ln-sec">
+      <div class="prose-qrh measure body">
+        <p>
+          The calendar holds every date above as an all-day event that links back to its page. Subscribe and it
+          updates itself when a date moves or a new one is added; download it for a one-time copy. Proposed
+          dates are marked in the title.
+        </p>
+      </div>
+      <p class="t-data dl-ics">
+        <a href="/deadlines.ics" class="link">{SITE.url.replace('https://', '')}/deadlines.ics</a> · {BOOK_DATES.length} events,
+        first {isoOf(ms(BOOK_DATES[0]?.date ?? today))}
+      </p>
+    </PageSection>
+  </div>
+</BaseLayout>
+
+<style>
+  .dl {
+    max-width: 90rem;
+    margin-inline: auto;
+    padding: 2.25rem 1rem 4rem;
+  }
+
+  @media (min-width: 640px) {
+    .dl {
+      padding: 3rem 1.5rem 5rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .dl {
+      padding-inline: 2.5rem;
+    }
+  }
+
+  .dl-head {
+    display: grid;
+    gap: 1.5rem;
+    padding-bottom: 2.5rem;
+  }
+
+  @media (min-width: 1024px) {
+    .dl-head {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: end;
+      gap: 3rem;
+    }
+  }
+
+  .dl-h {
+    font-size: clamp(3.25rem, 12vw, 6rem);
+  }
+
+  .dl-intro p {
+    max-width: 58ch;
+    line-height: 1.6;
+    color: var(--color-ink-2);
+  }
+
+  .dl-sub {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1.1rem;
+  }
+
+  .dl-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+    padding: 0 0.9rem;
+    border: 1.5px solid var(--color-ink);
+    border-radius: 2px;
+    transition: background-color 140ms ease-out, transform 120ms var(--ease-out);
+  }
+
+  .dl-btn--main {
+    background: var(--color-ink);
+    color: var(--color-card);
+  }
+
+  .dl-btn:active {
+    transform: scale(0.97);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .dl-btn:not(.dl-btn--main):hover {
+      background: var(--color-sunk);
+    }
+  }
+
+  /* ---- Board ----------------------------------------------------------- */
+  .bd-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 0.75rem 2rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1.5px solid var(--color-ink);
+  }
+
+  .bd-h {
+    font-size: clamp(1.5rem, 3vw, 2rem);
+  }
+
+  .bd-ctl {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .bd-chip {
+    min-height: 2.1rem;
+    padding: 0 0.75rem;
+    border: 1px solid var(--color-rule-2);
+    border-radius: 2px;
+    background: var(--color-card);
+    transition: background-color 140ms ease-out, color 140ms ease-out, border-color 140ms ease-out;
+  }
+
+  .bd-chip[aria-pressed='true'] {
+    background: var(--sec);
+    border-color: var(--sec);
+    color: var(--color-card);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .bd-chip[aria-pressed='false']:hover {
+      border-color: var(--sec);
+    }
+  }
+
+  .bd-past {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-left: 0.5rem;
+    min-height: 2.1rem;
+    color: var(--color-ink-2);
+    cursor: pointer;
+  }
+
+  .bd-past input {
+    width: 1rem;
+    height: 1rem;
+    accent-color: var(--color-ink);
+  }
+
+  /* The board itself: a lit panel, the one dark surface in the book. */
+  .bd {
+    --flap-bg: oklch(0.27 0.012 262);
+    --flap-ink: oklch(0.97 0.004 90);
+    margin-top: 1rem;
+    padding: 0.5rem 0.25rem 0.75rem;
+    background: var(--color-ink);
+    color: var(--flap-ink);
+    border-radius: 3px;
+    box-shadow:
+      inset 0 0 0 1px oklch(1 0 0 / 0.06),
+      0 1px 0 oklch(0 0 0 / 0.08);
+    overflow-x: auto;
+  }
+
+  @media (min-width: 640px) {
+    .bd {
+      padding: 0.75rem 0.75rem 1rem;
+    }
+  }
+
+  .bd-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+
+  .bd-table th {
+    padding: 0.45rem 0.5rem 0.6rem;
+    text-align: left;
+    color: oklch(0.72 0.008 262);
+    font-size: 0.625rem;
+    border-bottom: 1px solid oklch(1 0 0 / 0.12);
+  }
+
+  .bd-table td {
+    padding: 0.55rem 0.5rem;
+    vertical-align: middle;
+    border-bottom: 1px solid oklch(1 0 0 / 0.07);
+  }
+
+  .bd-row[hidden] {
+    display: none;
+  }
+
+  .bd-row.is-past {
+    opacity: 0.5;
+  }
+
+  .bd-c-lamp {
+    width: 1.5rem;
+    padding-right: 0 !important;
+  }
+
+  .bd-lamp {
+    display: inline-block;
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: oklch(1 0 0 / 0.14);
+    vertical-align: middle;
+  }
+
+  .bd-row.is-near .bd-lamp,
+  .bd-lamp.is-near {
+    background: oklch(0.78 0.14 75);
+  }
+
+  .bd-row.is-soon .bd-lamp,
+  .bd-lamp.is-soon {
+    background: oklch(0.66 0.21 27);
+    box-shadow: 0 0 0 0 oklch(0.66 0.21 27 / 0.6);
+    animation: lamp 1.6s ease-out infinite;
+  }
+
+  @keyframes lamp {
+    70% {
+      box-shadow: 0 0 0 6px oklch(0.66 0.21 27 / 0);
+    }
+    100% {
+      box-shadow: 0 0 0 0 oklch(0.66 0.21 27 / 0);
+    }
+  }
+
+  /* Split-flap tiles. Each character is its own tile with the hinge drawn
+     across its middle; the script flips them through the alphabet. */
+  .flaps {
+    display: inline-flex;
+    gap: 2px;
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-size: 0.8125rem;
+    line-height: 1;
+    white-space: pre;
+  }
+
+  .flaps :global(i) {
+    position: relative;
+    display: inline-block;
+    width: 1.12em;
+    padding: 0.32em 0 0.3em;
+    text-align: center;
+    font-style: normal;
+    background: var(--flap-bg);
+    border-radius: 2px;
+    color: var(--flap-ink);
+    transform-origin: 50% 50%;
+    backface-visibility: hidden;
+  }
+
+  .flaps :global(i)::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 1px;
+    background: oklch(0 0 0 / 0.55);
+  }
+
+  .flaps :global(i.is-flip) {
+    animation: flap 110ms cubic-bezier(0.3, 0, 0.6, 1);
+  }
+
+  @keyframes flap {
+    0% {
+      transform: perspective(14em) rotateX(-82deg);
+      filter: brightness(1.7);
+    }
+    100% {
+      transform: none;
+      filter: none;
+    }
+  }
+
+  .flaps--sec :global(i) {
+    background: var(--sec);
+  }
+
+  .bd-name {
+    font-stretch: 72%;
+    font-weight: 720;
+    font-size: 1rem;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 0.2em;
+    transition: text-decoration-color 140ms ease-out;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .bd-name:hover {
+      text-decoration-color: currentColor;
+    }
+  }
+
+  .bd-c-what {
+    min-width: 16rem;
+  }
+
+  .bd-what {
+    font-size: 0.9375rem;
+    line-height: 1.35;
+    color: oklch(0.92 0.004 262);
+  }
+
+  .bd-flag {
+    display: inline-block;
+    margin-left: 0.5rem;
+    padding: 0.2em 0.45em;
+    border: 1px dashed currentColor;
+    border-radius: 2px;
+    font-size: 0.5625rem;
+    vertical-align: 0.15em;
+    color: oklch(0.78 0.14 75);
+  }
+
+  .bd-key .bd-flag {
+    color: var(--color-caution);
+    margin: 0 0.25rem 0 0;
+  }
+
+  .bd-c-left {
+    text-align: right;
+  }
+
+  /* Phones: each row stacks into a card of three lines instead of scrolling
+     sideways past the part that says what happens. */
+  @media (max-width: 759px) {
+    .bd-table thead {
+      display: none;
+    }
+    .bd-table,
+    .bd-table tbody {
+      display: block;
+    }
+    .bd-row {
+      display: grid;
+      grid-template-columns: 1rem auto auto 1fr;
+      grid-template-areas: 'lamp date code code' 'lamp name name name' 'lamp what what what' 'lamp left left left';
+      align-items: center;
+      gap: 0.35rem 0.5rem;
+      padding: 0.75rem 0.25rem;
+      border-bottom: 1px solid oklch(1 0 0 / 0.09);
+    }
+    .bd-row[hidden] {
+      display: none;
+    }
+    .bd-table td {
+      padding: 0;
+      border: 0;
+    }
+    .bd-c-lamp {
+      grid-area: lamp;
+      align-self: start;
+      padding-top: 0.35rem !important;
+    }
+    .bd-c-date {
+      grid-area: date;
+    }
+    .bd-c-code {
+      grid-area: code;
+    }
+    .bd-c-name {
+      grid-area: name;
+    }
+    .bd-c-what {
+      grid-area: what;
+      min-width: 0;
+    }
+    .bd-c-left {
+      grid-area: left;
+      text-align: left;
+    }
+    .flaps {
+      font-size: 0.75rem;
+    }
+  }
+
+  .bd-empty {
+    padding: 1.5rem 0.5rem;
+    color: oklch(0.72 0.008 262);
+  }
+
+  .bd-key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.5rem;
+    margin-top: 0.75rem;
+    font-size: 0.8125rem;
+    color: var(--color-ink-3);
+  }
+
+  .bd-key-i {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .bd-key .bd-lamp {
+    animation: none;
+  }
+
+  /* ---- Ruler ----------------------------------------------------------- */
+  .ln-sec {
+    margin-top: 4.5rem;
+  }
+
+  .ln-note {
+    color: var(--color-ink-2);
+  }
+
+  .ln {
+    margin-top: 1.5rem;
+  }
+
+  .ln-read {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem 1.25rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 1.5px solid var(--color-ink);
+  }
+
+  .ln-asof {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .ln-asof-k {
+    color: var(--color-ink-3);
+  }
+
+  .ln-count {
+    color: var(--color-ink-2);
+  }
+
+  .ln-reset {
+    margin-left: auto;
+    min-height: 2rem;
+    padding: 0 0.7rem;
+    border: 1px solid var(--color-rule-2);
+    border-radius: 2px;
+    background: var(--color-card);
+  }
+
+  .ln-grid {
+    --name: 3.25rem;
+    --now: 0px;
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--name) minmax(0, 1fr) var(--now);
+    column-gap: 1rem;
+    padding-bottom: 0.5rem;
+  }
+
+  @media (min-width: 640px) {
+    .ln-grid {
+      --name: 8.5rem;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .ln-grid {
+      --name: 9.5rem;
+      --now: 17rem;
+    }
+  }
+
+  .ln-axis {
+    grid-column: 2;
+    padding: 0.4rem 0 0;
+  }
+
+  .ln-axis svg {
+    display: block;
+    overflow: visible;
+  }
+
+  .ln-axis text {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    fill: var(--color-ink-3);
+  }
+
+  .ln-tick {
+    stroke: var(--color-rule-2);
+  }
+
+  .ln-row {
+    display: contents;
+  }
+
+  .ln-name {
+    grid-column: 1;
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    padding: 0.4rem 0;
+    border-bottom: 1px solid var(--color-rule);
+    min-width: 0;
+  }
+
+  .ln-code {
+    color: var(--sec);
+    font-size: 0.6875rem;
+  }
+
+  .ln-des {
+    display: none;
+    font-stretch: 72%;
+    font-weight: 720;
+    font-size: 0.9375rem;
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  @media (min-width: 640px) {
+    .ln-des {
+      display: inline;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .ln-name:hover .ln-des {
+      color: var(--sec);
+    }
+  }
+
+  .ln-track {
+    grid-column: 2;
+    display: block;
+    overflow: visible;
+    border-bottom: 1px solid var(--color-rule);
+    height: 100%;
+    min-height: 30px;
+  }
+
+  .ln-base {
+    stroke: var(--color-rule-2);
+    stroke-width: 1;
+    stroke-dasharray: 2 3;
+  }
+
+  .ln-life {
+    stroke: var(--sec);
+    stroke-width: 2;
+    opacity: 0.35;
+  }
+
+  .ln-dot {
+    fill: var(--color-card);
+    stroke: var(--sec);
+    stroke-width: 1.75;
+    transform-box: fill-box;
+    transform-origin: center;
+    transition:
+      fill 160ms var(--ease-out),
+      transform 220ms var(--ease-out);
+  }
+
+  .ln-dot.is-past {
+    fill: var(--sec);
+  }
+
+  .ln-dot.is-tentative {
+    stroke-dasharray: 2.5 2;
+  }
+
+  .ln-dot.is-pop {
+    animation: ln-pop 340ms var(--ease-out);
+  }
+
+  .ln-dot.is-at {
+    transform: scale(1.5);
+  }
+
+  @keyframes ln-pop {
+    45% {
+      transform: scale(1.7);
+    }
+  }
+
+  .ln-now {
+    grid-column: 3;
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    padding: 0.3rem 0;
+    border-bottom: 1px solid var(--color-rule);
+    line-height: 1.25;
+  }
+
+  @media (min-width: 900px) {
+    .ln-now {
+      display: flex;
+    }
+  }
+
+  .ln-was {
+    font-size: 0.8125rem;
+    color: var(--color-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ln-next {
+    font-size: 0.6875rem;
+    color: var(--color-ink-3);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ln-was.is-new,
+  .ln-next.is-new {
+    animation: ln-swap 260ms var(--ease-out);
+  }
+
+  @keyframes ln-swap {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+
+  /* The needle and today mark sit over the track column and span every row. */
+  .ln-over {
+    position: absolute;
+    top: 0;
+    bottom: 0.5rem;
+    left: calc(var(--name) + 1rem);
+    right: calc(var(--now) + 1rem);
+  }
+
+  .ln-needle,
+  .ln-today,
+  .ln-scrub {
+    position: absolute;
+    inset: 0;
+  }
+
+  .ln-needle,
+  .ln-today {
+    pointer-events: none;
+  }
+
+  .ln-needle-line,
+  .ln-needle-head,
+  .ln-today::before,
+  .ln-today span {
+    position: absolute;
+    left: var(--x, 50%);
+  }
+
+  .ln-needle-line {
+    top: 0.2rem;
+    bottom: 0;
+    width: 2px;
+    margin-left: -1px;
+    background: var(--color-ink);
+  }
+
+  .ln-needle-head {
+    top: 0;
+    width: 11px;
+    height: 11px;
+    margin-left: -5.5px;
+    background: var(--color-ink);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+  }
+
+  .ln-today::before {
+    content: '';
+    top: 1.6rem;
+    bottom: 0;
+    width: 0;
+    border-left: 1px dashed var(--color-ink-3);
+  }
+
+  .ln-today span {
+    bottom: -1.1rem;
+    transform: translateX(-50%);
+    color: var(--color-ink-3);
+    font-size: 0.5625rem;
+  }
+
+  .ln-scrub {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: ew-resize;
+    touch-action: pan-y;
+    appearance: none;
+    background: transparent;
+  }
+
+  .ln-scrub::-webkit-slider-thumb {
+    appearance: none;
+    width: 24px;
+    height: 40px;
+  }
+
+  .ln-scrub::-moz-range-thumb {
+    width: 24px;
+    height: 40px;
+    border: 0;
+  }
+
+  .ln-scrub:focus-visible {
+    opacity: 1;
+    outline: 2px solid var(--color-ink);
+    outline-offset: 4px;
+    background: transparent;
+  }
+
+  .ln-scrub:focus-visible::-webkit-slider-thumb {
+    background: transparent;
+  }
+
+  .dl-ics {
+    margin-top: 1rem;
+    color: var(--color-ink-3);
+  }
+</style>
+
+<script>
+  import { datePos, isoOf, ms, type Span } from '@/lib/dates';
+
+  const DAY = 86_400_000;
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const today = new Date().toISOString().slice(0, 10);
+  const stamp = (iso: string) =>
+    new Date(`${iso}T00:00:00Z`)
+      .toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' })
+      .toUpperCase()
+      .replace('SEPT', 'SEP');
+  const daysTo = (iso: string, from = today) => Math.round((ms(iso) - ms(from)) / DAY);
+
+  /* ---- Split-flap tiles ------------------------------------------------ */
+  const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+
+  function tile(el: HTMLElement, text: string) {
+    el.setAttribute('aria-label', text.trim());
+    const tiles = Array.from(el.children) as HTMLElement[];
+    while (tiles.length < text.length) {
+      const i = document.createElement('i');
+      i.setAttribute('aria-hidden', 'true');
+      el.append(i);
+      tiles.push(i);
+    }
+    while (tiles.length > text.length) tiles.pop()!.remove();
+    return tiles;
+  }
+
+  function show(el: HTMLElement, text: string, delay = 0) {
+    if (el.firstChild && el.firstChild.nodeType === Node.TEXT_NODE) el.textContent = '';
+    const tiles = tile(el, text);
+    tiles.forEach((t, k) => {
+      const end = text[k] ?? ' ';
+      if (calm || end === ' ') {
+        t.textContent = end;
+        return;
+      }
+      let n = 3 + ((k * 7) % 5);
+      const tick = () => {
+        t.textContent = n <= 0 ? end : GLYPHS[Math.floor(Math.random() * GLYPHS.length)]!;
+        t.classList.remove('is-flip');
+        void t.offsetWidth;
+        t.classList.add('is-flip');
+        if (n-- > 0) window.setTimeout(tick, 62);
+      };
+      window.setTimeout(tick, delay + k * 28);
+    });
+  }
+
+  const board = document.querySelector<HTMLElement>('[data-board]');
+  if (board) {
+    const rows = Array.from(board.querySelectorAll<HTMLTableRowElement>('[data-bd-row]'));
+    const empty = board.querySelector<HTMLElement>('[data-bd-empty]');
+    const chips = Array.from(board.querySelectorAll<HTMLButtonElement>('[data-filter]'));
+    const pastBox = board.querySelector<HTMLInputElement>('[data-show-past]');
+    const left = (iso: string) => {
+      const d = daysTo(iso);
+      const t = d < 0 ? 'PASSED' : d === 0 ? 'TODAY' : `${d.toLocaleString('en-US')} DAYS`;
+      return t.padEnd(12, ' ');
+    };
+
+    // Re-mark for the reader's date, not the build's.
+    for (const r of rows) {
+      const d = daysTo(r.dataset.date!);
+      r.classList.toggle('is-past', d < 0);
+      r.classList.toggle('is-soon', d >= 0 && d <= 30);
+      r.classList.toggle('is-near', d > 30 && d <= 90);
+    }
+
+    let filter = new URLSearchParams(location.search).get('tab') ?? 'all';
+    if (!chips.some((c) => c.dataset.filter === filter)) filter = 'all';
+
+    const render = (animate: boolean) => {
+      const withPast = !!pastBox?.checked;
+      let shown = 0;
+      for (const r of rows) {
+        const vis = (filter === 'all' || r.dataset.sec === filter) && (withPast || !r.classList.contains('is-past'));
+        r.hidden = !vis;
+        if (!vis) continue;
+        const flaps = Array.from(r.querySelectorAll<HTMLElement>('[data-flap]'));
+        for (const f of flaps) {
+          const text = f.hasAttribute('data-left') ? left(r.dataset.date!) : (f.dataset.flap ?? '');
+          show(f, text, animate ? Math.min(shown, 12) * 70 : 0);
+        }
+        shown++;
+      }
+      if (empty) empty.hidden = shown > 0;
+      for (const c of chips) c.setAttribute('aria-pressed', String(c.dataset.filter === filter));
+      board.dataset.sec = filter === 'all' ? '' : filter;
+    };
+
+    render(false);
+
+    const io = new IntersectionObserver(
+      (es) => {
+        if (es.some((e) => e.isIntersecting)) {
+          io.disconnect();
+          render(true);
+        }
+      },
+      { threshold: 0.15 },
+    );
+    io.observe(board);
+
+    for (const c of chips)
+      c.addEventListener('click', () => {
+        filter = c.dataset.filter ?? 'all';
+        const u = new URL(location.href);
+        if (filter === 'all') u.searchParams.delete('tab');
+        else u.searchParams.set('tab', filter);
+        history.replaceState(null, '', u);
+        render(true);
+      });
+    pastBox?.addEventListener('change', () => render(true));
+  }
+
+  /* ---- The ruler ------------------------------------------------------- */
+  const lanes = document.querySelector<HTMLElement>('[data-lanes]');
+  if (lanes) {
+    const span = JSON.parse(lanes.dataset.span ?? 'null') as Span;
+    const grid = lanes.querySelector<HTMLElement>('.ln-grid')!;
+    const scrub = lanes.querySelector<HTMLInputElement>('[data-ln-scrub]');
+    const needle = lanes.querySelector<HTMLElement>('[data-ln-needle]')!;
+    const todayMark = lanes.querySelector<HTMLElement>('[data-ln-today]')!;
+    const dateOut = lanes.querySelector<HTMLTimeElement>('[data-ln-date]')!;
+    const countOut = lanes.querySelector<HTMLElement>('[data-ln-count]')!;
+    const reset = lanes.querySelector<HTMLButtonElement>('[data-ln-reset]');
+    const rows = Array.from(lanes.querySelectorAll<HTMLElement>('[data-ln-row]')).map((el) => ({
+      el,
+      dates: JSON.parse(el.dataset.dates ?? '[]') as [string, string][],
+      dots: Array.from(el.querySelectorAll<SVGCircleElement>('.ln-dot')),
+      was: el.querySelector<HTMLElement>('[data-ln-was]')!,
+      next: el.querySelector<HTMLElement>('[data-ln-next]')!,
+    }));
+    const total = rows.reduce((n, r) => n + r.dates.length, 0);
+    let at = today;
+
+    todayMark.style.setProperty('--x', `${datePos(today, span)}%`);
+
+    const set = (iso: string, pop = false) => {
+      at = iso;
+      needle.style.setProperty('--x', `${datePos(iso, span)}%`);
+      dateOut.dateTime = iso;
+      dateOut.textContent = stamp(iso);
+      let passed = 0;
+      for (const r of rows) {
+        for (const d of r.dots) {
+          const was = d.classList.contains('is-past');
+          const now = (d.dataset.date ?? '') <= iso;
+          d.classList.toggle('is-past', now);
+          d.classList.toggle('is-at', d.dataset.date === iso);
+          if (pop && now && !was) {
+            d.classList.remove('is-pop');
+            void d.getBoundingClientRect();
+            d.classList.add('is-pop');
+          }
+        }
+        const prev = r.dates.filter(([d]) => d <= iso).at(-1);
+        const nxt = r.dates.find(([d]) => d > iso);
+        passed += r.dates.filter(([d]) => d <= iso).length;
+        const wasText = prev ? prev[1] : 'Nothing yet';
+        const nextText = nxt ? `Next ${stamp(nxt[0])} · ${daysTo(nxt[0], iso).toLocaleString('en-US')} days` : 'No dates ahead';
+        if (r.was.textContent !== wasText) {
+          r.was.textContent = wasText;
+          r.was.title = wasText;
+          r.was.classList.remove('is-new');
+          void r.was.offsetWidth;
+          r.was.classList.add('is-new');
+        }
+        r.next.textContent = nextText;
+      }
+      countOut.textContent = `${passed} of ${total} dates passed`;
+      if (scrub) {
+        scrub.value = String(Math.round(ms(iso) / DAY));
+        scrub.setAttribute('aria-valuetext', new Date(ms(iso)).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }));
+      }
+      if (reset) reset.hidden = iso === today;
+    };
+
+    scrub?.addEventListener('input', () => set(isoOf(Number(scrub.value) * DAY), true));
+    reset?.addEventListener('click', () => sweep(at, today, 520));
+
+    let raf = 0;
+    function sweep(from: string, to: string, dur: number) {
+      cancelAnimationFrame(raf);
+      if (calm) return set(to);
+      const a = ms(from);
+      const b = ms(to);
+      const t0 = performance.now();
+      const step = (now: number) => {
+        const t = Math.min(1, (now - t0) / dur);
+        const e = 1 - Math.pow(1 - t, 3);
+        set(t < 1 ? isoOf(a + (b - a) * e) : to, true);
+        if (t < 1) raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+    }
+
+    // First view: every dot empties, then the needle runs from the start of
+    // the ruler to today and fills them as it passes.
+    const start = isoOf(span.a);
+    set(today);
+    const io = new IntersectionObserver(
+      (es) => {
+        if (!es.some((e) => e.isIntersecting)) return;
+        io.disconnect();
+        if (calm) return;
+        set(start);
+        window.setTimeout(() => sweep(start, today, 1400), 120);
+      },
+      { threshold: 0.3 },
+    );
+    io.observe(grid);
+  }
+</script>

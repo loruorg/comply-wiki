@@ -13,7 +13,7 @@ export const GET: APIRoute = () => {
     'hub',
     ...frameworks.flatMap((f) => [`des-${f.slug}`, `code-${f.slug}`]),
     ...SECTION_ORDER.map((s) => `tab-${s}`),
-    ...['index', ...SECTION_ORDER, 'compare'].map((k) => `thumb-${k}`),
+    ...['index', ...SECTION_ORDER, 'crosswalk', 'deadlines', 'compare'].map((k) => `thumb-${k}`),
   ];
   const css = names.map((n) => `[data-vt='${n}']{view-transition-name:${n}}`).join('\n');
   return new Response(`${css}\n`, { headers: { 'Content-Type': 'text/css; charset=utf-8' } });
