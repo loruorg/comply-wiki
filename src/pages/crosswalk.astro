@@ -912,6 +912,7 @@ const jsonLd = [
 
   /* ---- Matrix ---------------------------------------------------------- */
   .mx-wrap {
+    position: relative;
     margin-top: 1.25rem;
     overflow-x: auto;
     border: 1px solid var(--color-rule-2);
@@ -1099,9 +1100,9 @@ const jsonLd = [
         const shared = [...counts.values()].filter((n) => n >= 2).length;
         note.textContent = on.size < 2 ? 'Choose two or more frameworks to see the overlap.' : `${shared} controls serve two or more of the ${on.size} you chose.`;
       }
-      const max = Object.values(maps).reduce((n, l) => n + l.length, 0) || 1;
-      $('[data-t-bar-sep]')?.style.setProperty('transform', `scaleX(${sep / max})`);
-      $('[data-t-bar-uni]')?.style.setProperty('transform', `scaleX(${uni / max})`);
+      // Both bars on the scale of the separate builds, so the gap is the saving.
+      $('[data-t-bar-sep]')?.style.setProperty('transform', `scaleX(${sep ? 1 : 0})`);
+      $('[data-t-bar-uni]')?.style.setProperty('transform', `scaleX(${sep ? uni / sep : 0})`);
 
       // Build order: most shared first, untouched controls hidden.
       const order = [...original].sort((a, b) => counts.get(b)! - counts.get(a)! || original.indexOf(a) - original.indexOf(b));

@@ -143,6 +143,7 @@ const jsonLd = [
                     data-date={d.date}
                     data-sec={d.section}
                     data-bd-row
+                    hidden={dd < 0}
                   >
                     <td class="bd-c-lamp">
                       <span class="bd-lamp" aria-hidden="true" />
@@ -254,11 +255,11 @@ const jsonLd = [
           }
 
           <div class="ln-over">
-          <div class="ln-needle" data-ln-needle aria-hidden="true">
+          <div class="ln-needle js-only" data-ln-needle aria-hidden="true">
             <span class="ln-needle-line" />
             <span class="ln-needle-head" />
           </div>
-          <div class="ln-today" data-ln-today aria-hidden="true"><span class="t-label">Today</span></div>
+          <div class="ln-today js-only" data-ln-today aria-hidden="true"><span class="t-label">Today</span></div>
           <input
             type="range"
             class="ln-scrub js-only"
