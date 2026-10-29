@@ -1,5 +1,6 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import { satteri } from '@astrojs/markdown-satteri';
 import tailwindcss from '@tailwindcss/vite';
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -35,12 +36,77 @@ function reviewDates() {
 }
 
 /**
+ * Blog posts for the sitemap: each post's last change from its front matter,
+ * and the index as current as its newest post. With no posts the index is
+ * noindex and stays out of the sitemap.
+ */
+function blogDates() {
+  const dir = fileURLToPath(new URL('./src/content/blog/', import.meta.url));
+  const pages = new Map();
+  let files = [];
+  try {
+    files = readdirSync(dir).filter((f) => f.endsWith('.md'));
+  } catch {
+    // No content folder yet: no posts.
+  }
+  for (const file of files) {
+    const head = /^---\r?\n([\s\S]*?)\r?\n---/.exec(readFileSync(join(dir, file), 'utf8'))?.[1] ?? '';
+    const date = (key) => new RegExp(`^${key}:\\s*["']?(\\d{4}-\\d{2}-\\d{2})`, 'm').exec(head)?.[1];
+    const day = [date('publishDate'), date('updatedDate')].filter(Boolean).sort().at(-1);
+    if (day) pages.set(`/blog/${file.replace(/\.md$/, '')}`, day);
+  }
+  const newest = [...pages.values()].sort().at(-1);
+  if (newest) pages.set('/blog', newest);
+  return { pages, count: files.length };
+}
+
+/**
+ * Markdown is used by blog posts only. The page title is the post's one h1,
+ * so a body h1 becomes an h2; wide tables scroll inside their own region;
+ * column alignment becomes a class, because the Content Security Policy
+ * forbids inline styles; the footnotes are the post's sources.
+ */
+const blogBody = {
+  name: 'comply-blog-body',
+  element: [
+    { filter: ['h1'], visit: (node) => ({ ...node, tagName: 'h2' }) },
+    {
+      filter: ['h2'],
+      visit: (node) => (node.properties?.id === 'footnote-label' ? { ...node, properties: { ...node.properties, className: ['bp-sources'] } } : undefined),
+    },
+    {
+      filter: ['th', 'td'],
+      visit: (node) => {
+        const { style, ...properties } = node.properties ?? {};
+        if (style === undefined) return undefined;
+        const align = /text-align:\s*(left|right|center)/.exec(String(style))?.[1];
+        return { ...node, properties: align ? { ...properties, className: [`ta-${align}`] } : properties };
+      },
+    },
+    {
+      filter: ['table'],
+      visit: (node, ctx) => {
+        ctx.wrapNode(node, { type: 'element', tagName: 'div', properties: { className: ['bp-table'], role: 'region', ariaLabel: 'Table', tabIndex: 0 }, children: [] });
+      },
+    },
+    {
+      filter: ['img'],
+      visit: (node, ctx) => {
+        ctx.setProperty(node, 'loading', 'lazy');
+        ctx.setProperty(node, 'decoding', 'async');
+      },
+    },
+  ],
+};
+
+/**
  * Response headers, written to the static asset server's _headers file. Each
  * header is set by exactly one matching rule, because the asset server joins repeated
- * values with commas. Inline scripts are hashed into the policy, so it needs
- * no 'unsafe-inline' for scripts or styles.
+ * values with commas; a rule that replaces a header detaches it first. Inline
+ * scripts are hashed into the policy, so it needs no 'unsafe-inline' for
+ * scripts or styles.
  */
-function headerRules(csp) {
+function headerRules(csp, blogCsp) {
   return [
     {
       pattern: '/*',
@@ -55,6 +121,9 @@ function headerRules(csp) {
         'Cross-Origin-Resource-Policy': 'same-origin',
       },
     },
+    // Blog posts may show pictures from another host and the one video embed
+    // posts carry. The rule detaches the site-wide policy and sets its own.
+    { pattern: '/blog/*', detach: ['Content-Security-Policy'], headers: { 'Content-Security-Policy': blogCsp } },
     // Content-hashed by the build: safe to keep for a year.
     { pattern: '/_astro/*', headers: { 'Cache-Control': 'public, max-age=31536000, immutable' } },
     { pattern: '/fonts/*', headers: { 'Cache-Control': 'public, max-age=2592000' } },
@@ -82,22 +151,26 @@ function securityHeaders() {
           }
         };
         walk(out);
-        const csp = [
-          "default-src 'self'",
-          `script-src 'self'${hashes.size ? ` ${[...hashes].join(' ')}` : ''}`,
-          "style-src 'self'",
-          "img-src 'self' data:",
-          "font-src 'self'",
-          "connect-src 'self'",
-          "manifest-src 'self'",
-          "base-uri 'self'",
-          "form-action 'self'",
-          "frame-ancestors 'none'",
-          "object-src 'none'",
-          'upgrade-insecure-requests',
-        ].join('; ');
-        const rules = headerRules(csp);
-        const file = rules.map((r) => [r.pattern, ...Object.entries(r.headers).map(([k, v]) => `  ${k}: ${v}`)].join('\n')).join('\n\n');
+        const policy = (img, frame) =>
+          [
+            "default-src 'self'",
+            `script-src 'self'${hashes.size ? ` ${[...hashes].join(' ')}` : ''}`,
+            "style-src 'self'",
+            `img-src ${img}`,
+            "font-src 'self'",
+            "connect-src 'self'",
+            "manifest-src 'self'",
+            ...(frame ? [`frame-src ${frame}`] : []),
+            "base-uri 'self'",
+            "form-action 'self'",
+            "frame-ancestors 'none'",
+            "object-src 'none'",
+            'upgrade-insecure-requests',
+          ].join('; ');
+        const rules = headerRules(policy("'self' data:"), policy("'self' data: https:", 'https://www.youtube-nocookie.com'));
+        const file = rules
+          .map((r) => [r.pattern, ...(r.detach ?? []).map((k) => `  ! ${k}`), ...Object.entries(r.headers).map(([k, v]) => `  ${k}: ${v}`)].join('\n'))
+          .join('\n\n');
         writeFileSync(join(out, '_headers'), `# Generated at build by astro.config.mjs. Edit the rules there.\n${file}\n`);
       },
     },
@@ -105,6 +178,8 @@ function securityHeaders() {
 }
 
 const dates = reviewDates();
+const blog = blogDates();
+for (const [path, day] of blog.pages) dates.set(path, day);
 
 // https://astro.build/config
 export default defineConfig({
@@ -113,7 +188,7 @@ export default defineConfig({
   devToolbar: { enabled: false },
   integrations: [
     sitemap({
-      filter: (page) => !page.includes('/404') && !page.includes('/lab/'),
+      filter: (page) => !page.includes('/404') && !page.includes('/lab/') && (blog.count > 0 || !/\/blog(\/|$)/.test(new URL(page).pathname)),
       serialize(item) {
         const path = new URL(item.url).pathname.replace(/\/$/, '') || '/';
         const lastmod = dates.get(path);
@@ -122,6 +197,13 @@ export default defineConfig({
     }),
     securityHeaders(),
   ],
+  markdown: {
+    syntaxHighlight: false,
+    processor: satteri({
+      features: { smartPunctuation: { dashes: false }, gfm: { footnotes: { label: 'Sources' } } },
+      hastPlugins: [blogBody],
+    }),
+  },
   vite: {
     plugins: [tailwindcss()],
     build: {

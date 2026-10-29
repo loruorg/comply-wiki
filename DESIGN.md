@@ -134,6 +134,12 @@ use `.fig-mono`, `.fig-cond` and `.fig-sans` for text drawn in the SVG.
   Pages and a Record of Revisions, as a handbook carries them.
 - **404**: "This page intentionally left blank", centred on the sheet, then the
   full index.
+- **Blog** (`/blog`, `/blog/<slug>`): the index is ruled rows (stamp date in the
+  margin, title, description, tags), 20 to a page. A post sets its title in the
+  section-head face, a record row (published, updated, reading time, author),
+  then the Markdown body: h2 on an ink rule, square bullets, blockquote on an ink
+  bar, tables that scroll inside a shaded region, footnotes as Sources. Then the
+  questions, a call to the index, and up to three posts that share its tags.
 
 ## Checklists
 

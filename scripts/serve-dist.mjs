@@ -31,8 +31,10 @@ let current = null;
 for (const raw of readFileSync(join(DIST, '_headers'), 'utf8').split('\n')) {
   if (!raw.trim() || raw.startsWith('#')) continue;
   if (!raw.startsWith(' ')) {
-    current = { pattern: raw.trim(), headers: {} };
+    current = { pattern: raw.trim(), headers: {}, detach: [] };
     rules.push(current);
+  } else if (current && raw.trim().startsWith('!')) {
+    current.detach.push(raw.trim().slice(1).trim());
   } else if (current) {
     const i = raw.indexOf(':');
     current.headers[raw.slice(0, i).trim()] = raw.slice(i + 1).trim();
@@ -56,7 +58,11 @@ createServer((req, res) => {
     status = 404;
   }
   const headers = { 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream' };
-  for (const r of rules) if (match(r.pattern, path)) Object.assign(headers, r.headers);
+  for (const r of rules) {
+    if (!match(r.pattern, path)) continue;
+    for (const k of r.detach) delete headers[k];
+    Object.assign(headers, r.headers);
+  }
   res.writeHead(status, headers);
   res.end(readFileSync(file));
 }).listen(PORT, '127.0.0.1', () => console.log(`dist on http://127.0.0.1:${PORT}`));

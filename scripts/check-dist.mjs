@@ -1,8 +1,9 @@
 /**
  * Checks the built site in dist/: one h1 per page, a correct canonical,
  * unique titles and descriptions, an OG image that exists at 1200 x 630,
- * valid JSON-LD, no broken internal links or anchors, no inline styles, and
- * no em dashes in the text. Exits 1 on any failure.
+ * valid JSON-LD, no broken internal links or anchors, no inline styles, no
+ * em dashes in the text, and a sitemap that lists every page but the noindex
+ * ones. Exits 1 on any failure. Blog text only warns: posts come from outside.
  *
  *   npm run build && node scripts/check-dist.mjs
  */
@@ -52,8 +53,15 @@ for (const [route, src] of pages) {
   ids.set(route, new Set([...src.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1])));
 }
 
+/* Blog posts are written outside this repo: their text, here and on the blog
+   index, is reported, not failed. */
+const isPost = (route) => /^\/blog\/(?!page\/)[^/]+$/.test(route);
+const isBlog = (route) => /^\/blog(\/|$)/.test(route);
+const noindex = (src) => /<meta name="robots" content="noindex/.test(src);
+
 for (const [route, src] of pages) {
   const is404 = route === '/404';
+  const prose = isBlog(route) ? warn : fail;
   const h1 = (src.match(/<h1[\s>]/g) ?? []).length;
   if (h1 !== 1) fail.push(`${route}: ${h1} h1 elements`);
 
@@ -68,18 +76,20 @@ for (const [route, src] of pages) {
   if (title && title.length > 70) warn.push(`${route}: title ${title.length} chars`);
   if (desc && (desc.length < 70 || desc.length > 170)) warn.push(`${route}: description ${desc.length} chars`);
   if (!is404) {
-    if (titles.has(title)) fail.push(`${route}: title duplicates ${titles.get(title)}`);
-    if (descs.has(desc)) fail.push(`${route}: description duplicates ${descs.get(desc)}`);
+    if (titles.has(title)) prose.push(`${route}: title duplicates ${titles.get(title)}`);
+    if (descs.has(desc)) prose.push(`${route}: description duplicates ${descs.get(desc)}`);
     titles.set(title, route);
     descs.set(desc, route);
   }
 
+  // A post may share its own picture, of any size and on any host.
   const og = /<meta property="og:image" content="([^"]+)"/.exec(src)?.[1];
-  if (!og || !og.startsWith(SITE)) fail.push(`${route}: og:image ${og}`);
-  else {
+  const card = og?.startsWith(`${SITE}/og/`);
+  if (!og || (!og.startsWith(SITE) && !isPost(route))) fail.push(`${route}: og:image ${og}`);
+  else if (og.startsWith(SITE)) {
     const file = join(DIST, og.slice(SITE.length));
-    if (!existsSync(file)) fail.push(`${route}: og:image missing ${og}`);
-    else {
+    if (!existsSync(file)) prose.push(`${route}: og:image missing ${og}`);
+    else if (card || !isPost(route)) {
       const size = pngSize(file);
       if (!size || size[0] !== 1200 || size[1] !== 630) fail.push(`${route}: og:image size ${size}`);
     }
@@ -91,15 +101,15 @@ for (const [route, src] of pages) {
     try {
       JSON.parse(m[1]);
     } catch (e) {
-      fail.push(`${route}: bad JSON-LD ${e.message}`);
+      prose.push(`${route}: bad JSON-LD ${e.message}`);
     }
   }
 
-  if (/\sstyle="/.test(src)) fail.push(`${route}: inline style attribute`);
-  if (/<style[\s>]/.test(src)) fail.push(`${route}: inline <style>`);
+  if (/\sstyle="/.test(src)) prose.push(`${route}: inline style attribute`);
+  if (/<style[\s>]/.test(src)) prose.push(`${route}: inline <style>`);
 
   const text = src.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ');
-  if (text.includes('—')) fail.push(`${route}: em dash in text`);
+  if (text.includes('—')) prose.push(`${route}: em dash in text`);
 
   for (const m of src.matchAll(/\shref="([^"]+)"/g)) {
     const href = m[1].replace(/&amp;/g, '&');
@@ -113,10 +123,10 @@ for (const [route, src] of pages) {
       continue;
     }
     const target = resolveTarget(href);
-    if (!target) fail.push(`${route}: broken link ${href}`);
+    if (!target) prose.push(`${route}: broken link ${href}`);
     else if (href.includes('#') && pages.has(target)) {
       const anchor = decodeURIComponent(href.split('#')[1]);
-      if (anchor && !ids.get(target).has(anchor)) fail.push(`${route}: missing anchor ${href}`);
+      if (anchor && !ids.get(target).has(anchor)) prose.push(`${route}: missing anchor ${href}`);
     }
   }
 }
@@ -125,10 +135,12 @@ for (const need of ['robots.txt', 'sitemap-index.xml', 'sitemap-0.xml', 'llms.tx
   if (!existsSync(join(DIST, need))) fail.push(`missing ${need}`);
 }
 const sitemap = readFileSync(join(DIST, 'sitemap-0.xml'), 'utf8');
-for (const route of pages.keys()) {
+for (const [route, src] of pages) {
   if (route === '/404') continue;
   const loc = route === '/' ? `${SITE}/` : `${SITE}${route}`;
-  if (!sitemap.includes(`<loc>${loc}</loc>`)) fail.push(`sitemap missing ${loc}`);
+  const listed = sitemap.includes(`<loc>${loc}</loc>`);
+  if (noindex(src) && listed) fail.push(`sitemap lists noindex ${loc}`);
+  if (!noindex(src) && !listed) fail.push(`sitemap missing ${loc}`);
 }
 
 console.log(`pages: ${pages.size}, files: ${files.length}`);

@@ -1,0 +1,324 @@
+---
+/**
+ * One page of the blog index: newest first, each post with its date, title,
+ * description and tags, and the page links when there is more than one page.
+ * With no posts it is one line and stays out of search (noindex, and out of
+ * the sitemap through astro.config.mjs).
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { allPosts, indexPath, isoDay, ldJson, postPath, summary, PER_PAGE } from '@/lib/blog';
+import { SITE, abs, stampDate } from '@/lib/site';
+
+interface Props {
+  page: number;
+}
+
+const { page } = Astro.props;
+const all = await allPosts();
+const lastPage = Math.max(1, Math.ceil(all.length / PER_PAGE));
+const posts = all.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+const path = indexPath(page);
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Blog',
+    name: `${SITE.name} blog`,
+    url: abs('/blog'),
+    inLanguage: 'en',
+    isPartOf: { '@type': 'WebSite', name: SITE.name, url: SITE.url },
+    blogPost: posts.map((p) => ({
+      '@type': 'BlogPosting',
+      headline: p.data.title,
+      url: abs(postPath(p.id)),
+      datePublished: isoDay(p.data.publishDate),
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Index', item: SITE.url },
+      { '@type': 'ListItem', position: 2, name: 'Blog', item: abs('/blog') },
+      ...(page > 1 ? [{ '@type': 'ListItem', position: 3, name: `Page ${page}`, item: abs(path) }] : []),
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title={page > 1 ? `Blog, page ${page} | ${SITE.name}` : `Blog | ${SITE.name}`}
+  description={page > 1
+    ? `Page ${page} of the ${SITE.name} blog: articles on the compliance work SaaS companies get asked for, newest first.`
+    : `Articles from ${SITE.name} on the compliance work SaaS companies get asked for: frameworks, audits, costs and deadlines.`}
+  path={path}
+  ogImage="/og/blog.png"
+  noindex={all.length === 0}
+  crumbs={page > 1 ? [{ label: 'Blog', href: '/blog' }, { label: `Page ${page}` }] : [{ label: 'Blog' }]}
+>
+  <Fragment slot="head">
+    <link rel="alternate" type="application/rss+xml" title={`${SITE.name} blog`} href={abs('/blog/rss.xml')} />
+    <script type="application/ld+json" is:inline set:html={ldJson(jsonLd)} />
+  </Fragment>
+  <div class="bl">
+    <header class="bl-head">
+      <h1 class="t-display bl-h">Blog</h1>
+      {
+        all.length > 0 && (
+          <>
+            <p class="bl-intro">
+              Articles on the compliance work SaaS companies get asked for.
+              {page > 1 && <span class="t-data bl-pg">Page {page} of {lastPage}</span>}
+            </p>
+            <a href="/blog/rss.xml" class="t-label bl-rss">RSS feed</a>
+          </>
+        )
+      }
+    </header>
+
+    {
+      posts.length === 0 ? (
+        <p class="bl-empty">No posts yet.</p>
+      ) : (
+        <ol class="bl-list">
+          {posts.map((p) => (
+            <li class="bl-row">
+              <p class="t-data bl-date">
+                <time datetime={isoDay(p.data.publishDate)}>{stampDate(isoDay(p.data.publishDate))}</time>
+              </p>
+              <div class="bl-main">
+                <h2 class="t-sub bl-title">
+                  <a href={postPath(p.id)}>{p.data.title}</a>
+                </h2>
+                <p class="bl-desc">{summary(p)}</p>
+                {p.data.tags.length > 0 && (
+                  <ul class="bl-tags" aria-label="Tags">
+                    {p.data.tags.map((t) => (
+                      <li class="t-label">{t}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </li>
+          ))}
+        </ol>
+      )
+    }
+
+    {
+      lastPage > 1 && (
+        <nav class="bl-pages" aria-label="Blog pages">
+          {page > 1 ? (
+            <a href={indexPath(page - 1)} rel="prev" class="t-label bl-pl">
+              Newer
+            </a>
+          ) : (
+            <span />
+          )}
+          <span class="t-data bl-pn">
+            {page} / {lastPage}
+          </span>
+          {page < lastPage ? (
+            <a href={indexPath(page + 1)} rel="next" class="t-label bl-pl">
+              Older
+            </a>
+          ) : (
+            <span />
+          )}
+        </nav>
+      )
+    }
+  </div>
+</BaseLayout>
+
+<style>
+  .bl {
+    max-width: 82rem;
+    margin-inline: auto;
+    padding: 2.25rem 1rem 0;
+    --margin: 7rem;
+  }
+
+  @media (min-width: 640px) {
+    .bl {
+      padding: 3rem 1.5rem 0;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .bl {
+      padding-inline: 2.5rem;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .bl-head,
+    .bl-empty {
+      padding-left: var(--margin);
+    }
+  }
+
+  .bl-head {
+    padding-bottom: 2.5rem;
+  }
+
+  .bl-h {
+    font-size: clamp(3rem, 11vw, 6rem);
+  }
+
+  .bl-intro {
+    margin-top: 1.25rem;
+    max-width: 56ch;
+    font-size: 1.125rem;
+    line-height: 1.6;
+    color: var(--color-ink-2);
+  }
+
+  .bl-pg {
+    display: block;
+    margin-top: 0.4rem;
+    color: var(--color-ink-3);
+  }
+
+  .bl-rss {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin-top: 0.5rem;
+    color: var(--color-ink-3);
+    text-decoration: underline;
+    text-decoration-color: var(--color-rule-2);
+    text-underline-offset: 0.3em;
+  }
+
+  .bl-rss:active {
+    color: var(--color-ink);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .bl-rss:hover {
+      color: var(--color-ink);
+    }
+  }
+
+  .bl-empty {
+    max-width: 62rem;
+    padding-top: 1rem;
+    border-top: 1.5px solid var(--color-ink);
+    color: var(--color-ink-2);
+  }
+
+  .bl-list {
+    max-width: 62rem;
+    border-top: 1.5px solid var(--color-ink);
+  }
+
+  .bl-row {
+    display: grid;
+    gap: 0.35rem;
+    padding: 1.25rem 0 1.4rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  @media (min-width: 900px) {
+    .bl-row {
+      grid-template-columns: var(--margin) minmax(0, 1fr);
+    }
+  }
+
+  @media (min-width: 900px) {
+    .bl-date {
+      padding-top: 0.3rem;
+      padding-right: 0.75rem;
+    }
+  }
+
+  .bl-date {
+    color: var(--color-ink-3);
+  }
+
+  .bl-title {
+    font-size: 1.375rem;
+    color: var(--color-ink);
+    max-width: 40ch;
+  }
+
+  @media (min-width: 640px) {
+    .bl-title {
+      font-size: 1.5rem;
+    }
+  }
+
+  .bl-title a {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+    text-decoration-color: transparent;
+    transition: text-decoration-color 140ms ease-out;
+  }
+
+  .bl-title a:active {
+    text-decoration-color: var(--color-ink);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .bl-title a:hover {
+      text-decoration-color: var(--color-ink);
+    }
+  }
+
+  .bl-desc {
+    margin-top: 0.4rem;
+    max-width: 66ch;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--color-ink-2);
+  }
+
+  .bl-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.75rem;
+  }
+
+  .bl-tags li {
+    padding: 0.3rem 0.5rem 0.25rem;
+    border: 1px solid var(--color-rule-2);
+    color: var(--color-ink-3);
+    font-size: 0.625rem;
+  }
+
+  .bl-pages {
+    max-width: 62rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 1.5rem;
+  }
+
+  .bl-pl {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-inline: 1rem;
+    border: 1px solid var(--color-ink);
+    background: var(--color-card);
+    color: var(--color-ink);
+    transition: background-color 140ms ease-out;
+  }
+
+  .bl-pl:active {
+    background: var(--color-desk);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .bl-pl:hover {
+      background: var(--color-sunk);
+    }
+  }
+
+  .bl-pn {
+    color: var(--color-ink-3);
+  }
+</style>

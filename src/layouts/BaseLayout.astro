@@ -17,8 +17,10 @@ interface Props {
   section?: SectionKey;
   /** Which tab is pulled on the fore-edge. Defaults to the section. */
   tab?: SectionKey | 'index' | 'compare' | 'crosswalk' | 'deadlines' | 'about';
-  /** Root-relative OG image. Falls back to the generated card for the path. */
+  /** Root-relative OG image. Falls back to the generated card for the path.
+      An image outside /og/ is a post's own picture, of unknown size. */
   ogImage?: string;
+  ogImageAlt?: string;
   ogType?: 'website' | 'article';
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   crumbs?: Crumb[];
@@ -33,6 +35,7 @@ const {
   section,
   tab = section,
   ogImage,
+  ogImageAlt,
   ogType = 'website',
   jsonLd,
   crumbs = [],
@@ -51,9 +54,12 @@ const ORDER = [
   '/deadlines',
   '/compare',
   '/about',
+  '/blog',
 ];
 const turnScript = `(()=>{const O=${JSON.stringify(ORDER)};const r=u=>{try{const p=new URL(u,location.href).pathname.replace(/\\/$/,'')||'/';const i=O.indexOf(p);return i<0?O.length:i}catch(e){return O.length}};const d=(a,b)=>r(b)<r(a)?'back':'fwd';addEventListener('pageswap',e=>{if(e.viewTransition&&e.activation&&e.activation.entry)e.viewTransition.types.add(d(location.href,e.activation.entry.url))});addEventListener('pagereveal',e=>{const a=e.viewTransition&&window.navigation&&navigation.activation;if(a&&a.from)e.viewTransition.types.add(d(a.from.url,location.href))})})()`;
 const image = abs(ogImage ?? `/og${path === '/' ? '/index' : path}.png`);
+const card = image.startsWith(abs('/og/'));
+const imageAlt = ogImageAlt ?? `${title}, from ${SITE.name}`;
 ---
 
 <!doctype html>
@@ -75,17 +81,17 @@ const image = abs(ogImage ?? `/og${path === '/' ? '/index' : path}.png`);
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={image} />
-    <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={`${title}, from ${SITE.name}`} />
+    {card && <meta property="og:image:type" content="image/png" />}
+    {card && <meta property="og:image:width" content="1200" />}
+    {card && <meta property="og:image:height" content="630" />}
+    <meta property="og:image:alt" content={imageAlt} />
     <meta property="og:locale" content="en_US" />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={image} />
-    <meta name="twitter:image:alt" content={`${title}, from ${SITE.name}`} />
+    <meta name="twitter:image:alt" content={imageAlt} />
 
     {/* The running head is white card in both schemes; the bar matches it. */}
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
@@ -106,6 +112,7 @@ const image = abs(ogImage ?? `/og${path === '/' ? '/index' : path}.png`);
     <script is:inline set:html={turnScript} />
 
     {jsonLd && <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />}
+    <slot name="head" />
   </head>
 
   <body class="flex flex-col antialiased">

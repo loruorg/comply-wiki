@@ -43,7 +43,8 @@ export interface OgFact {
 export type OgCard =
   | { kind: 'framework'; section: SectionKey; code: string; designation: string; fullName: string; condition: string; facts: OgFact[]; foot: string; url: string }
   | { kind: 'section'; section: SectionKey; title: string; gloss: string; members: string[]; foot: string; url: string }
-  | { kind: 'page'; title: string; subtitle: string; foot: string; url: string; tabs?: { section: SectionKey; count: number }[] };
+  | { kind: 'page'; title: string; subtitle: string; foot: string; url: string; tabs?: { section: SectionKey; count: number }[] }
+  | { kind: 'post'; title: string; description: string; date: string; foot: string; url: string };
 
 function clamp(text: string, max: number): string {
   if (text.length <= max) return text;
@@ -197,8 +198,23 @@ function pageCard(c: Extract<OgCard, { kind: 'page' }>): Node {
   return el('div', { width: 1200, height: 630, backgroundColor: HEX.card, position: 'relative', flexDirection: 'column', padding: '40px 110px 36px 52px', boxSizing: 'border-box' }, children);
 }
 
+/** A blog post: a sentence-case headline, which can run to three lines. */
+function postCard(c: Extract<OgCard, { kind: 'post' }>): Node {
+  const title = clamp(c.title, 110);
+  const size = title.length <= 40 ? 76 : title.length <= 70 ? 62 : 52;
+  return el('div', { width: 1200, height: 630, backgroundColor: HEX.card, position: 'relative', flexDirection: 'column', padding: '40px 110px 36px 52px', boxSizing: 'border-box' }, [
+    runningHead('Blog', HEX.ink3),
+    el('div', { fontFamily: 'Mono', fontSize: 18, letterSpacing: 1, color: HEX.ink3, marginTop: 34 }, c.date.toUpperCase()),
+    el('div', { fontFamily: 'Head', fontSize: size, lineHeight: 1.04, letterSpacing: -1, color: HEX.ink, marginTop: 14, maxWidth: 1020 }, title),
+    el('div', { fontFamily: 'Body', fontSize: 26, lineHeight: 1.35, color: HEX.ink2, marginTop: 20, maxWidth: 980 }, clamp(c.description, 120)),
+    footer(c.foot, c.url),
+    thumbIndex(),
+  ]);
+}
+
 export async function renderOg(input: OgCard): Promise<Buffer> {
-  const node = input.kind === 'framework' ? frameworkCard(input) : input.kind === 'section' ? sectionCard(input) : pageCard(input);
+  const node =
+    input.kind === 'framework' ? frameworkCard(input) : input.kind === 'section' ? sectionCard(input) : input.kind === 'post' ? postCard(input) : pageCard(input);
   const svg = await satori(node as never, { width: 1200, height: 630, fonts });
   const png = new Resvg(svg, { fitTo: { mode: 'width', value: 1200 } }).render().asPng();
   return Buffer.from(png);

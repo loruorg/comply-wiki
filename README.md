@@ -38,6 +38,18 @@ and its `milestones` drive the key-dates ruler. If it should appear in the
 index page's scope finder, add a statement to `src/data/finder.ts`. To put it on the crosswalk, add its
 cites to the controls in `src/data/crosswalk.ts`.
 
+## Blog
+
+One Markdown file per post: `src/content/blog/<slug>.md`, published at
+`/blog/<slug>`. Front matter (`src/content.config.ts`): `title`, `description`,
+`publishDate` (YYYY-MM-DD), and optional `updatedDate`, `tags`, `faq` (a list of
+`question` and `answer`), `author`, `image` and `image_alt`, and `schema_json`
+(JSON-LD, printed as written in place of the generated BlogPosting and FAQPage).
+Other keys are ignored. The body starts at h2. Put a post's pictures in
+`public/blog/<slug>/` and reference them as `/blog/<slug>/<file>`. With no posts,
+`/blog` is noindex and out of the sitemap. `check-dist` only warns about the
+text of posts, because they are written outside this repo.
+
 ## Content rules
 
 - Every substantive claim traces to a primary source: the statute, the standards
@@ -51,11 +63,16 @@ cites to the controls in `src/data/crosswalk.ts`.
 
 ## Deploying
 
+A push to `main` deploys: `.github/workflows/deploy.yml` checks, builds and runs
+`wrangler deploy` with the `CLOUDFLARE_API_TOKEN` repository secret. `npm run
+deploy` does the same by hand.
+
 `wrangler.jsonc` deploys `dist/` as Workers static assets, with no Worker code,
 to the custom domain `comply.wiki`, with `drop-trailing-slash` and the 404 page.
 A redirect rule on the zone sends www to the bare domain. Response headers come
 from `dist/_headers`, generated at build from one list in `astro.config.mjs`;
 inline scripts are hashed into the Content Security Policy, so it allows no
-inline script or style.
+inline script or style. Under `/blog/` the policy also allows images from any
+HTTPS host and YouTube embeds.
 
 Corrections go to the address in `src/lib/site.ts` (`SITE.corrections`).
