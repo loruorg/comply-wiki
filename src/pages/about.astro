@@ -37,6 +37,10 @@ const subject = encodeURIComponent('Correction: ');
 const REVISIONS = [
   {
     rev: SITE.revision,
+    change: 'Added a certificate-cycle figure to ISO 27001, ISO 27701 and HITRUST, a target-profile figure to NIST CSF 2.0, and the privacy and terms pages. Shortened the text on every page.',
+  },
+  {
+    rev: '2026-10',
     change: `Every page rechecked against its sources and cut by more than a third. Added key dates, a schedule planner and more incident clocks to the pages, a scope finder to the index, a crosswalk of shared controls, a board of dates ahead with a calendar feed, and page turns between pages.`,
   },
   {
@@ -58,9 +62,8 @@ const REVISIONS = [
     <header class="ab-head">
       <h1 class="t-display ab-h">How this is maintained</h1>
       <p class="ab-intro">
-        comply.wiki documents the compliance frameworks SaaS companies get asked for. It is free, has no
-        accounts, and holds nothing back for a sales call. This page says where the content comes from and how
-        far to trust it.
+        comply.wiki documents the compliance frameworks SaaS companies get asked for. It is free, it has no
+        accounts, and the complete checklists are on the pages.
       </p>
     </header>
 
@@ -113,9 +116,8 @@ const REVISIONS = [
       <PageSection n={4} heading="What this site collects">
         <div class="prose-qrh measure body">
           <p>
-            Nothing. No accounts, no email capture, no third-party scripts, no analytics, no cookies. Fonts
-            come from this domain. Checklist progress stays in your browser's local storage and never leaves
-            the device; another device shows the list unticked.
+            Nothing. No accounts, cookies or analytics. Checklist progress stays in your browser. The{' '}
+            <a href="/privacy">privacy page</a> has the details, and what our host receives.
           </p>
         </div>
       </PageSection>

@@ -32,9 +32,9 @@ const nistCsf: Framework = {
   ],
 
   whatItIs: [
-    'CSF 2.0, published by NIST on 26 February 2024 and still the current version, is a taxonomy of security <strong>outcomes</strong>. It says what good looks like and does not prescribe how to get there. It has <strong>6 functions, 22 categories and 106 subcategories</strong>: GOVERN, IDENTIFY, PROTECT, DETECT, RESPOND and RECOVER.',
-    '<strong>GOVERN is new in 2.0</strong> and sits at the centre because it informs how you implement the other five. Version 2.0 also dropped critical infrastructure from the title: it is written for organisations of every size and sector.',
-    'For a SaaS company the value is the <strong>Informative References</strong>: mappings from each subcategory to other standards, hosted by NIST and updated outside the PDF (Quick-Start Guide SP 1347, final August 2026). Map a control once and the same evidence answers SOC 2, ISO 27001, SP 800-53 and HIPAA. NIST hosts the SP 800-53 and ISO 27001 mappings; you write the rest.',
+    'CSF 2.0, published by NIST on 26 February 2024 and still the current version, is a taxonomy of security outcomes. It says what good looks like and does not prescribe how to get there. It has 6 functions, 22 categories and 106 subcategories: GOVERN, IDENTIFY, PROTECT, DETECT, RESPOND and RECOVER.',
+    'GOVERN is new in 2.0 and sits at the centre because it informs how you implement the other five. Version 2.0 also dropped critical infrastructure from the title: it is written for organisations of every size and sector.',
+    'For a SaaS company the value is the Informative References: mappings from each subcategory to other standards, hosted by NIST and updated outside the PDF (Quick-Start Guide SP 1347, final August 2026). Map a control once and the same evidence answers SOC 2, ISO 27001, SP 800-53 and HIPAA. NIST hosts the SP 800-53 and ISO 27001 mappings; you write the rest.',
   ],
 
   milestones: [
@@ -148,7 +148,7 @@ const nistCsf: Framework = {
           item: 'RECOVER',
           response: 'Tested',
           cite: 'RC',
-          detail: 'Affected assets and operations are restored: recovery plan execution and communication. An untested plan is a document.',
+          detail: 'Affected assets and operations are restored: recovery plan execution and communication. Test the plan before you need it.',
         },
       ],
     },
@@ -162,13 +162,13 @@ const nistCsf: Framework = {
           response: 'Agreed',
           severity: 'warning',
           detail:
-            'Where you intend to be, set by risk appetite and commercial obligations. A target that maximises every subcategory is a wish list.',
+            'Where you intend to be, set by risk appetite and commercial obligations. Do not set every subcategory to the maximum.',
         },
         {
           id: 'csf-gap',
           item: 'Gap analysis and prioritised action plan',
           response: 'Produced',
-          detail: 'The prioritised delta between current and target. This is the deliverable.',
+          detail: 'The prioritised difference between the current and target profiles.',
         },
         {
           id: 'csf-tiers',

@@ -10,7 +10,7 @@ const soc2: Framework = {
   condition:
     'A customer or prospect has made a SOC 2 report a condition of signing, or you sell to US companies that run a vendor security review before they buy.',
   notFor:
-    'Companies whose buyers have never asked. No law requires SOC 2, and starting before anyone demands the report mostly buys you an annual bill.',
+    'Companies whose buyers have never asked. No law requires SOC 2, and a report that nobody asked for is an annual cost.',
 
   spec: [
     {
@@ -27,7 +27,7 @@ const soc2: Framework = {
     {
       key: 'certifiable',
       value: 'No',
-      note: 'There is no SOC 2 certification. Anyone selling a certificate is selling something else.',
+      note: 'There is no SOC 2 certification, so nobody can sell you a certificate.',
     },
     {
       key: 'renewal',
@@ -57,8 +57,8 @@ const soc2: Framework = {
   ],
 
   whatItIs: [
-    'SOC 2 is a report a licensed CPA firm writes about your controls under the AICPA attestation standards. The firm tests whether the controls work and issues an opinion: clean, qualified or adverse. There is no certificate and no registry. A <strong>Type 1</strong> covers design at one date; a <strong>Type 2</strong> covers operation over a period.',
-    'The examination is scoped against the <strong>Trust Services Criteria</strong> (2017, with points of focus revised in 2022). Security is mandatory: <strong>33 Common Criteria</strong> in nine series, CC1 to CC9. CC1 to CC5 restate the 17 COSO principles; CC6 to CC9 cover access, operations, change and vendor risk. Availability adds 3 criteria, Confidentiality 2, Processing Integrity 5, Privacy 18.',
+    'SOC 2 is a report a licensed CPA firm writes about your controls under the AICPA attestation standards. The firm tests whether the controls work and issues an opinion: clean, qualified or adverse. There is no certificate and no registry. A Type 1 covers design at one date; a Type 2 covers operation over a period.',
+    'The examination is scoped against the Trust Services Criteria (2017, with points of focus revised in 2022). Security is mandatory: 33 Common Criteria in nine series, CC1 to CC9. CC1 to CC5 restate the 17 COSO principles; CC6 to CC9 cover access, operations, change and vendor risk. Availability adds 3 criteria, Confidentiality 2, Processing Integrity 5, Privacy 18.',
     'The criteria set outcomes, not controls. In the AICPA\'s words, "there is no specific set of processes and controls that can effectively mitigate all the unique threats, vulnerabilities, and risks that entities face". You set objectives, assess your risks and choose controls. The auditor tests what you chose.',
   ],
 
@@ -92,7 +92,7 @@ const soc2: Framework = {
     ],
     exemptions: [
       'You sell only to small businesses that run no vendor security review.',
-      'You are pre-product: a report on a system nobody uses persuades nobody.',
+      'You are pre-product. Buyers give no weight to a report on a system that nobody uses.',
       'Your buyers accept ISO 27001 instead, which is common outside the United States.',
     ],
   },
@@ -537,7 +537,7 @@ const soc2: Framework = {
     },
     {
       title: 'Treating the platform as the programme',
-      body: 'A platform automates evidence collection. It cannot set your scope, write a defensible risk assessment, or fix a broken access model. Auditors can tell when the tool is the only thing happening.',
+      body: 'A platform automates evidence collection. It cannot set your scope, write a defensible risk assessment, or fix a broken access model. Auditors notice when nobody does that work.',
     },
   ],
 

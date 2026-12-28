@@ -60,9 +60,9 @@ const pciDss: Framework = {
   ],
 
   whatItIs: [
-    'PCI DSS is the security standard the card brands impose on anyone who handles payment card data: <strong>12 requirements</strong> in six groups. The PCI Security Standards Council, founded by Visa, Mastercard, American Express, Discover and JCB, writes it. It is not law. Each brand runs its own compliance programme and enforces it through your acquirer and your merchant agreement.',
-    '<strong>v4.0.1</strong> is the only active version. v4.0 retired on 31 December 2024, and its 51 future-dated requirements became mandatory on <strong>31 March 2025</strong>. The Council began work on the next version with a request for comments that closed on 20 July 2026. It has published no draft and no date.',
-    'A SaaS company often has two roles. You are a <strong>merchant</strong> for your own billing, which is usually cheap. You are a <strong>service provider</strong> if your product handles customers’ card data or can affect their payment pages. That role produces the attestation customers ask for.',
+    'PCI DSS is the security standard the card brands impose on anyone who handles payment card data: 12 requirements in six groups. The PCI Security Standards Council, founded by Visa, Mastercard, American Express, Discover and JCB, writes it. It is not law. Each brand runs its own compliance programme and enforces it through your acquirer and your merchant agreement.',
+    'v4.0.1 is the only active version. v4.0 retired on 31 December 2024, and its 51 future-dated requirements became mandatory on 31 March 2025. The Council began work on the next version with a request for comments that closed on 20 July 2026. It has published no draft and no date.',
+    'A SaaS company often has two roles. You are a merchant for your own billing, which is usually cheap. You are a service provider if your product handles customers’ card data or can affect their payment pages. That role produces the attestation customers ask for.',
   ],
 
   milestones: [
@@ -86,7 +86,7 @@ const pciDss: Framework = {
 
   applicability: {
     body: [
-      'You are in scope if you store, process, or transmit account data, <strong>or could affect the security of the cardholder data environment</strong>. A page that never sees a card number is still in scope, because a script on it can steal one. Your payment page integration then decides how much of the standard applies.',
+      'You are in scope if you store, process, or transmit account data, or could affect the security of the cardholder data environment. A page that never sees a card number is still in scope, because a script on it can steal one. Your payment page integration then decides how much of the standard applies.',
     ],
     triggers: [
       'You take card payments on your own site or app.',

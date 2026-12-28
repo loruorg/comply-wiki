@@ -57,9 +57,9 @@ const hitrust: Framework = {
   ],
 
   whatItIs: [
-    'HITRUST is a private company. It publishes the <strong>HITRUST CSF</strong>, a control library harmonising over 70 regulations and standards, and certifies against it. Version 11.9.0 came out on 24 September 2026.',
-    'HHS has declined to create or endorse any HIPAA certification, so healthcare buyers had no standard artefact to ask vendors for. HITRUST became that artefact.',
-    'There are three tiers. <strong>e1</strong>: 44 requirements in CSF v11.9, one year. <strong>i1</strong>: 182 requirements, one year. <strong>r2</strong>: tailored by scoping factors, two years with an interim assessment. Each tier contains the one below. Unlike SOC 2, your assessor does not issue the result: HITRUST reviews the submission and certifies.',
+    'HITRUST is a private company. It publishes the HITRUST CSF, a control library harmonising over 70 regulations and standards, and certifies against it. Version 11.9.0 came out on 24 September 2026.',
+    'HHS has declined to create or endorse any HIPAA certification, so healthcare buyers ask vendors for HITRUST instead.',
+    'There are three tiers. e1: 44 requirements in CSF v11.9, one year. i1: 182 requirements, one year. r2: tailored by scoping factors, two years with an interim assessment. Each tier contains the one below. Unlike SOC 2, your assessor does not issue the result: HITRUST reviews the submission and certifies.',
   ],
 
   milestones: [
@@ -85,7 +85,7 @@ const hitrust: Framework = {
 
   applicability: {
     body: [
-      'Somebody with buying power has asked for it, or has not. Demand comes from health systems, payers, and healthcare vendors that flow the requirement down to subcontractors. Some contracts name the tier.',
+      'The test is whether a buyer has asked for it. Demand comes from health systems, payers, and healthcare vendors that flow the requirement down to subcontractors. Some contracts name the tier.',
       'If you sell into healthcare and nobody has asked yet, do SOC 2 first. Its evidence transfers.',
     ],
     triggers: [

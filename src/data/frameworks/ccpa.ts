@@ -57,8 +57,8 @@ const ccpa: Framework = {
   ],
 
   whatItIs: [
-    'The CCPA gives California residents rights over their personal information and puts notice, contract and opt-out duties on businesses. The CPRA amendments, in force since 1 January 2023, added a right to correct, sensitive personal information, "sharing", and a regulator, the <strong>California Privacy Protection Agency</strong> (CPPA).',
-    'For a SaaS company the key concept is <strong>sharing</strong>: giving personal information to a third party for cross-context behavioural advertising, paid or not. A Meta pixel, Google Ads tag, LinkedIn Insight Tag or server-side conversions feed is a share. Ad platforms will not accept service provider terms that bar combining data, so they stay third parties.',
+    'The CCPA gives California residents rights over their personal information and puts notice, contract and opt-out duties on businesses. The CPRA amendments, in force since 1 January 2023, added a right to correct, sensitive personal information, "sharing", and a regulator, the California Privacy Protection Agency (CPPA).',
+    'For a SaaS company the key concept is sharing: giving personal information to a third party for cross-context behavioural advertising, paid or not. A Meta pixel, Google Ads tag, LinkedIn Insight Tag or server-side conversions feed is a share. Ad platforms will not accept service provider terms that bar combining data, so they stay third parties.',
     'Enforcement targets what investigators see from outside: broken opt-outs, identity checks on opt-outs, ignored Global Privacy Control and missing contract terms. In May 2026 General Motors agreed to pay $12.75 million, subject to court approval: the largest CCPA penalty yet and the first data minimisation case.',
   ],
 
@@ -86,7 +86,7 @@ const ccpa: Framework = {
   applicability: {
     body: [
       'You are a business if you are for-profit, do business in California, decide why and how personal information is processed, and meet one threshold. There is no employee count or small-business exemption.',
-      'Ignore the $25 million in the statute and the Attorney General FAQ. The adjusted figure is <strong>$26,625,000</strong>; the next adjustment takes effect 1 January 2027.',
+      'Ignore the $25 million in the statute and the Attorney General FAQ. The adjusted figure is $26,625,000; the next adjustment takes effect 1 January 2027.',
     ],
     triggers: [
       'Over $26,625,000 gross revenue in the preceding calendar year.',
@@ -102,7 +102,7 @@ const ccpa: Framework = {
       {
         kind: 'warning',
         title: 'The HR and B2B exemptions are gone',
-        body: 'Both expired on <strong>1 January 2023</strong>. Employees, contractors, job applicants and B2B contacts have full rights, including notices at collection and opt-out of sharing. Tractor Supply was the first fine over job applicant notices.',
+        body: 'Both expired on 1 January 2023. Employees, contractors, job applicants and B2B contacts have full rights, including notices at collection and opt-out of sharing. Tractor Supply was the first fine over job applicant notices.',
       },
       {
         kind: 'note',
@@ -258,7 +258,7 @@ const ccpa: Framework = {
         },
         {
           id: 'diligence',
-          item: 'Due diligence actually performed',
+          item: 'Due diligence performed',
           response: 'Evidenced',
           detail:
             'Never checking compliance can cost you the defence that you had no reason to suspect misuse.',
@@ -359,7 +359,7 @@ const ccpa: Framework = {
           response: 'Understood',
           severity: 'caution',
           detail:
-            'The CPRA removed the 30-day cure period. Good-faith cooperation can reduce a fine, but nobody owes you a chance to fix first.',
+            'The CPRA removed the 30-day cure period. Good-faith cooperation can reduce a fine, but you have no right to fix the violation first.',
         },
         {
           id: 'ccpa-evidence',

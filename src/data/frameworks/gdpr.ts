@@ -62,8 +62,8 @@ const gdpr: Framework = {
 
   whatItIs: [
     'The GDPR governs personal data about people in the EU and reaches companies with no European presence. There is no certificate or audit cycle. Regulators judge you after a complaint or a leak, so your written records, assessments and decisions are your defence.',
-    'Most SaaS companies hold two roles: <strong>processor</strong> for customer data in your tenants, and <strong>controller</strong> for account and billing records, marketing and prospect data, security logs and product telemetry. Calling yourself "just a processor" while running controller-grade marketing is the usual mistake.',
-    'Fines have two tiers. Security, records, processor contracts, breach notification and DPIA failures: up to <strong>10 million euro or 2%</strong> of worldwide turnover. Principles, lawful basis, consent, data subject rights and transfers: up to <strong>20 million euro or 4%</strong>.',
+    'Most SaaS companies hold two roles: processor for customer data in your tenants, and controller for account and billing records, marketing and prospect data, security logs and product telemetry. Calling yourself a processor only while running controller-grade marketing is the usual mistake.',
+    'Fines have two tiers. Security, records, processor contracts, breach notification and DPIA failures: up to 10 million euro or 2% of worldwide turnover. Principles, lawful basis, consent, data subject rights and transfers: up to 20 million euro or 4%.',
   ],
 
   milestones: [
@@ -107,7 +107,7 @@ const gdpr: Framework = {
       {
         kind: 'warning',
         title: 'The under-250 records exemption almost never applies',
-        body: 'Article 30(5) exempts organisations under 250 employees unless processing is likely to result in a risk, <strong>or</strong> is not occasional, <strong>or</strong> includes special category or criminal data. Any one defeats it, and continuous SaaS processing is not occasional.',
+        body: 'Article 30(5) exempts organisations under 250 employees unless processing is likely to result in a risk, or is not occasional, or includes special category or criminal data. Any one defeats it, and continuous SaaS processing is not occasional.',
       },
       {
         kind: 'note',
@@ -384,7 +384,7 @@ const gdpr: Framework = {
           response: 'Updated',
           cite: 'Art. 33(5)',
           detail:
-            'Record <strong>every</strong> breach with facts, effects and remedial action, including those you did not notify. Years of empty register are not credible.',
+            'Record every breach with facts, effects and remedial action, including those you did not notify. Years of empty register are not credible.',
         },
       ],
     },

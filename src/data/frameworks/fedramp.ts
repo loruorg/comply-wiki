@@ -28,8 +28,8 @@ const fedramp: Framework = {
   ],
 
   whatItIs: [
-    'FedRAMP lets one security review serve every federal agency. Under the <strong>Consolidated Rules for 2026</strong> it issues a <strong>FedRAMP Certification</strong>, formerly an authorization, in Classes A to D. Class A is for entry and non-sensitive use; B, C and D loosely match Low, Moderate and High. Most agency deals need Class C.',
-    '<strong>FedRAMP 20x</strong> is certified by FedRAMP directly, without an agency sponsor, and checks <strong>Key Security Indicators</strong> (KSIs) by automation. <strong>Rev5</strong>, the legacy type, needs an agency to authorize you against the NIST SP 800-53 Rev 5 baseline and sponsor you.',
+    'FedRAMP lets one security review serve every federal agency. Under the Consolidated Rules for 2026 it issues a FedRAMP Certification, formerly an authorization, in Classes A to D. Class A is for entry and non-sensitive use; B, C and D loosely match Low, Moderate and High. Most agency deals need Class C.',
+    'FedRAMP 20x is certified by FedRAMP directly, without an agency sponsor, and checks Key Security Indicators (KSIs) by automation. Rev5, the legacy type, needs an agency to authorize you against the NIST SP 800-53 Rev 5 baseline and sponsor you.',
     '20x Classes A, B and C are open. A Class D (High) pilot is proposed for December 2026 to March 2027; its draft requirements, RFC-0036, are open for comment until 19 November 2026. The 2026 rules bind every provider from 1 January 2027. In October 2026 the Marketplace lists 544 certified services, 32 of them 20x.',
   ],
 

@@ -56,9 +56,9 @@ const dora: Framework = {
   ],
 
   whatItIs: [
-    'DORA sets ICT risk, incident reporting, resilience testing, and third-party rules for EU financial entities. It has applied since <strong>17 January 2025</strong>, with no grace period. It binds <strong>financial entities</strong>, not their vendors, and reaches a SaaS company by two routes.',
-    'The first is <strong>contractual</strong>. Article 30 makes financial entities put set terms in every ICT contract, and more where the service supports a critical or important function. Those terms arrive with every financial services deal.',
-    'The second is <strong>designation as a critical ICT third-party provider</strong> (CTPP): direct oversight by a Lead Overseer, inspections, and fees. The first list, published on 18 November 2025, named 19 providers, including AWS, Microsoft, Google Cloud, SAP, Oracle, and Bloomberg. <strong>An ordinary SaaS company will not be designated.</strong>',
+    'DORA sets ICT risk, incident reporting, resilience testing, and third-party rules for EU financial entities. It has applied since 17 January 2025, with no grace period. It binds financial entities, not their vendors, and reaches a SaaS company by two routes.',
+    'The first is contractual. Article 30 makes financial entities put set terms in every ICT contract, and more where the service supports a critical or important function. Those terms arrive with every financial services deal.',
+    'The second is designation as a critical ICT third-party provider (CTPP): direct oversight by a Lead Overseer, inspections, and fees. The first list, published on 18 November 2025, named 19 providers, including AWS, Microsoft, Google Cloud, SAP, Oracle, and Bloomberg. <strong>An ordinary SaaS company will not be designated.</strong>',
   ],
 
   milestones: [
@@ -99,7 +99,7 @@ const dora: Framework = {
       {
         kind: 'warning',
         title: 'Negotiate how a term works, not whether it exists',
-        body: 'Your customer must have these terms, and dropping one would put <em>it</em> in breach. Negotiate the mechanism: existing audit reports instead of on-site visits, pooled audits, a notification window you can meet.',
+        body: 'Your customer must have these terms, and dropping one would put the customer in breach. Negotiate the mechanism: existing audit reports instead of on-site visits, pooled audits, a notification window you can meet.',
       },
     ],
   },
@@ -108,7 +108,7 @@ const dora: Framework = {
     'DORA binds your customers. Its contract terms bind you through them, and have since 17 January 2025.',
     'Read Article 30 before your first financial services deal. Those terms will land on you.',
     'Your customer must notify its regulator within 4 hours of classifying an incident major, and no later than 24 hours after becoming aware of it.',
-    'Expect audit and access rights, including on-site. Negotiate how they are met, not whether they exist.',
+    'Expect audit and access rights, including on-site. You can negotiate how they are met, but they must be in the contract.',
     'Write and test an exit plan with a working data export. Most SaaS vendors have none.',
   ],
 

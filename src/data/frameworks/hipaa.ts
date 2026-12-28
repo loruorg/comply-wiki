@@ -61,9 +61,9 @@ const hipaa: Framework = {
   ],
 
   whatItIs: [
-    'HIPAA regulates protected health information (PHI) held by <strong>covered entities</strong>, meaning health plans, clearinghouses and providers that bill electronically, and by their <strong>business associates</strong>. A SaaS company is almost always a business associate, or a subcontractor business associate when its customer is itself a vendor.',
-    'The test is mechanical. If you <em>create, receive, maintain, or transmit</em> PHI on behalf of a covered entity, you are a business associate. Storage alone qualifies, with no volume threshold, and HHS says a cloud provider holding only encrypted PHI without the key is still one.',
-    'Business associates are <strong>directly liable</strong> to the Office for Civil Rights for ten listed duties, including the whole Security Rule, breach notification and impermissible disclosures, with or without a BAA. A BAA allocates risk between the parties. It shelters neither from the regulator.',
+    'HIPAA regulates protected health information (PHI) held by covered entities, meaning health plans, clearinghouses and providers that bill electronically, and by their business associates. A SaaS company is almost always a business associate, or a subcontractor business associate when its customer is itself a vendor.',
+    'The test is mechanical. If you create, receive, maintain, or transmit PHI on behalf of a covered entity, you are a business associate. Storage alone qualifies, with no volume threshold, and HHS says a cloud provider holding only encrypted PHI without the key is still one.',
+    'Business associates are directly liable to the Office for Civil Rights for ten listed duties, including the whole Security Rule, breach notification and impermissible disclosures, with or without a BAA. A BAA allocates risk between the parties and shelters neither from the regulator.',
   ],
 
   milestones: [
@@ -281,7 +281,7 @@ const hipaa: Framework = {
           response: 'Recording and examined',
           cite: '164.312(b)',
           severity: 'warning',
-          detail: 'Required. The text says record <em>and examine</em>. Logs nobody reads fail this and the activity review.',
+          detail: 'Required. The text says "record and examine". Logs nobody reads fail this and the activity review.',
         },
         {
           id: 'authentication',
@@ -345,7 +345,7 @@ const hipaa: Framework = {
           response: 'In the contract',
           cite: '164.502(a)(3)',
           detail:
-            'You have <strong>no independent permissions</strong>: use PHI only as the BAA permits or law requires. Analytics, benchmarking and model training need contract terms, including any use for your own management or data aggregation.',
+            'You have no independent permissions: use PHI only as the BAA permits or law requires. Analytics, benchmarking and model training need contract terms, including any use for your own management or data aggregation.',
         },
         {
           id: 'incident-tiering',
@@ -354,7 +354,7 @@ const hipaa: Framework = {
           cite: '164.314(a)(2)(i)(C)',
           severity: 'caution',
           detail:
-            'Security incidents include <em>attempted</em> unauthorized access, so every blocked port scan counts. The rule sets no format or frequency: agree periodic aggregate reports for unsuccessful attempts. Never sign "all incidents within 24 hours".',
+            'Security incidents include attempted unauthorized access, so every blocked port scan counts. The rule sets no format or frequency: agree periodic aggregate reports for unsuccessful attempts. Never sign "all incidents within 24 hours".',
         },
         {
           id: 'termination-terms',
@@ -381,7 +381,7 @@ const hipaa: Framework = {
       id: 'breach-hipaa',
       title: 'A suspected breach of unsecured PHI',
       intro:
-        'An impermissible use or disclosure is <strong>presumed</strong> a breach unless you show a low probability that the PHI was compromised. The burden is yours.',
+        'An impermissible use or disclosure is presumed a breach unless you show a low probability that the PHI was compromised. The burden is yours.',
       items: [
         {
           id: 'breach-secured',
@@ -443,7 +443,7 @@ const hipaa: Framework = {
           item: 'Risk analysis produced',
           response: 'Immediately',
           severity: 'warning',
-          detail: 'The opening request in almost every investigation. A dated, scoped document exists or it does not.',
+          detail: 'The opening request in almost every investigation. Have the dated, scoped document ready.',
         },
         {
           id: 'ocr-30-day',
@@ -588,7 +588,7 @@ const hipaa: Framework = {
   seo: {
     title: 'HIPAA checklist and requirements for SaaS companies (2026)',
     description:
-      'When a SaaS company is a HIPAA business associate, the full Security Rule checklist, what addressable really means, BAA terms, breach clocks. Free and ungated.',
+      'When a SaaS company is a HIPAA business associate, the full Security Rule checklist, what addressable means, BAA terms, breach clocks. Free and ungated.',
   },
 };
 

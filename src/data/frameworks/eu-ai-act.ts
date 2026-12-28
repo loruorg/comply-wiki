@@ -57,9 +57,9 @@ const euAiAct: Framework = {
   ],
 
   whatItIs: [
-    'The Act regulates AI by risk tier. <strong>Prohibited</strong> practices are banned. <strong>High-risk</strong> systems need risk management, data governance, documentation, logging, human oversight and conformity assessment. <strong>Limited-risk</strong> systems owe transparency. The rest is unregulated. General-purpose AI models have their own track.',
-    'Duties follow your <strong>role</strong>. You are the <strong>provider</strong> of any AI feature you build and sell under your name, even on a third-party model; your customers are its <strong>deployers</strong>. You provide a general-purpose model only if you release one, or modify one with over a third of its training compute.',
-    'The <strong>Digital Omnibus on AI</strong>, Regulation (EU) 2026/1744, moved the high-risk rules to <strong>2 December 2027</strong> (Annex III) and <strong>2 August 2028</strong> (Annex I). Article 50 transparency kept its 2 August 2026 start.',
+    'The Act regulates AI by risk tier. Prohibited practices are banned. High-risk systems need risk management, data governance, documentation, logging, human oversight and conformity assessment. Limited-risk systems owe transparency. The rest is unregulated. General-purpose AI models have their own track.',
+    'Duties follow your role. You are the provider of any AI feature you build and sell under your name, even on a third-party model; your customers are its deployers. You provide a general-purpose model only if you release one, or modify one with over a third of its training compute.',
+    'The Digital Omnibus on AI, Regulation (EU) 2026/1744, moved the high-risk rules to 2 December 2027 (Annex III) and 2 August 2028 (Annex I). Article 50 transparency kept its 2 August 2026 start.',
   ],
 
   milestones: [
@@ -83,7 +83,7 @@ const euAiAct: Framework = {
 
   applicability: {
     body: [
-      'Ask two questions per AI feature: is it prohibited or on the closed Annex III high-risk list, and are you its provider or deployer? Productivity, analytics, CRM and developer tools are not on Annex III. <strong>HR features</strong> usually are.',
+      'Ask two questions per AI feature: is it prohibited or on the closed Annex III high-risk list, and are you its provider or deployer? Productivity, analytics, CRM and developer tools are not on Annex III. HR features usually are.',
     ],
     triggers: [
       'You ship recruitment, CV screening, performance evaluation, task allocation, or promotion and termination features.',

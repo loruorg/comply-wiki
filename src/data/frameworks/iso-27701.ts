@@ -57,9 +57,9 @@ const iso27701: Framework = {
   ],
 
   whatItIs: [
-    'ISO 27701 certifies a <strong>privacy information management system</strong> (PIMS). ISO 27001 asks whether you manage information security; this asks whether you manage personal data: your role as controller or processor, lawful basis, individual rights, transfers and processors.',
-    'The 2019 edition was an extension: you could certify to it only on top of ISO 27001. The second edition, published 14 October 2025, was <strong>redrafted as a standalone management system standard</strong>. Its only normative reference is ISO/IEC 29100. It lets you integrate the PIMS with ISO 27001 but does not require it.',
-    'A PIMS is now audited as its own management system under <strong>ISO/IEC 27706:2025</strong>, published the same day, which sets audit time by controller and processor role. Budget a full audit, not a small add-on to your ISO 27001 audit.',
+    'ISO 27701 certifies a privacy information management system (PIMS). ISO 27001 asks whether you manage information security; this asks whether you manage personal data: your role as controller or processor, lawful basis, individual rights, transfers and processors.',
+    'The 2019 edition was an extension: you could certify to it only on top of ISO 27001. The second edition, published 14 October 2025, was redrafted as a standalone management system standard. Its only normative reference is ISO/IEC 29100. It lets you integrate the PIMS with ISO 27001 but does not require it.',
+    'A PIMS is now audited as its own management system under ISO/IEC 27706:2025, published the same day, which sets audit time by controller and processor role. Budget a full audit, not a small add-on to your ISO 27001 audit.',
   ],
 
   milestones: [
@@ -99,7 +99,7 @@ const iso27701: Framework = {
       {
         kind: 'warning',
         title: 'Transition deadlines for 2019 certificates',
-        body: 'ISO withdrew the 2019 edition on 14 October 2025. ANAB and UKAS require all certificates to be on the 2025 edition by <strong>31 October 2028</strong>. Certification bodies transition first: ANAB by 31 October 2026, UKAS by 31 October 2027. Ask yours for its own cut-off.',
+        body: 'ISO withdrew the 2019 edition on 14 October 2025. ANAB and UKAS require all certificates to be on the 2025 edition by 31 October 2028. Certification bodies transition first: ANAB by 31 October 2026, UKAS by 31 October 2027. Ask yours for its own cut-off.',
       },
     ],
   },
@@ -190,7 +190,7 @@ const iso27701: Framework = {
           item: 'Retention and disposal',
           response: 'Scheduled and executed',
           detail:
-            'A schedule you actually run. Auditors compare the oldest record of a type against it.',
+            'A schedule you run. Auditors compare the oldest record of a type against it.',
         },
         {
           id: 'pims-processors',

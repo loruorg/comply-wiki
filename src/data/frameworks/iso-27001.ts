@@ -10,7 +10,7 @@ const iso27001: Framework = {
   condition:
     'A customer, tender or partner outside the United States has asked for an ISO 27001 certificate, or you sell into the EU, UK, APAC or public sector, where buyers expect one.',
   notFor:
-    'Companies selling only in North America. Those buyers ask for SOC 2, and doing both in year one doubles the cost without doubling the effect.',
+    'Companies selling only in North America. Those buyers ask for SOC 2, and doing both in year one doubles the cost for little extra effect.',
 
   spec: [
     {
@@ -61,9 +61,9 @@ const iso27001: Framework = {
   ],
 
   whatItIs: [
-    'ISO/IEC 27001 certifies that you run an <strong>information security management system</strong> (ISMS): a loop of risk assessment, treatment, objectives, operation, monitoring, internal audit, management review and correction. Clauses 4 to 10 hold the certifiable requirements. The certificate says the loop exists and turns, not that you run any particular control.',
-    'Annex A lists <strong>93 controls</strong> in four themes: 37 organizational, 8 people, 14 physical, 34 technological. It is a cross-check, not a to-do list. You derive controls from your own risk assessment, then compare them with Annex A at clause 6.1.3 c) to catch omissions. Two certified companies can hold different control sets and both be right.',
-    'The current edition is <strong>ISO/IEC 27001:2022</strong> with <strong>Amendment 1:2024</strong>. The amendment requires you to decide whether climate change is a relevant issue (4.1) and notes that interested parties can have climate requirements (4.2). It applied on publication, with no transition. Nobody should sell you a project for it.',
+    'ISO/IEC 27001 certifies that you run an information security management system (ISMS): a loop of risk assessment, treatment, objectives, operation, monitoring, internal audit, management review and correction. Clauses 4 to 10 hold the certifiable requirements. The certificate says the loop exists and turns, not that you run any particular control.',
+    'Annex A lists 93 controls in four themes: 37 organizational, 8 people, 14 physical, 34 technological. It is a cross-check, not a to-do list. You derive controls from your own risk assessment, then compare them with Annex A at clause 6.1.3 c) to catch omissions. Two certified companies can hold different control sets and both be right.',
+    'The current edition is ISO/IEC 27001:2022 with Amendment 1:2024. The amendment requires you to decide whether climate change is a relevant issue (4.1) and notes that interested parties can have climate requirements (4.2). It applied on publication, with no transition. It needs no separate project.',
   ],
 
   milestones: [
@@ -105,7 +105,7 @@ const iso27001: Framework = {
       {
         kind: 'warning',
         title: 'A 2013 certificate is void',
-        body: 'The transition to the 2022 edition ended on <strong>31 October 2025</strong>. Every certificate based on ISO/IEC 27001:2013 expired or was withdrawn then, whatever date it shows. A vendor who sends you one has a finding.',
+        body: 'The transition to the 2022 edition ended on 31 October 2025. Every certificate based on ISO/IEC 27001:2013 expired or was withdrawn then, whatever date it shows. If a vendor sends you one, it is no longer valid.',
       },
     ],
   },
@@ -429,7 +429,7 @@ const iso27001: Framework = {
 
   cost: {
     body: [
-      'Certification body fees follow <strong>audit days</strong>. ISO/IEC 27006-1:2024 (Table C.1) starts at 7 days for Stage 1 and 2 combined at 16 to 25 people, adjusted for complexity. Surveillance takes about a third of that. Reported day rates run about $1,200 to $2,500.',
+      'Certification body fees follow audit days. ISO/IEC 27006-1:2024 (Table C.1) starts at 7 days for Stage 1 and 2 combined at 16 to 25 people, adjusted for complexity. Surveillance takes about a third of that. Reported day rates run about $1,200 to $2,500.',
       'Practitioner-reported ranges: no certification body publishes a rate card, and quotes vary by country and bundled consulting. Get three quotes.',
     ],
     lines: [
@@ -470,7 +470,7 @@ const iso27001: Framework = {
   commonFailures: [
     {
       title: 'Starting from Annex A',
-      body: 'Teams treat the 93 controls as a to-do list and reach Stage 2 with no risk assessment that explains them. An SoA that includes everything, with no exclusions and no reasoning, tells the auditor exactly what happened.',
+      body: 'Teams treat the 93 controls as a to-do list and reach Stage 2 with no risk assessment that explains them. An SoA that includes everything, with no exclusions and no reasoning, shows the auditor that this happened.',
     },
     {
       title: 'Unjustified exclusions in the SoA',

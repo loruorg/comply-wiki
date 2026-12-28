@@ -39,9 +39,9 @@ export const SECTIONS: Record<SectionKey, Section> = {
     gloss: 'You hire an outside firm to examine you, then hand the report to a buyer.',
     title: 'Attestations and certifications',
     blurb:
-      'No law requires these. Customers do. You pay an accredited firm to examine your controls, and it issues a report or certificate you send to procurement teams.',
+      'No law requires these, but customers do. You pay an accredited firm to examine your controls, and it issues a report or certificate you send to procurement teams.',
     metaDescription:
-      'SOC 2, ISO 27001, ISO 27701, HITRUST and FedRAMP: what each examination costs, how long it takes, and which one your buyers actually recognise.',
+      'SOC 2, ISO 27001, ISO 27701, HITRUST and FedRAMP: what each examination costs, how long it takes, and which one your buyers recognise.',
   },
   privacy: {
     key: 'privacy',
@@ -52,7 +52,7 @@ export const SECTIONS: Record<SectionKey, Section> = {
     blurb:
       'These bind you as soon as you meet their test. There is no report to buy and no certificate to hold, and a regulator can act whether or not a customer ever asked.',
     metaDescription:
-      'GDPR and CCPA for SaaS companies: whether they bind you, the complete checklists, current thresholds and penalties, and what regulators actually enforce.',
+      'GDPR and CCPA for SaaS companies: whether they bind you, the complete checklists, current thresholds and penalties, and what regulators enforce.',
   },
   sector: {
     key: 'sector',
