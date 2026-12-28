@@ -71,7 +71,7 @@ A customer's BAA can set a shorter deadline for your notice, and the contractual
 
 The Security Rule marks each implementation specification as required or addressable. Addressable means you assess the specification, then implement it or document an equivalent alternative.
 
-HHS's notice of proposed rulemaking, published 6 January 2025, is the latest official text, and it is not final. [SOC 2](https://comply.wiki/soc-2) and [ISO 27001](https://comply.wiki/iso-27001) already ask for MFA, encryption and an asset inventory, so building them now counts toward both (see the [crosswalk](https://www.uprootsecurity.com/blog/hipaa-compliance-checklist)).
+HHS's notice of proposed rulemaking, published 6 January 2025, is the latest official text, and it is not final. [SOC 2](https://comply.wiki/soc-2) and [ISO 27001](https://comply.wiki/iso-27001) already ask for MFA, encryption and an asset inventory, so building them now counts toward both (see the [crosswalk](https://comply.wiki/crosswalk)).
 
 ## What is the checklist for HIPAA compliance for SaaS startups?
 
