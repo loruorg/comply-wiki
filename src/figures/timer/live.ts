@@ -108,7 +108,7 @@ export function mountTimer(root: HTMLElement): void {
     if (btn) btn.setAttribute('transform', press.x > 0.001 ? `translate(${(pressVec[0] * press.x).toFixed(2)} ${(pressVec[1] * press.x).toFixed(2)})` : '');
     lamp?.setAttribute('opacity', glow.x.toFixed(3));
 
-    const n = Math.floor(x + 1e-6);
+    const n = Math.floor(x + 0.02);
     if (n !== shown) {
       shown = n;
       if (readout) readout.textContent = `${fill(cfg.elapsed, n)} · ${phaseText(n, false)}`;

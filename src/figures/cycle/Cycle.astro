@@ -1,0 +1,46 @@
+---
+import Figure from '@/components/Figure.astro';
+import { buildCycle } from './build';
+import { phase, type CycleLive } from './phase';
+import { CYCLES } from './presets';
+
+interface Props {
+  preset: keyof typeof CYCLES;
+  n: number;
+}
+
+const { preset, n } = Astro.props;
+const p = CYCLES[preset]!;
+const { svg, hub, drop } = buildCycle(p.cfg, p.rest);
+const live: CycleLive = {
+  span: p.cfg.span,
+  rest: p.rest,
+  hub,
+  drop,
+  events: p.cfg.events.map((e, i) => ({ at: e.at, ...p.events[i]! })),
+};
+const now = phase(live, p.rest);
+---
+
+<Figure
+  n={n}
+  kind="cycle"
+  title={p.title}
+  hint="Turn the wheel, or tap it for the next date"
+  readout={now.text}
+  label={p.label}
+  role="slider"
+  valuemin={0}
+  valuemax={p.cfg.span}
+  valuenow={p.rest}
+  valuetext={now.spoken}
+  cfg={JSON.stringify(live)}
+>
+  <Fragment set:html={svg} />
+  <Fragment slot="caption">{p.caption}</Fragment>
+</Figure>
+
+<script>
+  import { mountAll } from './live';
+  mountAll();
+</script>

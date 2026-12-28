@@ -16,26 +16,39 @@ const cases = [
   ['/gdpr', ['End', 'Shift+ArrowRight']],
   ['/hipaa', ['End']],
   ['/ccpa', ['End']],
+  ['/pci-dss', ['End']],
+  ['/eu-ai-act', ['End']],
+  ['/dora', ['End']],
+  ['/fedramp', ['End']],
+  ['/iso-27001', ['End']],
+  ['/iso-27701', ['Enter']],
+  ['/hitrust', ['Enter']],
+  ['/nist-csf', ['ArrowRight', 'ArrowDown', 'ArrowDown']],
 ];
 const b = await chromium.launch();
 const errors = [];
-for (const motion of ['no-preference', 'reduce']) {
-  const ctx = await b.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: motion });
-  const p = await ctx.newPage();
-  p.on('console', (m) => m.type() === 'error' && errors.push(`${p.url()}: ${m.text()}`));
-  p.on('pageerror', (e) => errors.push(`${p.url()}: ${e.message}`));
-  for (const [path, keys] of cases) {
-    await p.goto(base + path, { waitUntil: 'networkidle' });
-    const stage = p.locator('.fig [data-stage]').first();
-    await stage.scrollIntoViewIfNeeded();
-    const before = await p.locator('.fig [data-readout]').first().textContent();
-    await stage.focus();
-    for (const k of keys) await p.keyboard.press(k);
-    await p.waitForTimeout(1600);
-    const after = await p.locator('.fig [data-readout]').first().textContent();
-    console.log(`${motion.padEnd(13)} ${path.padEnd(16)} ${before === after ? 'UNCHANGED' : 'ok'}  ${before?.trim()}  ->  ${after?.trim()}`);
-  }
-  await ctx.close();
-}
+const jobs = ['no-preference', 'reduce'].flatMap((motion) => cases.map(([path, keys]) => ({ motion, path, keys })));
+/* Six pages at a time: each figure needs its own page in front, with focus. */
+await Promise.all(
+  Array.from({ length: 6 }, async () => {
+    for (let job; (job = jobs.shift()); ) {
+      const { motion, path, keys } = job;
+      const ctx = await b.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: motion });
+      const p = await ctx.newPage();
+      p.on('console', (m) => m.type() === 'error' && errors.push(`${p.url()}: ${m.text()}`));
+      p.on('pageerror', (e) => errors.push(`${p.url()}: ${e.message}`));
+      await p.goto(base + path, { waitUntil: 'networkidle' });
+      const stage = p.locator('.fig [data-stage]').first();
+      await stage.scrollIntoViewIfNeeded();
+      const before = await p.locator('.fig [data-readout]').first().textContent();
+      await stage.focus();
+      for (const k of keys) await p.keyboard.press(k);
+      await p.waitForTimeout(1600);
+      const after = await p.locator('.fig [data-readout]').first().textContent();
+      console.log(`${motion.padEnd(13)} ${path.padEnd(16)} ${before === after ? 'UNCHANGED' : 'ok'}  ${before?.trim()}  ->  ${after?.trim()}`);
+      await ctx.close();
+    }
+  }),
+);
 await b.close();
 console.log(errors.length ? errors.join('\n') : 'no console errors');

@@ -1,0 +1,44 @@
+---
+import Figure from '@/components/Figure.astro';
+import { buildDesk } from './build';
+import type { DeskLive } from './live';
+import { PROFILE, summary } from './profile';
+
+interface Props {
+  n: number;
+}
+
+const { n } = Astro.props;
+const { svg, geo } = buildDesk(PROFILE);
+const live: DeskLive = { channels: PROFILE, geo };
+const met = PROFILE.reduce((k, c) => k + c.met, 0);
+const all = PROFILE.reduce((k, c) => k + c.of, 0);
+---
+
+<Figure
+  n={n}
+  kind="desk"
+  title="Current, target, gap"
+  hint="Move a fader. Tap the letters to close the gaps"
+  readout={summary(PROFILE).text}
+  label="Six faders, one for each CSF function. The ladder beside each fader is the current profile and the fader is the target. Left and right arrows choose a function, up and down set its target, Space closes the gaps from the widest."
+  cfg={JSON.stringify(live)}
+>
+  <Fragment set:html={svg} />
+  <Fragment slot="caption">
+    An example company that meets {met} of the {all} outcomes. The ladder shows what it does today and the fader
+    shows its target. The pale segments between them are the gap list. The desk closes the widest gap first.
+    Order yours by risk. Channels: {PROFILE.map((c) => `${c.code} ${c.name.toLowerCase()}`).join(', ')}.
+  </Fragment>
+</Figure>
+
+<style>
+  :global([data-fig='desk'] [data-stage]:focus-visible [data-focus]) {
+    opacity: 1;
+  }
+</style>
+
+<script>
+  import { mountAll } from './live';
+  mountAll();
+</script>
