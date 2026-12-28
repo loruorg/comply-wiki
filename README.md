@@ -83,3 +83,11 @@ Corrections and questions about the legal pages go to the address in
 `src/lib/site.ts` (`SITE.corrections`). Change `updated` in `src/pages/privacy.astro`
 or `terms.astro` when you change its text. If the site starts to store or send
 anything new, change the privacy page in the same commit.
+
+## License
+
+Copyright (C) 2026 Internet Technology Services LLC.
+
+The code is under [AGPL-3.0-only](LICENSE). The text of the pages and posts is
+under the [site terms](https://comply.wiki/terms). The Archivo and JetBrains Mono
+fonts are under the SIL Open Font License 1.1.
