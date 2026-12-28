@@ -49,7 +49,9 @@ export const GET: APIRoute = () => {
     `- [Compare](${new URL('/compare', SITE.url).href}): all ${frameworks.length} frameworks on the same ${specWord} facts, side by side.`,
     `- [Crosswalk](${new URL('/crosswalk', SITE.url).href}): ${CONTROLS.length} controls that several frameworks require, each mapped to the clause every framework cites.`,
     `- [Dates ahead](${new URL('/deadlines', SITE.url).href}): every dated event from the framework pages, soonest first. Calendar feed: ${new URL('/deadlines.ics', SITE.url).href}`,
-    `- [How this is maintained](${new URL('/about', SITE.url).href}): sourcing policy, limits, and what this site collects, which is nothing.`,
+    `- [How this is maintained](${new URL('/about', SITE.url).href}): sourcing policy and limits.`,
+    `- [Privacy](${new URL('/privacy', SITE.url).href}): no accounts, cookies or analytics.`,
+    `- [Terms](${new URL('/terms', SITE.url).href}): what you may do with the content.`,
     '',
   );
 

@@ -1,0 +1,60 @@
+---
+import PolicyLayout from '@/layouts/PolicyLayout.astro';
+import { SITE } from '@/lib/site';
+---
+
+<PolicyLayout
+  title="Terms"
+  description="The terms for using comply.wiki: it is a reference and not legal advice, what you may copy, how agents may read it, and the limits of our liability."
+  path="/terms"
+  updated="2026-12-28"
+>
+  <p>{SITE.operator} runs comply.wiki. When you use the site, you accept these terms.</p>
+
+  <h2>A reference, not advice</h2>
+  <p>
+    The site gives general information about compliance frameworks. It is not legal, audit or security advice, and
+    using it does not make you our client. A finished checklist does not make a company compliant or certified. Check
+    the primary source linked on the page, and ask your lawyer, auditor or assessor before you act on something that
+    matters.
+  </p>
+
+  <h2>Accuracy</h2>
+  <p>
+    We check each page against its sources and correct errors that are <a href="/about#corrections">reported to us</a>.
+    Rules change, and a page can be wrong or out of date. Costs and timelines are estimates.
+  </p>
+
+  <h2>What you may do with the content</h2>
+  <p>
+    The site is free. You may use, print and share the checklists in your own work, client work included, and quote
+    any page with a link to it. Do not republish whole pages, sell the content, or present it as yours.
+  </p>
+  <p>
+    Agents and crawlers may read the site. Every framework page has a Markdown version, listed in{' '}
+    <a href="/llms.txt">llms.txt</a>. Do not send so many requests that the site gets slow for other people, and do not
+    try to break its security.
+  </p>
+
+  <h2>Names and trade marks</h2>
+  <p>
+    SOC 2, ISO, HITRUST, PCI DSS, FedRAMP and the other names on this site belong to their owners. comply.wiki is
+    independent. None of them has approved or sponsored it.
+  </p>
+
+  <h2>Other sites</h2>
+  <p>We link to sources that we do not control, and we are not responsible for what they publish.</p>
+
+  <h2>No warranty, and limits on liability</h2>
+  <p>
+    The site is provided as is and as available, without warranties of any kind. As far as the law allows,{' '}
+    {SITE.operator} is not liable for a loss that comes from using the site, from relying on its content, or from its
+    being unavailable. Nothing here limits a liability that the law does not allow us to limit.
+  </p>
+
+  <h2>Changes and contact</h2>
+  <p>
+    We can change these terms, and the date at the top shows the current version. How the site handles data is on the{' '}
+    <a href="/privacy">privacy page</a>. Questions go to <a href={`mailto:${SITE.corrections}`}>{SITE.corrections}</a>.
+  </p>
+</PolicyLayout>

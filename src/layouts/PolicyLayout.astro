@@ -1,0 +1,108 @@
+---
+/**
+ * A legal page: a title, the date it was last changed, and plain prose with
+ * h2 headings. Used by /privacy and /terms.
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { SITE, abs, longDate } from '@/lib/site';
+
+interface Props {
+  /** The h1, and the crumb. */
+  title: string;
+  description: string;
+  path: string;
+  /** Date of the last change to the text, YYYY-MM-DD. */
+  updated: string;
+}
+
+const { title, description, path, updated } = Astro.props;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: title,
+    description,
+    url: abs(path),
+    inLanguage: 'en',
+    dateModified: updated,
+    isPartOf: { '@type': 'WebSite', name: SITE.name, url: SITE.url },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Index', item: SITE.url },
+      { '@type': 'ListItem', position: 2, name: title, item: abs(path) },
+    ],
+  },
+];
+---
+
+<BaseLayout title={`${title} | ${SITE.name}`} description={description} path={path} jsonLd={jsonLd} crumbs={[{ label: title }]}>
+  <article class="po">
+    <h1 class="t-display po-h">{title}</h1>
+    <p class="po-date">Last changed <time datetime={updated}>{longDate(updated)}</time></p>
+    <div class="prose-qrh po-body">
+      <slot />
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .po {
+    max-width: 82rem;
+    margin-inline: auto;
+    padding: 2.25rem 1rem 0;
+  }
+
+  @media (min-width: 640px) {
+    .po {
+      padding: 3rem 1.5rem 0;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .po {
+      padding-left: 7rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .po {
+      padding-left: 8rem;
+      padding-right: 2.5rem;
+    }
+  }
+
+  .po-h {
+    font-size: clamp(3rem, 11vw, 6rem);
+  }
+
+  .po-date {
+    margin-top: 1rem;
+    font-size: 0.9375rem;
+    color: var(--color-ink-3);
+  }
+
+  .po-body {
+    margin-top: 2.25rem;
+    max-width: 66ch;
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    color: var(--color-ink-2);
+  }
+
+  .po-body :global(h2) {
+    margin-top: 2.75rem;
+    font-stretch: 86%;
+    font-weight: 680;
+    font-size: 1.5rem;
+    line-height: 1.2;
+    color: var(--color-ink);
+  }
+
+  .po-body :global(h2 + p) {
+    margin-top: 0.6rem;
+  }
+</style>

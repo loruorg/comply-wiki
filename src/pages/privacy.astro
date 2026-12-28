@@ -1,0 +1,61 @@
+---
+import PolicyLayout from '@/layouts/PolicyLayout.astro';
+import { SITE } from '@/lib/site';
+---
+
+<PolicyLayout
+  title="Privacy"
+  description="comply.wiki has no accounts, cookies, analytics or ads. What stays in your browser, what our host receives when you open a page, and what happens to an email."
+  path="/privacy"
+  updated="2026-12-28"
+>
+  <p>
+    {SITE.operator} runs comply.wiki. The site has no accounts, no cookies, no analytics, no advertising and no
+    third-party scripts, and its fonts come from this domain. We do not sell or share personal information.
+  </p>
+
+  <h2>What stays in your browser</h2>
+  <p>
+    When you tick a checklist item, your browser saves it in local storage, one entry for each framework page. We
+    never receive it, and another device shows the list unticked. To delete it, use the clear button at the top of
+    the framework page or clear the site data in your browser.
+  </p>
+  <p>
+    Your choices on the <a href="/">index</a>, <a href="/compare">comparison</a> and{' '}
+    <a href="/crosswalk">crosswalk</a> are kept in the page address, so that you can share the link. Anyone who gets
+    the link sees them.
+  </p>
+
+  <h2>What our host receives</h2>
+  <p>
+    Cloudflare delivers this site. As with any website, each request gives it your IP address, the time, the address
+    of the page, the page you came from and the name of your browser. Cloudflare uses this to deliver the page and to
+    stop attacks, under its <a href="https://www.cloudflare.com/privacypolicy/">privacy policy</a>. We see its traffic
+    totals and its record of blocked requests, and we keep no logs of our own. The legal basis is our legitimate
+    interest in a site that works and is secure (GDPR Article 6(1)(f)).
+  </p>
+
+  <h2>If you email us</h2>
+  <p>
+    We receive your address and what you write. We use it to answer you and to correct the page, on the basis of the
+    same legitimate interest. Zoho stores our mail in the United States. We delete your messages when you ask.
+  </p>
+
+  <h2>Links to other sites</h2>
+  <p>
+    The share buttons are plain links. Nothing goes to X, LinkedIn, Hacker News or Reddit until you click one. If a
+    blog post contains a YouTube video, your browser loads it from youtube-nocookie.com, and YouTube receives your IP
+    address.
+  </p>
+
+  <h2>Your rights</h2>
+  <p>
+    You can ask for a copy of the personal data we hold about you, ask us to correct or delete it, or object to its
+    use. We cannot tell which visits are yours, so this normally concerns your email. Write to{' '}
+    <a href={`mailto:${SITE.corrections}`}>{SITE.corrections}</a>. You can also complain to the data protection authority where
+    you live.
+  </p>
+
+  <h2>Changes</h2>
+  <p>If the site starts to collect something else, this page will say so first, with a new date at the top.</p>
+</PolicyLayout>

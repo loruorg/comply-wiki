@@ -55,6 +55,8 @@ const ORDER = [
   '/compare',
   '/about',
   '/blog',
+  '/privacy',
+  '/terms',
 ];
 const turnScript = `(()=>{const O=${JSON.stringify(ORDER)};const r=u=>{try{const p=new URL(u,location.href).pathname.replace(/\\/$/,'')||'/';const i=O.indexOf(p);return i<0?O.length:i}catch(e){return O.length}};const d=(a,b)=>r(b)<r(a)?'back':'fwd';addEventListener('pageswap',e=>{if(e.viewTransition&&e.activation&&e.activation.entry)e.viewTransition.types.add(d(location.href,e.activation.entry.url))});addEventListener('pagereveal',e=>{const a=e.viewTransition&&window.navigation&&navigation.activation;if(a&&a.from)e.viewTransition.types.add(d(a.from.url,location.href))})})()`;
 const image = abs(ogImage ?? `/og${path === '/' ? '/index' : path}.png`);

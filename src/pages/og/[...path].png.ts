@@ -67,6 +67,26 @@ export const getStaticPaths: GetStaticPaths = () => {
         url: `${host}/about`,
       },
     },
+    {
+      path: 'privacy',
+      card: {
+        kind: 'page',
+        title: 'Privacy',
+        subtitle: 'No accounts, cookies, analytics or ads. Checklist progress stays in your browser.',
+        foot: SITE.corrections,
+        url: `${host}/privacy`,
+      },
+    },
+    {
+      path: 'terms',
+      card: {
+        kind: 'page',
+        title: 'Terms',
+        subtitle: 'A reference, not legal advice. What you may copy, how agents may read it, and the limits of our liability.',
+        foot: SITE.corrections,
+        url: `${host}/terms`,
+      },
+    },
   ];
 
   for (const key of SECTION_ORDER) {
