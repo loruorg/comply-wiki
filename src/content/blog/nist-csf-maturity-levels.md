@@ -42,7 +42,7 @@ No, as [Cybersierra's guide to CSF maturity](https://www.cybersierra.co/blog/nis
 
 ![Illustration for Does NIST CSF 2.0 have maturity levels?](/blog/nist-csf-maturity-levels/image-1-664a7bfb24f9.webp)
 
-According to the [comply.wiki NIST CSF 2.0 checklist](https://www.cybersierra.co/blog/nist-csf-maturity-levels-everything-you-need-to-know), the CSF contains six Functions (Govern, Identify, Protect, Detect, Respond, Recover) and 106 outcomes. It also contains Organizational Profiles, which you write as a Current Profile and a Target Profile, and the four Tiers.
+According to the [comply.wiki NIST CSF 2.0 checklist](https://comply.wiki/nist-csf), the CSF contains six Functions (Govern, Identify, Protect, Detect, Respond, Recover) and 106 outcomes. It also contains Organizational Profiles, which you write as a Current Profile and a Target Profile, and the four Tiers.
 
 The framework has no pass mark, and NIST certifies nobody.
 
@@ -75,7 +75,7 @@ For Tier 4, Adaptive, Appendix B states that "Cybersecurity risk management is p
 
 Because the Tier text treats governance and management separately, read your own state against both halves before you write a Tier statement. A Tier sits beside your Current and Target Profiles, and our [walk-through of a first Profile pass](https://comply.wiki/blog/nist-csf-implementation-steps) shows how those are built.
 
-For how to apply the Tiers, use NIST's SP 1302, the "[Quick-Start Guide for Using the CSF Tiers](https://csrc.nist.gov/pubs/sp/1302/ipd)". Check it before you put a Tier on a questionnaire.
+For how to apply the Tiers, use NIST's SP 1302, the "[Quick-Start Guide for Using the CSF Tiers](https://csrc.nist.gov/pubs/sp/1302/final)". Check it before you put a Tier on a questionnaire.
 
 ## Which Tier should you target, and how do Profiles fit?
 
@@ -89,7 +89,7 @@ The Profiles carry the work, and the Tier describes the rigor around it. The CSW
 
 The gap list is the difference between the two Profiles.
 
-[NIST's Quick-Start Guide for Using the CSF Tiers (SP 1302)](https://csrc.nist.gov/pubs/sp/1302/ipd) covers how to use Tiers with Profiles. Give every Tier statement a scope, because "Tier 3" alone doesn't say what it covers.
+[NIST's Quick-Start Guide for Using the CSF Tiers (SP 1302)](https://csrc.nist.gov/pubs/sp/1302/final) covers how to use Tiers with Profiles. Give every Tier statement a scope, because "Tier 3" alone doesn't say what it covers.
 
 A scoped statement a buyer can read looks like this: "Whole company: Tier 2 today. Tier 3 targeted for the systems that hold customer data. Gaps are listed in the Target Profile."
 
@@ -193,7 +193,7 @@ Take a mapping from the CSF to another standard as valid only where NIST's own I
 
 ### Is there an official NIST tool to score CSF maturity?
 
-No. CSF 2.0 defines no scoring scale, as [Cybersierra's maturity guide](https://www.cybersierra.co/blog/nist-csf-maturity-levels-everything-you-need-to-know) confirms. NIST publishes the four Tiers in [CSWP 29 Appendix B](https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=957258), the [SP 1302 Tiers Quick-Start Guide](https://csrc.nist.gov/pubs/sp/1302/ipd), other Quick Start Guides and Informative References. Any score you report is your own scale.
+No. CSF 2.0 defines no scoring scale, as [Cybersierra's maturity guide](https://www.cybersierra.co/blog/nist-csf-maturity-levels-everything-you-need-to-know) confirms. NIST publishes the four Tiers in [CSWP 29 Appendix B](https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=957258), the [SP 1302 Tiers Quick-Start Guide](https://csrc.nist.gov/pubs/sp/1302/final), other Quick Start Guides and Informative References. Any score you report is your own scale.
 
 ### Does a 10-person company need the CSF?
 
