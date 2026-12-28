@@ -8,6 +8,8 @@ export const SITE = {
   revision: '2026-12',
   /** Where readers send corrections and questions. Shown on /about, /privacy and /terms. */
   corrections: 'corrections@comply.wiki',
+  /** The public source repository. Linked from the footer. */
+  repo: 'https://github.com/loruorg/comply.wiki',
   /** The company named on the legal pages. */
   operator: 'Internet Technology Services LLC',
 } as const;
