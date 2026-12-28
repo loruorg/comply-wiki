@@ -22,7 +22,7 @@ interface Props {
 
 const { post, all } = Astro.props;
 const d = post.data;
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
 
 const path = postPath(post.id);
 const url = abs(path);
@@ -33,6 +33,8 @@ const description = summary(post);
 const image = d.image ? abs(d.image) : undefined;
 const shareImage = image ?? abs(`/og/blog/${post.id}.png`);
 const faq = (d.faq ?? []).filter((q) => q.question.trim() && q.answer.trim());
+/* Most posts answer the front matter questions in their body. Printing them again would repeat the section. */
+const faqInBody = headings.some((h) => /^frequently asked questions$/i.test(h.text.trim()));
 const more = related(post, all);
 const own = d.schema_json?.trim();
 const full = `${d.title} | ${SITE.name}`;
@@ -152,7 +154,7 @@ const paragraphs = (s: string) => s.split(/\n\s*\n/).map((p) => p.trim()).filter
       {
         d.image && (
           <figure class="bp-hero">
-            <img src={d.image} alt={d.image_alt ?? ''} decoding="async" fetchpriority="high" />
+            <img src={d.image} alt={/^illustration for /i.test(d.image_alt ?? '') ? '' : (d.image_alt ?? '')} decoding="async" fetchpriority="high" />
           </figure>
         )
       }
@@ -162,7 +164,7 @@ const paragraphs = (s: string) => s.split(/\n\s*\n/).map((p) => p.trim()).filter
       </div>
 
       {
-        faq.length > 0 && (
+        faq.length > 0 && !faqInBody && (
           <section class="bp-faq" aria-labelledby="bp-faq-h">
             <h2 id="bp-faq-h" class="t-head bp-faq-h">
               Questions

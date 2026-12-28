@@ -90,8 +90,18 @@ const blogBody = {
       },
     },
     {
+      // An opening paragraph set wholly in bold is plain text.
+      filter: ['p'],
+      visit: (node) => {
+        const [only, ...rest] = node.children;
+        return rest.length === 0 && only?.tagName === 'strong' ? { ...node, children: only.children } : undefined;
+      },
+    },
+    {
       filter: ['img'],
       visit: (node, ctx) => {
+        // "Illustration for <heading>" repeats the heading above it: the picture is decoration.
+        if (/^illustration for /i.test(String(node.properties?.alt ?? ''))) ctx.setProperty(node, 'alt', '');
         ctx.setProperty(node, 'loading', 'lazy');
         ctx.setProperty(node, 'decoding', 'async');
       },
