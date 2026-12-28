@@ -196,7 +196,7 @@ No. A SOC 2 report is a CPA firm's attestation and there is no certificate, whil
 
 ### What is the difference between FedRAMP Rev5 and 20x?
 
-Rev5 agency authorization has a required agency partnership and an optional, highly recommended Readiness Assessment. 20x has its own pages on fedramp.gov, and our [FedRAMP framework page](https://www.fedramp.gov/rev5/agency-authorization/) summarises what 20x requires.
+[Rev5 agency authorization](https://www.fedramp.gov/rev5/agency-authorization/) has a required agency partnership and an optional, highly recommended Readiness Assessment. 20x has its own pages on fedramp.gov, and our [FedRAMP framework page](https://comply.wiki/fedramp) summarises what 20x requires.
 
 ### Does FedRAMP still use Low, Moderate and High?
 
