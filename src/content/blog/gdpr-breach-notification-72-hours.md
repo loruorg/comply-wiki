@@ -142,7 +142,7 @@ Verified backups alone don't settle the question. The answer turns on the facts,
 
 ## What fine applies if you miss the 72 hours?
 
-Missing the 72 hours is an Article 33 infringement, and [Article 83(4)(a)](https://www.legiscope.com/blog/gdpr-data-breach-notification.html) caps the fine at 10 million euro or, for an undertaking, 2% of total worldwide annual turnover of the preceding financial year, whichever is higher.
+Missing the 72 hours is an Article 33 infringement, and [Article 83(4)(a)](https://gdpr-info.eu/art-83-gdpr/) caps the fine at 10 million euro or, for an undertaking, 2% of total worldwide annual turnover of the preceding financial year, whichever is higher.
 
 
 
@@ -227,6 +227,6 @@ comply.wiki is a reference, not legal advice. Counsel decides edge cases such as
 
 ## Sources
 
-[Art. 33 GDPR - Notification of a personal data breach to…](https://gdpr-info.eu/art-33-gdpr/) · [Art. 83 GDPR - General conditions for imposing…](https://gdpr-info.eu/art-83-gdpr/) · [Art. 3 GDPR - Territorial scope](https://gdpr-info.eu/art-3-gdpr/) · [Art. 4 GDPR - Definitions](https://gdpr-info.eu/art-4-gdpr/) · [Art. 34 GDPR - Communication of a personal data breach to…](https://gdpr-info.eu/art-34-gdpr/) · [EDPB Guidelines 9/2022 on personal data breach notification…](https://www.edpb.europa.eu/system/files/2023-04/edpb_guidelines_202209_personal_data_breach_notification_v2.0_en.pdf) · [gdprledger.com](https://www.gdprledger.com/guides/data-breach-notification-gdpr) · [Recital 85 - Notification obligation of breaches to the…](https://gdpr-info.eu/recitals/no-85/). Every other source is linked where the article cites it.
+[Art. 33 GDPR - Notification of a personal data breach to…](https://gdpr-info.eu/art-33-gdpr/) · [Art. 83 GDPR - General conditions for imposing…](https://gdpr-info.eu/art-83-gdpr/) · [Art. 3 GDPR - Territorial scope](https://gdpr-info.eu/art-3-gdpr/) · [Art. 4 GDPR - Definitions](https://gdpr-info.eu/art-4-gdpr/) · [Art. 34 GDPR - Communication of a personal data breach to…](https://gdpr-info.eu/art-34-gdpr/) · [EDPB Guidelines 9/2022 on personal data breach notification…](https://www.edpb.europa.eu/system/files/2023-04/edpb_guidelines_202209_personal_data_breach_notification_v2.0_en.pdf) · [gdprledger.com](https://www.gdprledger.com/guides/data-breach-notification-gdpr) · [Regulation (EU) 2016/679 (GDPR), EUR-Lex](https://www.legiscope.com/blog/gdpr-data-breach-notification.html). Every other source is linked where the article cites it.
 
 Facts checked on 28 December 2026 against 14 sources.
