@@ -26,7 +26,7 @@ title: SOC 2 audit readiness timeline for 20 people
 updatedDate: "2026-12-28"
 ---
 
-For a company of about 20 people starting near zero, the SOC 2 audit readiness timeline is 7 to 10 months to a first Type 2 and 3 to 6 months to a Type 1. These are practitioner ranges on the [comply.wiki SOC 2 framework page](https://soc2auditors.io/resources/soc2-audit-timeline). The observation window is the longest fixed part, so count back from the buyer's deadline. You receive a CPA firm's attestation report, not a certificate.
+For a company of about 20 people starting near zero, the SOC 2 audit readiness timeline is 7 to 10 months to a first Type 2 and 3 to 6 months to a Type 1. These are practitioner ranges on the [comply.wiki SOC 2 framework page](https://comply.wiki/soc-2). The observation window is the longest fixed part, so count back from the buyer's deadline. You receive a CPA firm's attestation report, not a certificate.
 
 
 
@@ -183,7 +183,7 @@ It is not an attestation, and the CPA firm does not issue it.
 
 Year two is lighter than year one, in the practitioner view, because the policies, risk assessment and tooling already exist.
 
-Evidence collection does not pause. Audit Suisse notes that "Evidence must support what actually happened during the reporting period," and a [Konfirmity guide](https://auditsuisse.com/soc-2-audit-timeline-what-to-expect) warns that deals can stall without "continuous evidence collection."
+Evidence collection does not pause. [Audit Suisse](https://auditsuisse.com/soc-2-audit-timeline-what-to-expect) notes that "Evidence must support what actually happened during the reporting period," and a [Konfirmity guide](https://www.konfirmity.com/blog/soc-2-audit-timeline) warns that deals can stall without "continuous evidence collection."
 
 
 
