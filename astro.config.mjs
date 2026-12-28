@@ -90,11 +90,12 @@ const blogBody = {
       },
     },
     {
-      // An opening paragraph set wholly in bold is plain text.
+      // A whole paragraph in bold is plain text. A short bold line is a label and stays.
       filter: ['p'],
       visit: (node) => {
         const [only, ...rest] = node.children;
-        return rest.length === 0 && only?.tagName === 'strong' ? { ...node, children: only.children } : undefined;
+        const length = (n) => n.value?.length ?? (n.children ?? []).reduce((sum, c) => sum + length(c), 0);
+        return rest.length === 0 && only?.tagName === 'strong' && length(only) > 80 ? { ...node, children: only.children } : undefined;
       },
     },
     {
