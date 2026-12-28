@@ -98,7 +98,7 @@ Read SOC 2, ISO 27001 or PCI DSS first when a contract names one, and weigh them
 
 ## What does each compliance framework cost and how long does it take?
 
-For a company of about 20 people starting near zero, year-one external cost runs from $0 to $380k and time to first result from days to 16 months, depending on the framework.
+For a company of about 20 people starting near zero, year-one external cost runs from $0 to $380k and time to first result from days to 18 months, depending on the framework.
 
 | Framework | Time to first result | External cost, year one |
 | --- | --- | --- |
