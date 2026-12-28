@@ -27,7 +27,6 @@ When a healthcare customer asks you for a BAA, two contracts get confused: the B
 
 
 > **Key takeaways**
-
 > - [AWS's BAA](https://baagenerator.com/blog/does-aws-sign-a-baa) covers only HIPAA-eligible services.
 > - [One organization agreement](https://aws.amazon.com/blogs/security/accept-a-baa-with-aws-for-all-accounts-in-your-organization/) covers all current and future accounts in the organization.
 > - Access control, audit logging and encryption remain yours to build and document after you accept.
