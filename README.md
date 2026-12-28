@@ -21,6 +21,7 @@ each interactive part is a small module script over server-rendered HTML.
 | `node scripts/validate-data.mjs [slug...]` | Checks framework files without a build: schema, ids, tags, em dashes, milestones, schedule totals; prints word counts |
 | `node scripts/validate-crosswalk.mjs` | Checks the crosswalk: ids, families, slugs, checklist item ids |
 | `node scripts/turn-check.mjs [base] [--frames]` | Clicks through page turns in Chromium, fails on view transition errors |
+| `node scripts/figure-check.mjs [base]` | Drives every figure by keyboard on the built site and reports whether its readout changed |
 | `node scripts/check-dist.mjs` | Checks the build: one h1, canonicals, OG images, JSON-LD, links, anchors, no inline styles, no em dashes |
 | `node scripts/serve-dist.mjs` | Serves `dist/` with its `_headers`, for local CSP checks |
 | `node scripts/shoot.mjs jobs.json` | Screenshot runner for design review |
@@ -45,7 +46,10 @@ One Markdown file per post: `src/content/blog/<slug>.md`, published at
 `publishDate` (YYYY-MM-DD), and optional `updatedDate`, `tags`, `faq` (a list of
 `question` and `answer`), `author`, `image` and `image_alt`, and `schema_json`
 (JSON-LD, printed as written in place of the generated BlogPosting and FAQPage).
-Other keys are ignored. The body starts at h2. Put a post's pictures in
+Other keys are ignored. The body starts at h2. The build prints a wholly bold
+paragraph as plain text, treats a picture whose alt text starts with
+"Illustration for" as decoration, and leaves out the front matter questions when
+the body has a "Frequently asked questions" section. Put a post's pictures in
 `public/blog/<slug>/` and reference them as `/blog/<slug>/<file>`. With no posts,
 `/blog` is noindex and out of the sitemap. `check-dist` only warns about the
 text of posts, because they are written outside this repo.
@@ -75,4 +79,7 @@ inline scripts are hashed into the Content Security Policy, so it allows no
 inline script or style. Under `/blog/` the policy also allows images from any
 HTTPS host and YouTube embeds.
 
-Corrections go to the address in `src/lib/site.ts` (`SITE.corrections`).
+Corrections and questions about the legal pages go to the address in
+`src/lib/site.ts` (`SITE.corrections`). Change `updated` in `src/pages/privacy.astro`
+or `terms.astro` when you change its text. If the site starts to store or send
+anything new, change the privacy page in the same commit.

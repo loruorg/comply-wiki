@@ -132,6 +132,8 @@ use `.fig-mono`, `.fig-cond` and `.fig-sans` for text drawn in the SVG.
   calendar feed.
 - **About**: numbered sections, the corrections address, a List of Effective
   Pages and a Record of Revisions, as a handbook carries them.
+- **Privacy and Terms** (`PolicyLayout`): a title, the date of the last change and
+  plain prose. No section numbers, boxes or rules. Linked from the imprint.
 - **404**: "This page intentionally left blank", centred on the sheet, then the
   full index.
 - **Blog** (`/blog`, `/blog/<slug>`): the index is ruled rows (stamp date in the
@@ -139,7 +141,7 @@ use `.fig-mono`, `.fig-cond` and `.fig-sans` for text drawn in the SVG.
   section-head face, a record row (published, updated, reading time, author),
   then the Markdown body: h2 on an ink rule, square bullets, blockquote on an ink
   bar, tables that scroll inside a shaded region, footnotes as Sources. Then the
-  questions, a call to the index, and up to three posts that share its tags.
+  questions, if the body does not already answer them, a call to the index, and up to three posts that share its tags.
 
 ## Checklists
 
@@ -163,7 +165,9 @@ script per figure.
 | Annunciator panel | Sector regimes | Guarded switches light the regime a deal pulls in | Oblique |
 | One control, four regimes | Frameworks | Gear train: one crank moves four dials | Oblique |
 | Observation window | SOC 2 | Strip-chart recorder; the pen writes only inside the window | Oblique |
-| Deadline clocks | GDPR, HIPAA, CCPA | One panel instrument set to each regulation's clock | Oblique |
+| Deadline clocks | GDPR, HIPAA, CCPA, PCI DSS, EU AI Act, DORA, FedRAMP | One panel instrument set to each regulation's clock | Oblique |
+| Certificate cycle | ISO 27001, ISO 27701, HITRUST | Program time switch; one turn is one certificate, and a pin drops a card when an audit is due | Oblique |
+| Current, target, gap | NIST CSF | Six-channel fader desk; ladders are the current profile, faders the target | Oblique |
 
 Rules the kit enforces or the figures follow: solids painted back to front with
 faces toned by facing under one upper-left light; silhouettes and creases drawn,
