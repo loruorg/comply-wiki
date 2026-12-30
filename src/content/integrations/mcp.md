@@ -92,6 +92,33 @@ Put this in `.vscode/mcp.json`:
 | `shared_controls` | Controls that several frameworks share, with the clause of each |
 | `upcoming_dates` | Coming dates, soonest first |
 
+comply.wiki covers 12 frameworks. Other laws, such as the privacy and health laws of US states, are not in it.
+
+## Without a client
+
+The transport is Streamable HTTP. A tool call is one request, with no session:
+
+```sh
+curl https://comply.wiki/mcp \
+  -H 'content-type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_checklist","arguments":{"framework":"soc-2"}}}'
+```
+
+A client of protocol version 2026-07-28 also sends its version in the headers and in `_meta`:
+
+```sh
+curl https://comply.wiki/mcp \
+  -H 'content-type: application/json' \
+  -H 'mcp-protocol-version: 2026-07-28' \
+  -H 'mcp-method: tools/call' \
+  -H 'mcp-name: get_checklist' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_checklist","arguments":{"framework":"soc-2"},"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}}'
+```
+
+The versions 2025-11-25, 2025-06-18, 2025-03-26 and 2024-11-05 start with `initialize`. The same data is in [JSON files](/api/frameworks.json).
+
+## Your data
+
 The server gets what your assistant sends with a tool call, such as the name of a framework or a search word, and does not store it. Your code and your policies stay with your assistant.
 
 An assistant can read a repository, but not see how your company works. Treat its answer as a first pass. It does not replace the auditor or the lawyer.

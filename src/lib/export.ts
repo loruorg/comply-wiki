@@ -1,5 +1,5 @@
 import { frameworks, codeOf } from '@/data/frameworks';
-import { SECTIONS, SPEC_LABELS, itemCount, type ChecklistItem, type Framework, type Procedure } from '@/data/types';
+import { SECTIONS, SPEC_LABELS, itemCount, type Callout, type ChecklistItem, type Framework, type Procedure } from '@/data/types';
 import { CONTROLS, FAMILY_LABEL } from '@/data/crosswalk';
 import { BOOK_DATES } from './timeline';
 import { htmlToMarkdown } from './markdown';
@@ -40,6 +40,7 @@ function summary(f: Framework) {
     section: SECTIONS[f.section].label,
     condition: f.condition,
     itemCount: itemCount(f),
+    incidentItemCount: (f.nonNormal ?? []).reduce((n, p) => n + p.items.length, 0),
     url: abs(`/${f.slug}`),
     json: abs(files.json),
     markdown: abs(files.markdown),
@@ -48,6 +49,8 @@ function summary(f: Framework) {
     calendar: abs(files.calendar),
   };
 }
+
+const notes = (callouts: Callout[] = []) => callouts.map((c) => ({ kind: c.kind, ...(c.title ? { title: c.title } : {}), body: htmlToMarkdown(c.body) }));
 
 const procedure = (f: Framework, kind: 'checklist' | 'incident') => (p: Procedure) => ({
   id: p.id,
@@ -63,6 +66,7 @@ const procedure = (f: Framework, kind: 'checklist' | 'incident') => (p: Procedur
     ...(i.detail ? { detail: htmlToMarkdown(i.detail) } : {}),
     url: itemUrl(f, i),
   })),
+  notes: notes(p.callouts),
 });
 
 export const frameworkList = () => ({ ...envelope('/'), frameworks: frameworks.map(summary) });
@@ -76,6 +80,7 @@ export function frameworkData(f: Framework) {
     ...(f.notFor ? { notFor: f.notFor } : {}),
     triggers: f.applicability.triggers ?? [],
     exemptions: f.applicability.exemptions ?? [],
+    scopeNotes: notes(f.applicability.callouts),
     facts: f.spec.map((s) => ({ key: s.key, label: SPEC_LABELS[s.key], value: s.value, ...(s.note ? { note: s.note } : {}) })),
     dates: f.milestones.map((m) => ({ date: m.date, label: m.label, tentative: !!m.tentative })),
     schedule: { goal: f.schedule.goal, weeks: total, phases: f.schedule.phases.map((p) => ({ ...p, alongside: !!p.alongside })) },
@@ -87,6 +92,8 @@ export function frameworkData(f: Framework) {
 
 export const crosswalkData = () => ({
   ...envelope('/crosswalk'),
+  about:
+    'A framework that is not listed for a control has no clause to cite for it. It can still cover the work, and an auditor can still ask. `item` is the id of the checklist item that carries the control, when one does.',
   controls: CONTROLS.map((c) => ({ id: c.id, label: c.label, family: FAMILY_LABEL[c.family], gloss: c.gloss, frameworks: c.maps })),
 });
 
