@@ -1,7 +1,7 @@
 ---
 tool: CISO Assistant
 title: Compliance checklists for CISO Assistant
-seoTitle: SOC 2 and ISO 27001 libraries for CISO Assistant | comply.wiki
+seoTitle: SOC 2 library for CISO Assistant, free | comply.wiki
 description: "Free CISO Assistant libraries with the SOC 2, ISO 27001, GDPR and HIPAA work lists for a small SaaS company, and mappings between the frameworks."
 lead: CISO Assistant is an open source GRC platform and has the official text of many frameworks. These libraries add the work list for a small SaaS company, one for each of our frameworks.
 summary: Libraries for the open source GRC platform, with a work list for each framework and mappings between them.
