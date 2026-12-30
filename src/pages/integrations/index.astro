@@ -7,7 +7,7 @@ import { SITE, abs } from '@/lib/site';
 const path = '/integrations';
 const all = await allIntegrations();
 const tools = all.map((i) => i.data.tool);
-const description = 'Work the SOC 2, ISO 27001, GDPR and HIPAA checklists in Claude, ChatGPT, GitHub issues, Excel, n8n or your calendar. Free, no account.';
+const description = 'Work the SOC 2, ISO 27001, GDPR and HIPAA checklists in Claude, ChatGPT, GitHub, Excel, n8n, Obsidian or your calendar. Free, no account.';
 
 const jsonLd = [
   webPage('CollectionPage', { name: 'Integrations', description, path }, {
