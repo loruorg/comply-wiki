@@ -10,9 +10,10 @@ const base = process.argv[2] ?? 'http://localhost:8787';
 const url = `${base}/mcp`;
 const json = { 'content-type': 'application/json', accept: 'application/json, text/event-stream' };
 let next = 0;
+const ask = (init) => fetch(url, { signal: AbortSignal.timeout(20_000), ...init });
 
 async function send(method, params, headers = {}) {
-  const res = await fetch(url, { method: 'POST', headers: { ...json, ...headers }, body: JSON.stringify({ jsonrpc: '2.0', id: ++next, method, ...(params ? { params } : {}) }) });
+  const res = await ask({ method: 'POST', headers: { ...json, ...headers }, body: JSON.stringify({ jsonrpc: '2.0', id: ++next, method, ...(params ? { params } : {}) }) });
   return { status: res.status, body: await res.json() };
 }
 async function call(name, args) {
@@ -38,7 +39,7 @@ const checks = {
     const { body } = await send('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'check', version: '1' } });
     assert.equal(body.result.protocolVersion, '2025-06-18');
     assert.equal((await send('initialize', { protocolVersion: '1999-01-01' })).body.result.protocolVersion, '2025-11-25');
-    const note = await fetch(url, { method: 'POST', headers: json, body: '{"jsonrpc":"2.0","method":"notifications/initialized"}' });
+    const note = await ask({ method: 'POST', headers: json, body: '{"jsonrpc":"2.0","method":"notifications/initialized"}' });
     assert.equal(note.status, 202);
     const { tools } = (await send('tools/list')).body.result;
     assert.deepEqual(tools.map((t) => t.name), ['list_frameworks', 'find_frameworks', 'get_framework', 'get_checklist', 'search_items', 'shared_controls', 'upcoming_dates']);
@@ -62,10 +63,12 @@ const checks = {
   async 'tools answer from the book'() {
     const { frameworks } = await data('list_frameworks', {});
     assert.ok(frameworks.length >= 12);
-    for (const f of frameworks) {
-      const all = await data('get_checklist', { framework: f.designation, kind: 'all' });
-      assert.equal(all.sections.reduce((n, s) => n + s.items.length, 0), f.itemCount, f.slug);
-    }
+    await Promise.all(
+      frameworks.map(async (f) => {
+        const all = await data('get_checklist', { framework: f.designation, kind: 'all' });
+        assert.equal(all.sections.reduce((n, s) => n + s.items.length, 0), f.itemCount, f.slug);
+      }),
+    );
     const work = await data('get_checklist', { framework: 'soc2' });
     assert.ok(work.sections.every((s) => s.kind === 'checklist'));
     const one = await data('get_checklist', { framework: 'soc-2', section: work.sections[1].id });
@@ -107,18 +110,18 @@ const checks = {
     const tool = await send('tools/call', { name: 'get_controls', arguments: {} });
     assert.match(tool.body.error.message, /The tools are: list_frameworks/);
     assert.match((await send('prompts/list')).body.error.message, /call tools\/list/);
-    const bad = await fetch(url, { method: 'POST', headers: json, body: '{' });
+    const bad = await ask({ method: 'POST', headers: json, body: '{' });
     assert.equal(bad.status, 400);
   },
   async 'other methods'() {
-    assert.equal((await fetch(url, { headers: { accept: 'text/event-stream' } })).status, 405);
-    const page = await fetch(url, { headers: { accept: 'text/html' }, redirect: 'manual' });
+    assert.equal((await ask({ headers: { accept: 'text/event-stream' } })).status, 405);
+    const page = await ask({ headers: { accept: 'text/html' }, redirect: 'manual' });
     assert.deepEqual([page.status, new URL(page.headers.get('location')).pathname], [302, '/integrations/mcp']);
-    const cors = await fetch(url, { method: 'OPTIONS', headers: { origin: 'https://example.com' } });
+    const cors = await ask({ method: 'OPTIONS', headers: { origin: 'https://example.com' } });
     assert.deepEqual([cors.status, cors.headers.get('access-control-allow-origin')], [204, '*']);
-    const batch = await fetch(url, { method: 'POST', headers: json, body: '[{"jsonrpc":"2.0","id":1,"method":"ping"},{"jsonrpc":"2.0","method":"notifications/x"}]' });
+    const batch = await ask({ method: 'POST', headers: json, body: '[{"jsonrpc":"2.0","id":1,"method":"ping"},{"jsonrpc":"2.0","method":"notifications/x"}]' });
     assert.equal((await batch.json()).length, 1);
-    assert.equal((await fetch(url, { method: 'POST', headers: json, body: JSON.stringify({ a: 'x'.repeat(70_000) }) })).status, 413);
+    assert.equal((await ask({ method: 'POST', headers: json, body: JSON.stringify({ a: 'x'.repeat(70_000) }) })).status, 413);
   },
 };
 
