@@ -330,7 +330,7 @@ const fedramp: Framework = {
     },
     {
       label: 'Consolidated Rules for 2026, Marketplace listing rules',
-      url: 'https://www.fedramp.gov/2026/providers/implement/marketplace/marketplace-listing/',
+      url: 'https://www.fedramp.gov/2026/reference/marketplace-listing/',
       primary: true,
     },
     {

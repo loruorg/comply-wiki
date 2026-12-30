@@ -4,6 +4,7 @@ import { OVERLAP } from './research';
 import { SITUATIONS, SITUATIONS_HUB, situationPath } from './situations';
 import { TEMPLATES, TEMPLATES_HUB, templatePath } from './templates';
 import { TOOLS_HUB, TOOL_PAGES } from './tools';
+import { ALTERNATIVES } from './vendors';
 
 /**
  * Every page that is neither a framework page nor a post, in one list, by
@@ -49,7 +50,7 @@ export const GUIDE_GROUPS: GuideGroup[] = [
 ];
 
 /** Reference pages that stand alone. */
-export const REFERENCE: Guide[] = [GLOSSARY, OVERLAP];
+export const REFERENCE: Guide[] = [GLOSSARY, OVERLAP, ALTERNATIVES];
 
 /** Every page of these groups, hubs included, without /compare, which has its own share card. */
 export const GUIDES: Guide[] = [
