@@ -5,57 +5,53 @@ import { SITE } from '@/lib/site';
 
 <PolicyLayout
   title="Privacy"
-  description="comply.wiki has no accounts, cookies, analytics or ads. What stays in your browser, what our host receives when you open a page, and what happens to an email."
+  description="comply.wiki has no accounts, and your checklist progress stays in your browser. What data our servers see, why we use it, who else gets it and how to have it deleted."
   path="/privacy"
-  updated="2026-12-28"
+  updated="2026-12-30"
 >
   <p>
-    {SITE.operator} runs comply.wiki. The site has no accounts, no cookies, no analytics, no advertising and no
-    third-party scripts, and its fonts come from this domain. We do not sell or share personal information.
+    comply.wiki is run by {SITE.operator}, a company in the United States. For anything on this page, write to{' '}
+    <a href={`mailto:${SITE.corrections}`}>{SITE.corrections}</a>.
   </p>
 
-  <h2>What stays in your browser</h2>
+  <h2>What we collect</h2>
   <p>
-    When you tick a checklist item, your browser saves it in local storage, one entry for each framework page. We
-    never receive it, and another device shows the list unticked. To delete it, use the clear button at the top of
-    the framework page or clear the site data in your browser.
+    The site has no accounts, and your checklist progress stays in your browser. Our servers see the technical data of
+    your visit, such as your IP address, your browser and the page you open. We use it for security and for visit
+    statistics.
   </p>
+  <p>If you write to us, we keep your address and your message.</p>
+  <p>We only use the cookies and browser storage that comply.wiki needs to work.</p>
+
+  <h2>Why we use it</h2>
   <p>
-    Your choices on the <a href="/">index</a>, <a href="/compare">comparison</a> and{' '}
-    <a href="/crosswalk">crosswalk</a> are kept in the page address, so that you can share the link. Anyone who gets
-    the link sees them.
+    We use this data to show you the site, to answer you, to keep comply.wiki safe, to improve it, and to meet our
+    legal duties. Our legal grounds are our legitimate interest in a safe and useful site, the law, and your consent
+    where we ask for it. You can withdraw consent at any time.
   </p>
 
-  <h2>What our host receives</h2>
+  <h2>Who else gets it</h2>
   <p>
-    Cloudflare delivers this site. As with any website, each request gives it your IP address, the time, the address
-    of the page, the page you came from and the name of your browser. Cloudflare uses this to deliver the page and to
-    stop attacks, under its <a href="https://www.cloudflare.com/privacypolicy/">privacy policy</a>. We see its traffic
-    totals and its record of blocked requests, and we keep no logs of our own. The legal basis is our legitimate
-    interest in a site that works and is secure (GDPR Article 6(1)(f)).
+    Companies that host comply.wiki, protect it, count its visits or deliver its mail process data for us. We can also
+    share data when the law requires it, to protect our rights, or with a new owner of comply.wiki.
+  </p>
+  <p>We do not sell your data or share it for advertising.</p>
+  <p>
+    We and these companies work in the United States and other countries. Where the law requires it, standard
+    contractual clauses or a similar safeguard protect the transfer.
   </p>
 
-  <h2>If you email us</h2>
+  <h2>How long we keep it</h2>
   <p>
-    We receive your address and what you write. We use it to answer you and to correct the page, on the basis of the
-    same legitimate interest. Zoho stores our mail in the United States. We delete your messages when you ask.
-  </p>
-
-  <h2>Links to other sites</h2>
-  <p>
-    The share buttons are plain links. Nothing goes to X, LinkedIn, Hacker News or Reddit until you click one. If a
-    blog post contains a YouTube video, your browser loads it from youtube-nocookie.com, and YouTube receives your IP
-    address.
+    We keep data about you only as long as we need it. If you ask us to delete it, we delete it or make it anonymous
+    within 90 days. Records that we need for security, for legal claims or by law can stay longer.
   </p>
 
   <h2>Your rights</h2>
   <p>
-    You can ask for a copy of the personal data we hold about you, ask us to correct or delete it, or object to its
-    use. We cannot tell which visits are yours, so this normally concerns your email. Write to{' '}
-    <a href={`mailto:${SITE.corrections}`}>{SITE.corrections}</a>. You can also complain to the data protection authority where
-    you live.
+    You can ask for a copy of your data, correct it, delete it, move it to another service, and object to or limit its
+    use. Write to us. We will not treat you differently because of it. You can also complain to the data protection
+    authority where you live.
   </p>
-
-  <h2>Changes</h2>
-  <p>If the site starts to collect something else, this page will say so first, with a new date at the top.</p>
+  <p>comply.wiki is not meant for children under 13. When this policy changes, so does the date at the top.</p>
 </PolicyLayout>

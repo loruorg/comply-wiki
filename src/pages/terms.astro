@@ -5,56 +5,57 @@ import { SITE } from '@/lib/site';
 
 <PolicyLayout
   title="Terms"
-  description="The terms for using comply.wiki: it is a reference and not legal advice, what you may copy, how agents may read it, and the limits of our liability."
+  description="The terms for using comply.wiki: what you may do with the checklists and the code, no legal advice, no warranty, and the limits of our liability."
   path="/terms"
-  updated="2026-12-28"
+  updated="2026-12-30"
 >
-  <p>{SITE.operator} runs comply.wiki. When you use the site, you accept these terms.</p>
-
-  <h2>A reference, not advice</h2>
   <p>
-    The site gives general information about compliance frameworks. It is not legal, audit or security advice, and
-    using it does not make you our client. A finished checklist does not make a company compliant or certified. Check
-    the primary source linked on the page, and ask your lawyer, auditor or assessor before you act on something that
-    matters.
+    These terms are an agreement between you and {SITE.operator} ("we"). By using comply.wiki, you accept them. The{' '}
+    <a href="/privacy">privacy policy</a> covers personal data.
   </p>
 
-  <h2>Accuracy</h2>
+  <h2>Using comply.wiki</h2>
   <p>
-    We check each page against its sources and correct errors that are <a href="/about#corrections">reported to us</a>.
-    Rules change, and a page can be wrong or out of date. Costs and timelines are estimates.
+    comply.wiki is free. We can change, limit or end any part of it at any time. Do not break the law with it, and do
+    not attack or overload it. Agents and crawlers may read it.
   </p>
 
-  <h2>What you may do with the content</h2>
+  <h2>Content and code</h2>
   <p>
-    The site is free. You may use, print and share the checklists in your own work, client work included, and quote
-    any page with a link to it. Do not republish whole pages, sell the content, or present it as yours.
+    You may use, copy and adapt the checklists in your own work, client work included, and quote any page with a link
+    to it. Do not republish whole pages, sell the content, or present it as yours. If you send us a correction, you let
+    us use it, worldwide and free of charge.
   </p>
   <p>
-    Agents and crawlers may read the site. Every framework page has a Markdown version, listed in{' '}
-    <a href="/llms.txt">llms.txt</a>. Do not send so many requests that the site gets slow for other people, and do not
-    try to break its security.
+    The <a href={SITE.repo}>source code</a> is under the AGPL-3.0 license. The comply.wiki name and logo are not. Other
+    product and framework names belong to their owners, and we have no connection with them.
   </p>
 
-  <h2>Names and trade marks</h2>
+  <h2>No warranty</h2>
   <p>
-    SOC 2, ISO, HITRUST, PCI DSS, FedRAMP and the other names on this site belong to their owners. comply.wiki is
-    independent. None of them has approved or sponsored it.
+    comply.wiki comes "as is" and "as available", without a warranty of any kind. Its content can be wrong or out of
+    date. It is not legal, audit or security advice, and a finished checklist does not make a company compliant or
+    certified.
   </p>
 
-  <h2>Other sites</h2>
-  <p>We link to sources that we do not control, and we are not responsible for what they publish.</p>
-
-  <h2>No warranty, and limits on liability</h2>
+  <h2>Liability</h2>
   <p>
-    The site is provided as is and as available, without warranties of any kind. As far as the law allows,{' '}
-    {SITE.operator} is not liable for a loss that comes from using the site, from relying on its content, or from its
-    being unavailable. Nothing here limits a liability that the law does not allow us to limit.
+    As far as the law allows, we are not liable for indirect damage or for lost profits or data, and our total
+    liability is limited to 100 US dollars. Nothing in these terms limits a liability or a consumer right that the law
+    does not let us limit.
   </p>
 
-  <h2>Changes and contact</h2>
+  <h2>Law, changes and contact</h2>
   <p>
-    We can change these terms, and the date at the top shows the current version. How the site handles data is on the{' '}
-    <a href="/privacy">privacy page</a>. Questions go to <a href={`mailto:${SITE.corrections}`}>{SITE.corrections}</a>.
+    The law of the State of Wyoming, USA, applies, and its courts decide disputes. If you are a consumer, the mandatory
+    rules of the country where you live still protect you.
+  </p>
+  <p>
+    We can change these terms. The date at the top shows the last edit. If one part is not valid, the rest still
+    applies.
+  </p>
+  <p>
+    To report an error or ask a question, write to{' '}
+    <a href={`mailto:${SITE.corrections}`}>{SITE.corrections}</a>.
   </p>
 </PolicyLayout>
