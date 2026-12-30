@@ -77,7 +77,7 @@ function readIndex(assets: Assets): Promise<PageIndex | undefined> {
 
 /** Not for ever: a page with this address can come later. */
 const redirect = (url: URL, to: string): Response =>
-  new Response(null, { status: 301, headers: { location: new URL(to, url).href, 'cache-control': 'public, max-age=86400' } });
+  new Response(null, { status: 301, headers: { location: new URL(to, url).href, 'cache-control': 'public, max-age=86400', vary: 'Accept' } });
 
 /** The copy of the page that a redirect goes to, for an address that ends in .md. */
 const copyOf = (path: string): string => {
