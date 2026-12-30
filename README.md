@@ -54,6 +54,20 @@ the body has a "Frequently asked questions" section. Put a post's pictures in
 `/blog` is noindex and out of the sitemap. `check-dist` only warns about the
 text of posts, because they are written outside this repo.
 
+## Data files
+
+`src/lib/export.ts` writes the registry as static files. The integrations read
+them: add fields, never rename or remove one.
+
+| File | What it has |
+| --- | --- |
+| `/api/frameworks.json` | Every framework, with the addresses of its files |
+| `/api/<slug>.json` | One framework: facts, dates, schedule, checklist, sources |
+| `/api/crosswalk.json` | The shared controls and the clause each framework cites |
+| `/api/deadlines.json` | Every date in the book |
+| `/<slug>-checklist.xlsx`, `/<slug>-checklist.csv` | The checklist to work in, with status, owner and evidence columns |
+| `/<slug>.ics`, `/deadlines.ics` | The dates as calendar feeds |
+
 ## Content rules
 
 - Every substantive claim traces to a primary source: the statute, the standards
