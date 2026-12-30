@@ -4,6 +4,8 @@ import Divider from '@/components/Divider.astro';
 import FrameworkIndex from '@/components/FrameworkIndex.astro';
 import CardFile from '@/figures/cabinet/CardFile.astro';
 import Finder from '@/components/Finder.astro';
+import KeyFacts from '@/components/KeyFacts.astro';
+import { FAQ } from '@/data/faq';
 import { frameworks, inSection, codeOf } from '@/data/frameworks';
 import { SECTION_ORDER, SPEC_LABELS, itemCount } from '@/data/types';
 import { SITE, abs } from '@/lib/site';
@@ -170,6 +172,34 @@ const anatomy: [string, string][] = [
           </figure>
         )
       }
+    </section>
+
+    {/* ---- Key facts and questions ----------------------------------------- */}
+    <section id="key-facts" class="ask" aria-labelledby="key-facts-h">
+      <h2 id="key-facts-h" class="t-head ask-h">Key facts</h2>
+      <KeyFacts />
+    </section>
+
+    <section id="questions" class="ask" aria-labelledby="questions-h">
+      <h2 id="questions-h" class="t-head ask-h">Questions</h2>
+      <div class="ask-list">
+        {
+          FAQ.map(({ question, answer, link }) => (
+            <div>
+              <h3 class="t-sub ask-q">{question}</h3>
+              <p class="ask-a">
+                {answer}
+                {link && (
+                  <>
+                    {' '}
+                    <a href={link.href} class="link">{link.label}</a>.
+                  </>
+                )}
+              </p>
+            </div>
+          ))
+        }
+      </div>
     </section>
 
     {/* ---- Close --------------------------------------------------------- */}
@@ -363,6 +393,42 @@ const anatomy: [string, string][] = [
     max-width: 60ch;
     font-size: 1.0625rem;
     line-height: 1.65;
+    color: var(--color-ink-2);
+  }
+
+  /* ---- Key facts and questions ------------------------------------------ */
+  .ask {
+    margin-top: 5rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--color-ink);
+    scroll-margin-top: 5rem;
+  }
+
+  .ask-h {
+    margin-bottom: 1.5rem;
+    font-size: 1.75rem;
+  }
+
+  .ask-list {
+    display: grid;
+    gap: 1.75rem 4rem;
+  }
+
+  @media (min-width: 900px) {
+    .ask-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .ask-q {
+    font-size: 1.125rem;
+    color: var(--color-ink);
+  }
+
+  .ask-a {
+    margin-top: 0.4rem;
+    max-width: 62ch;
+    line-height: 1.6;
     color: var(--color-ink-2);
   }
 

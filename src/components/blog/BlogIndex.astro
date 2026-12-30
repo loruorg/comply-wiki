@@ -70,7 +70,7 @@ const jsonLd = [
               Articles on the compliance work SaaS companies get asked for.
               {page > 1 && <span class="t-data bl-pg">Page {page} of {lastPage}</span>}
             </p>
-            <a href="/blog/rss.xml" class="t-label bl-rss">RSS feed</a>
+            <a href="/blog/rss.xml" class="t-label bl-rss" data-no-copy>RSS feed</a>
           </>
         )
       }
@@ -92,7 +92,7 @@ const jsonLd = [
                 </h2>
                 <p class="bl-desc">{summary(p)}</p>
                 {p.data.tags.length > 0 && (
-                  <ul class="bl-tags" aria-label="Tags">
+                  <ul class="bl-tags" aria-label="Tags" data-no-copy>
                     {p.data.tags.map((t) => (
                       <li class="t-label">{t}</li>
                     ))}

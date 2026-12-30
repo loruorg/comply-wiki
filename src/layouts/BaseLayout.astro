@@ -1,6 +1,7 @@
 ---
 import '@/styles/global.css';
 import { SITE, abs } from '@/lib/site';
+import { copyPath } from '@/worker/similar';
 import { frameworks } from '@/data/frameworks';
 import { SECTIONS, SECTION_ORDER } from '@/data/types';
 import type { SectionKey } from '@/data/types';
@@ -106,7 +107,7 @@ const imageAlt = ogImageAlt ?? `${title}, from ${SITE.name}`;
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
-    {framework && <link rel="alternate" type="text/markdown" href={`/${framework.slug}.md`} title={`${framework.designation} as markdown`} />}
+    {!noindex && <link rel="alternate" type="text/markdown" href={copyPath(path)} title="This page as Markdown" />}
 
     {/* Set before first paint so script-dependent furniture never flashes in. */}
     <script is:inline>document.documentElement.dataset.js='on'</script>

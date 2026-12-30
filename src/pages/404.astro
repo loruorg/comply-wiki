@@ -27,6 +27,12 @@ import { SITE } from '@/lib/site';
       <p class="nf-back"><a href="/" class="link">Back to the index</a></p>
     </section>
 
+    {/* The Worker fills this list for the address (src/worker/readers.ts). */}
+    <div class="nf-near" data-similar hidden>
+      <h2 class="t-head nf-near-h">Closest pages</h2>
+      <ul class="nf-near-list" data-similar-list></ul>
+    </div>
+
     <div class="nf-index">
       {
         SECTION_ORDER.map((key) => (
@@ -100,6 +106,45 @@ import { SITE } from '@/lib/site';
     display: inline-flex;
     align-items: center;
     min-height: 2.75rem;
+  }
+
+  .nf-near {
+    max-width: 44rem;
+    margin-inline: auto;
+    padding-top: 3rem;
+  }
+
+  .nf-near[hidden] {
+    display: none;
+  }
+
+  .nf-near-h {
+    font-size: 1.5rem;
+    color: var(--color-ink);
+  }
+
+  .nf-near-list {
+    display: grid;
+    gap: 1.1rem;
+    margin-top: 1.25rem;
+  }
+
+  /* The Worker writes these rows, so they carry no scoped class. */
+  .nf-near-list :global(a) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-weight: 650;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    color: var(--color-ink);
+  }
+
+  .nf-near-list :global(p) {
+    max-width: 66ch;
+    line-height: 1.55;
+    color: var(--color-ink-2);
   }
 
   .nf-index {
