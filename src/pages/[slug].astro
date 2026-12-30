@@ -26,8 +26,7 @@ import { frameworks, codeOf } from '@/data/frameworks';
 import { SECTIONS, itemCount, type Framework } from '@/data/types';
 import { SITE, abs } from '@/lib/site';
 import { article, breadcrumbs } from '@/lib/schema';
-import { allPosts, postPath } from '@/lib/blog';
-import { postsOn } from '@/lib/clusters';
+import { compareLinks, guideLinks } from '@/lib/clusters';
 
 export function getStaticPaths() {
   return frameworks.map((f) => ({ params: { slug: f.slug }, props: { f } }));
@@ -64,10 +63,8 @@ const jsonLd = [
 ];
 
 const more = [
-  {
-    label: 'Guides',
-    links: postsOn(f.slug, await allPosts()).map((p) => ({ href: postPath(p.id), text: p.data.title })),
-  },
+  { label: 'Comparisons', links: await compareLinks([f.slug]) },
+  { label: 'Guides', links: await guideLinks([f.slug]) },
 ];
 
 const shareText = f.condition;

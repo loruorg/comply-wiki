@@ -1,0 +1,147 @@
+---
+/**
+ * Two subjects against a list of facts. A real table: three columns, and on a
+ * phone each fact becomes a heading over its two values, so nothing scrolls
+ * sideways. The roles keep it a table there, where the display changes.
+ */
+export interface Cell {
+  value: string;
+  note?: string;
+  href?: string;
+}
+
+interface Props {
+  caption: string;
+  head: [string, string, string];
+  /** Links on the two column heads. */
+  links?: [string, string];
+  rows: { label: string; a: Cell; b: Cell }[];
+}
+
+const { caption, head, links, rows } = Astro.props;
+---
+
+<table class="ct" role="table">
+  <caption class="sr-only">{caption}</caption>
+  <thead role="rowgroup">
+    <tr role="row">
+      <th scope="col" role="columnheader" class="t-label ct-k">{head[0]}</th>
+      {
+        [1, 2].map((i) => (
+          <th scope="col" role="columnheader" class="ct-name">
+            {links ? <a href={links[i - 1]}>{head[i]}</a> : head[i]}
+          </th>
+        ))
+      }
+    </tr>
+  </thead>
+  <tbody role="rowgroup">
+    {
+      rows.map((r) => (
+        <tr role="row">
+          <th scope="row" role="rowheader" class="ct-k">
+            {r.label}
+          </th>
+          {[r.a, r.b].map((c) => (
+            <td role="cell">
+              {c.href ? (
+                <a href={c.href} class="link ct-v">
+                  {c.value}
+                </a>
+              ) : (
+                <span class="ct-v">{c.value}</span>
+              )}
+              {c.note && <span class="ct-note">{c.note}</span>}
+            </td>
+          ))}
+        </tr>
+      ))
+    }
+  </tbody>
+</table>
+
+<style>
+  .ct {
+    width: 100%;
+    border-collapse: collapse;
+    border-top: 1.5px solid var(--color-ink);
+    text-align: left;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  .ct tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .ct thead tr {
+    border-bottom-color: var(--color-ink);
+  }
+
+  .ct thead .ct-k {
+    display: none;
+  }
+
+  .ct tbody .ct-k {
+    grid-column: 1 / -1;
+    padding: 0.7rem 0 0;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-ink-3);
+  }
+
+  .ct-name {
+    padding: 0.6rem 0.75rem 0.55rem 0;
+    font-stretch: 86%;
+    font-weight: 700;
+    font-size: 1.125rem;
+    color: var(--color-ink);
+  }
+
+  .ct-name a {
+    text-decoration: underline;
+    text-decoration-color: var(--color-rule-2);
+    text-underline-offset: 0.2em;
+  }
+
+  .ct td {
+    padding: 0.3rem 0.75rem 0.75rem 0;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+
+  .ct-v {
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  .ct-note {
+    display: block;
+    margin-top: 0.2rem;
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    color: var(--color-ink-3);
+  }
+
+  @media (min-width: 720px) {
+    .ct tr {
+      grid-template-columns: minmax(0, 0.72fr) repeat(2, minmax(0, 1fr));
+    }
+    .ct thead .ct-k {
+      display: block;
+      align-self: end;
+      padding-bottom: 0.65rem;
+      color: var(--color-ink-3);
+    }
+    .ct tbody .ct-k {
+      grid-column: auto;
+      padding: 0.75rem 1rem 0.75rem 0;
+      font-size: 0.875rem;
+    }
+    .ct td {
+      padding: 0.75rem 1rem 0.8rem 0;
+    }
+  }
+</style>
