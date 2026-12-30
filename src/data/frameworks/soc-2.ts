@@ -612,7 +612,7 @@ const soc2: Framework = {
   reviewed: '2026-10-18',
 
   seo: {
-    title: 'SOC 2 checklist and requirements for SaaS companies (2026)',
+    title: 'SOC 2 checklist for SaaS companies: free Excel and CSV',
     description:
       'What SOC 2 Type 1 and Type 2 require, the full checklist, real costs for a 20-person SaaS, and the control failures auditors flag most. Free and ungated.',
   },

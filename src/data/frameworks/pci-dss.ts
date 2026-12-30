@@ -530,7 +530,7 @@ const pciDss: Framework = {
   reviewed: '2026-10-18',
 
   seo: {
-    title: 'PCI DSS 4.0.1 checklist and requirements for SaaS (2026)',
+    title: 'PCI DSS 4.0.1 checklist for SaaS: free Excel and CSV',
     description:
       'What PCI DSS v4.0.1 asks of a SaaS company: the full checklist, SAQ A versus A-EP, payment page script rules, breach deadlines and real costs. Free and ungated.',
   },

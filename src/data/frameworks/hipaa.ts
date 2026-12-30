@@ -586,7 +586,7 @@ const hipaa: Framework = {
   reviewed: '2026-10-18',
 
   seo: {
-    title: 'HIPAA checklist and requirements for SaaS companies (2026)',
+    title: 'HIPAA checklist for SaaS companies: free Excel and CSV',
     description:
       'When a SaaS company is a HIPAA business associate, the full Security Rule checklist, what addressable means, BAA terms, breach clocks. Free and ungated.',
   },

@@ -5,7 +5,7 @@
  */
 import { SITE } from '@/lib/site';
 import { SECTIONS, SECTION_ORDER } from '@/data/types';
-import { frameworks, inSection, codeOf } from '@/data/frameworks';
+import { inSection, codeOf } from '@/data/frameworks';
 
 const year = new Date().getUTCFullYear();
 ---
@@ -41,14 +41,26 @@ const year = new Date().getUTCFullYear();
       ))
     }
 
+    <nav class="foot-col" aria-label="Tools, footer">
+      <p class="t-label foot-head">Use it</p>
+      <ul>
+        <li><a href="/situations">By situation</a></li>
+        <li><a href="/compare">Comparisons</a></li>
+        <li><a href="/crosswalk">Shared controls</a></li>
+        <li><a href="/deadlines">Dates ahead</a></li>
+        <li><a href="/tools">Free tools</a></li>
+        <li><a href="/templates">Templates</a></li>
+        <li><a href="/integrations">Integrations</a></li>
+      </ul>
+    </nav>
+
     <nav class="foot-col" aria-label="More, footer">
       <p class="t-label foot-head">More</p>
       <ul>
-        <li><a href="/compare">Compare all {frameworks.length}</a></li>
-        <li><a href="/crosswalk">Shared controls</a></li>
-        <li><a href="/deadlines">Dates ahead</a></li>
-        <li><a href="/blog">Blog</a></li>
-        <li><a href="/about">How this is maintained</a></li>
+        <li><a href="/blog">Guides</a></li>
+        <li><a href="/glossary">Glossary</a></li>
+        <li><a href="/research/shared-controls">Overlap data</a></li>
+        <li><a href="/about">About</a></li>
         <li><a href="/llms.txt">For agents and LLMs</a></li>
         <li><a href={`mailto:${SITE.corrections}`}>Report an error</a></li>
         <li><a href={SITE.repo} target="_blank" rel="noopener noreferrer">GitHub</a></li>
@@ -88,7 +100,7 @@ const year = new Date().getUTCFullYear();
   @media (min-width: 1024px) {
     .foot-inner {
       padding-inline: 2rem;
-      grid-template-columns: minmax(0, 2.2fr) repeat(5, minmax(0, 1fr));
+      grid-template-columns: minmax(0, 1.7fr) repeat(6, minmax(0, 1fr));
     }
   }
 

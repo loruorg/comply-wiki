@@ -548,7 +548,7 @@ const iso27001: Framework = {
   reviewed: '2026-10-18',
 
   seo: {
-    title: 'ISO 27001 checklist and requirements for SaaS (2026)',
+    title: 'ISO 27001 checklist for SaaS: free Excel and CSV',
     description:
       'What ISO/IEC 27001:2022 requires clause by clause, the full checklist, the Statement of Applicability rules, real costs, and what auditors raise. Free.',
   },

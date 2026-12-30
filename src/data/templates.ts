@@ -392,7 +392,7 @@ export const TEMPLATES: Template[] = [
       ['CV ranking', 'Orders applicants for a recruiter', 'Vendor model by API', 'Provider', 'Yes', 'Employment', 'High risk', 'Annex III lists recruitment and selection', 'CV, answers', 'No', 'Notice to applicants; oversight by the recruiter', 'Product lead', '2026-12-10'],
       ['Code completion', 'Suggests code to our engineers', 'Vendor tool', 'Deployer', 'Yes', 'None', 'Minimal', 'Internal aid; engineer reviews all code', 'None', 'No', 'Not needed', 'Head of engineering', '2026-12-10'],
     ],
-    cites: [{ slug: 'eu-ai-act', cite: 'Arts. 3, 5, 6, Annexes I and III', item: 'ai-inventory' }],
+    cites: [{ slug: 'eu-ai-act', cite: 'Arts. 3, 5, 6, Annexes I and III', item: 'ai-systems' }],
     steps: [
       'List each feature that calls a model and each AI tool your staff uses.',
       'Set the role. If you sell the feature under your name you are the provider, whoever trained the model.',
@@ -414,7 +414,12 @@ export const TEMPLATES: Template[] = [
 
 for (const t of TEMPLATES) {
   for (const r of t.rows) if (r.length !== t.columns.length) throw new Error(`templates ${t.slug}: a row has ${r.length} cells for ${t.columns.length} columns`);
-  for (const c of t.cites) name(c.slug);
+  for (const c of t.cites) {
+    const f = bySlug.get(c.slug);
+    if (!f) throw new Error(`templates ${t.slug}: no framework ${c.slug}`);
+    const ids = [...f.procedures, ...(f.nonNormal ?? [])].flatMap((p) => p.items.map((i) => i.id));
+    if (c.item && !ids.includes(c.item)) throw new Error(`templates ${t.slug}: ${c.slug} has no item ${c.item}`);
+  }
 }
 
 export const templatePath = (t: Template): string => `/templates/${t.slug}`;

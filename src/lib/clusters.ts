@@ -1,6 +1,9 @@
 import { frameworks, bySlug } from '@/data/frameworks';
 import type { Framework } from '@/data/types';
 import { COMPARISONS, comparisonPath } from '@/data/comparisons';
+import { SITUATIONS, situationPath } from '@/data/situations';
+import { TEMPLATES, templatePath } from '@/data/templates';
+import { allIntegrations, integrationPath } from '@/lib/integrations';
 import { allPosts, postPath, type Post } from '@/lib/blog';
 
 export interface Link {
@@ -77,3 +80,15 @@ export async function guideLinks(slugs: string[]): Promise<Link[]> {
     .filter((p) => !isComparison(p) && frameworksOf(p).some((f) => slugs.includes(f.slug)))
     .map((p) => ({ href: postPath(p.id), text: p.data.title }));
 }
+
+/** Situations that bring this framework. */
+export const situationLinks = (slug: string): Link[] =>
+  SITUATIONS.filter((s) => s.stack.some((x) => x.slug === slug)).map((s) => ({ href: situationPath(s), text: s.h1 }));
+
+/** Templates whose record this framework asks for. */
+export const templateLinks = (slug: string): Link[] =>
+  TEMPLATES.filter((t) => t.cites.some((m) => m.slug === slug)).map((t) => ({ href: templatePath(t), text: t.h1 }));
+
+/** Tools and formats the checklists can go to. */
+export const integrationLinks = async (): Promise<Link[]> =>
+  (await allIntegrations()).map((i) => ({ href: integrationPath(i.id), text: i.data.title }));

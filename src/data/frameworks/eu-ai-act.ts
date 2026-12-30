@@ -353,7 +353,7 @@ const euAiAct: Framework = {
   reviewed: '2026-10-18',
 
   seo: {
-    title: 'EU AI Act checklist for SaaS companies (2026)',
+    title: 'EU AI Act checklist for SaaS: free Excel and CSV',
     description:
       'What the EU AI Act requires of B2B SaaS: provider or deployer, Article 50 transparency now, and high-risk rules from December 2027 after the Omnibus. Free.',
   },
