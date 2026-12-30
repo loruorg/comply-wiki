@@ -17,7 +17,7 @@ const COPY = /\.mdx?$/;
 const REDIRECTS = new Map<string, string>(
   (
     [
-      ['/', ['/docs', '/documentation', '/home', '/checklists', '/checklist', '/standards', '/finder', '/scope', '/scope-finder', '/start', '/getting-started', '/quickstart', '/quick-start']],
+      ['/', ['/home', '/checklists', '/checklist', '/standards', '/finder', '/scope', '/scope-finder', '/start', '/getting-started', '/quickstart', '/quick-start']],
       ['/#key-facts', ['/price', '/prices', '/pricing', '/plans', '/free', '/billing', '/features']],
       ['/#questions', ['/faq', '/faqs', '/help', '/support', '/questions', '/login', '/signin', '/sign-in', '/signup', '/sign-up', '/register', '/account']],
       ['/compare', ['/comparison', '/comparisons', '/vs']],
@@ -33,7 +33,8 @@ const REDIRECTS = new Map<string, string>(
       ['/blog/rss.xml', ['/rss', '/rss.xml', '/feed', '/feed.xml', '/atom.xml', '/blog/rss', '/blog/feed', '/blog/feed.xml']],
       ['/sitemap-index.xml', ['/sitemap.xml', '/sitemap_index.xml', '/sitemap.txt', '/sitemap']],
       // llms.txt says which of these exist.
-      ['/llms.txt', ['/llm.txt', '/llms-full.txt', '/llms', '/ai.txt', '/agents', '/agents.md', '/skill.md', '/.well-known/llms.txt', '/docs/llms.txt', '/docs/api', '/openapi.json', '/cli', '/sdk']],
+      ['/llms.txt', ['/llm.txt', '/llms-full.txt', '/llms', '/ai.txt', '/agents', '/agents.md', '/skill.md', '/.well-known/llms.txt', '/docs/llms.txt', '/docs/api', '/cli', '/sdk']],
+      ['/integrations', ['/docs', '/documentation', '/plugins', '/apps']],
       ['/integrations/mcp', ['/docs/mcp', '/mcp-server', '/connect']],
       ['/api/frameworks.json', ['/api', '/api/frameworks', '/frameworks.json']],
       ['/api/deadlines.json', ['/api/deadlines', '/deadlines.json']],
@@ -76,7 +77,7 @@ function readIndex(assets: Assets): Promise<PageIndex | undefined> {
 
 /** Not for ever: a page with this address can come later. */
 const redirect = (url: URL, to: string): Response =>
-  new Response(null, { status: 301, headers: { location: new URL(to, url).href, 'cache-control': 'public, max-age=86400' } });
+  new Response(null, { status: 301, headers: { location: new URL(to, url).href, 'cache-control': 'public, max-age=86400', vary: 'Accept' } });
 
 /** The copy of the page that a redirect goes to, for an address that ends in .md. */
 const copyOf = (path: string): string => {
@@ -109,6 +110,15 @@ const asMarkdown = (path: string, pages: Page[], unknown: string[]): string =>
     '',
   ].join('\n\n');
 
+const noData = (path: string): string =>
+  `${JSON.stringify({
+    error: 'not_found',
+    message: `There is no file at ${SITE}${path}.`,
+    files: ['frameworks', 'crosswalk', 'deadlines'].map((name) => `${SITE}/api/${name}.json`),
+    mcp: `${SITE}/mcp`,
+    help: `${SITE}/llms.txt`,
+  })}\n`;
+
 async function missingPage(request: Request, url: URL, file: Response, assets: Assets): Promise<Response> {
   let address: string;
   try {
@@ -120,25 +130,30 @@ async function missingPage(request: Request, url: URL, file: Response, assets: A
   const bare = address.replace(/\.(?:html?|mdx?)$/, '');
   const known = REDIRECTS.get(address) ?? REDIRECTS.get(bare);
   if (known) return redirect(url, markdown ? copyOf(known) : known);
+  const accept = request.headers.get('accept') ?? '';
+  const answer = (type: string, text: string): Response =>
+    new Response(request.method === 'HEAD' ? null : text, {
+      status: 404,
+      headers: { 'content-type': `${type}; charset=utf-8`, 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', vary: 'Accept' },
+    });
   // A missing picture or script has no similar page.
-  if (/\.(?!(?:html?|mdx?|txt|php|json|csv|xlsx|ics)$)[a-z0-9]+$/.test(address)) return file;
+  if (/\.(?!(?:html?|mdx?|txt|php|json|csv|xlsx|ics|pdf)$)[a-z0-9]+$/.test(address)) {
+    return accept.includes('text/html') ? file : answer('text/markdown', asMarkdown(url.pathname, [], []));
+  }
   const pages = await readIndex(assets);
   if (!pages) return file;
   const named = namedPath(pages, bare);
-  const kind = /\.(json|csv|xlsx|ics)$/.exec(address)?.[1];
+  const api = address.startsWith('/api/');
+  const kind = /\.(json|csv|xlsx|ics)$/.exec(address)?.[1] ?? (api ? 'json' : undefined);
   if (named && kind) {
     const data = DATA_FILES[kind]!(named);
     if ((await assets.fetch(new Request(new URL(data, url)))).ok) return redirect(url, data);
   }
-  if (named) return redirect(url, markdown ? copyOf(named) : named);
+  // A program that asks for JSON cannot read a page.
+  if (api || kind === 'json') return answer('application/json', noData(url.pathname));
+  if (named) return redirect(url, markdown || (named.includes('?') && !accept.includes('text/html')) ? copyOf(named) : named);
   const { pages: similar, unknown } = similarPages(pages, bare);
-  const accept = request.headers.get('accept') ?? '';
-  if (markdown || !accept.includes('text/html') || wantsMarkdown(accept)) {
-    return new Response(request.method === 'HEAD' ? null : asMarkdown(url.pathname, similar, unknown), {
-      status: 404,
-      headers: { 'content-type': 'text/markdown; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', vary: 'Accept' },
-    });
-  }
+  if (markdown || !accept.includes('text/html') || wantsMarkdown(accept)) return answer('text/markdown', asMarkdown(url.pathname, similar, unknown));
   if (similar.length === 0 || request.method === 'HEAD') return file;
   const headers = new Headers(file.headers);
   headers.delete('etag');

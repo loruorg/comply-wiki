@@ -61,7 +61,7 @@ function singular(word: string): string {
 export function wordsOf(text: string): string[] {
   const words = text
     .toLowerCase()
-    .replace(/\.(?:html?|mdx?|txt|json|csv|xlsx|ics)$/, '')
+    .replace(/\.(?:html?|mdx?|txt|json|csv|xlsx|ics|pdf)$/, '')
     .replace(/([a-z])(?=\d)|(\d)(?=[a-z])/g, '$1$2 ')
     .split(/[^a-z0-9]+/)
     .filter(Boolean)

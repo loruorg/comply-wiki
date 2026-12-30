@@ -309,7 +309,7 @@ const pciDss: Framework = {
         {
           kind: 'note',
           title: '6.4.3 and 11.6.1 left SAQ A, not PCI DSS',
-          body: 'The January 2025 SAQ A swapped them for an eligibility condition on iframe merchants: protect your page with techniques such as 6.4.3 and 11.6.1, or get the provider’s confirmation that its solution does. Both still apply in SAQ A-EP, SAQ D, and Reports on Compliance.',
+          body: 'The January 2025 SAQ A swapped them, and the risk analysis in 12.3.1, for an eligibility condition on iframe merchants: protect your page with techniques such as 6.4.3 and 11.6.1, or get the provider’s confirmation that its solution does. All three still apply in SAQ A-EP, SAQ D, and Reports on Compliance.',
         },
       ],
     },
