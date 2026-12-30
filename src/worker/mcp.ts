@@ -159,6 +159,15 @@ const whole = (args: Json, name: string, fallback: number, max: number): number 
   return value;
 };
 
+/** Text for the search: "sub-processor" is "subprocessor". Hyphens in a clause stay: CC6-1, AC-2. */
+const searchable = (s: string): string => s.toLowerCase().replace(/([a-z])-(?=[a-z])/g, '$1');
+/** The part of a word that its other forms share: "notification" and "notified" have "notif". */
+const stem = (word: string): string => (/^[a-z]{6,}$/.test(word) ? word.replace(/(ications?|ations?|ions?|ing|ed|ies|es|s|y)$/, '') : word);
+/** Finds a word at its start, and a short one only whole: "sso" is not in "processor". */
+const atWordStart = (word: string): RegExp => new RegExp(`(?<![a-z0-9])${RegExp.escape(word)}${word.length <= 3 ? '(?![a-z0-9])' : ''}`);
+/** Short forms that a question has and a checklist writes out. */
+const LONG_FORM: Record<string, string> = { mfa: 'multifactor', '2fa': 'multifactor', sso: 'single signon', pentest: 'penetration test', baa: 'business associate', dpia: 'impact assessment' };
+
 const fact = (f: Framework, key: string) => f.facts.find((x) => x.key === key)?.value;
 
 const TOOLS: Record<string, Tool> = {
@@ -238,15 +247,18 @@ const TOOLS: Record<string, Tool> = {
       const limit = whole(args, 'limit', 20, 50);
       const names = texts(args, 'frameworks');
       const slugs = names ? await book.slugs(names) : (await book.index()).map((f) => f.slug);
-      const words = query.toLowerCase().split(/\s+/).map((w) => (w.length > 4 ? w.replace(/(ies|es|s)$/, '') : w));
+      const words = searchable(query)
+        .split(/\s+/)
+        .map((w) => [stem(w), ...(Object.hasOwn(LONG_FORM, w) ? [String(LONG_FORM[w])] : [])].map(atWordStart));
+      const has = (where: string) => (forms: RegExp[]) => forms.some((form) => form.test(where));
       const books = await Promise.all([...new Set(slugs)].map((slug) => book.read<Framework>(slug)));
       const hits = books.flatMap((f) =>
         f.procedures.flatMap((p) =>
           p.items.flatMap((i) => {
-            const head = `${i.item} ${i.response} ${i.cite ?? ''}`.toLowerCase();
-            const all = `${head} ${p.title} ${i.detail ?? ''}`.toLowerCase();
-            if (!words.every((w) => all.includes(w))) return [];
-            return [{ rank: words.filter((w) => head.includes(w)).length, framework: f.slug, section: p.title, kind: p.kind, ...i }];
+            const head = searchable(`${i.item} ${i.response} ${i.cite ?? ''}`);
+            const all = `${head} ${searchable(`${p.title} ${i.detail ?? ''}`)}`;
+            if (!words.every(has(all))) return [];
+            return [{ rank: words.filter(has(head)).length, framework: f.slug, section: p.title, kind: p.kind, ...i }];
           }),
         ),
       );
