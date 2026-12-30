@@ -1,0 +1,117 @@
+---
+/**
+ * The row of framework chips: real checkboxes, each in its tab colour, with
+ * "All" and "None". The page's own script reads `[data-pick]`.
+ */
+import { frameworks, codeOf } from '@/data/frameworks';
+
+interface Props {
+  /** Id of the element that names the group. */
+  labelledby: string;
+  /** Slugs ticked at the start. */
+  chosen: string[];
+  /** Slugs to offer. Every framework when left out. */
+  offer?: string[];
+}
+
+const { labelledby, chosen, offer } = Astro.props;
+const list = offer ? frameworks.filter((f) => offer.includes(f.slug)) : frameworks;
+---
+
+<div class="pick-list" role="group" aria-labelledby={labelledby}>
+  {
+    list.map((f) => (
+      <label class="pick-chip" data-sec={f.section}>
+        <input type="checkbox" value={f.slug} checked={chosen.includes(f.slug)} data-pick />
+        <span class="t-code pick-code">{codeOf(f)}</span>
+        <span class="pick-des">{f.designation}</span>
+      </label>
+    ))
+  }
+</div>
+<div class="pick-actions js-only">
+  <button type="button" class="t-label pick-btn" data-pick-all>All</button>
+  <button type="button" class="t-label pick-btn" data-pick-none>None</button>
+</div>
+
+<style>
+  .pick-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+
+  .pick-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.25rem;
+    padding: 0 0.65rem;
+    border: 1px solid var(--color-rule-2);
+    border-radius: 2px;
+    background: var(--color-card);
+    cursor: pointer;
+    transition:
+      background-color 160ms ease-out,
+      border-color 160ms ease-out,
+      color 160ms ease-out,
+      transform 120ms var(--ease-out);
+  }
+
+  .pick-chip:active {
+    transform: scale(0.96);
+  }
+
+  .pick-chip input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+
+  .pick-chip:has(input:focus-visible) {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+
+  .pick-chip:has(input:checked) {
+    background: var(--sec);
+    border-color: var(--sec);
+    color: var(--color-card);
+  }
+
+  .pick-code {
+    font-size: 0.625rem;
+    opacity: 0.75;
+  }
+
+  .pick-des {
+    font-stretch: 72%;
+    font-weight: 720;
+    font-size: 0.9375rem;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .pick-chip:not(:has(input:checked)):hover {
+      border-color: var(--sec);
+      color: var(--sec);
+    }
+  }
+
+  .pick-actions {
+    display: flex;
+    gap: 0.3rem;
+    margin-left: auto;
+  }
+
+  .pick-btn {
+    min-height: 2.25rem;
+    padding: 0 0.7rem;
+    color: var(--color-ink-2);
+    text-decoration: underline;
+    text-decoration-color: var(--color-rule-2);
+    text-underline-offset: 0.25em;
+  }
+</style>

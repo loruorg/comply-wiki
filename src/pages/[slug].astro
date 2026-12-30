@@ -12,6 +12,7 @@ import ContentsRail from '@/components/ContentsRail.astro';
 import ContentsSheet from '@/components/ContentsSheet.astro';
 import AgentActions from '@/components/AgentActions.astro';
 import Overlap from '@/components/Overlap.astro';
+import Downloads from '@/components/Downloads.astro';
 import MoreOn from '@/components/MoreOn.astro';
 import Share from '@/components/Share.astro';
 import Timer from '@/figures/timer/Timer.astro';
@@ -26,7 +27,8 @@ import { frameworks, codeOf } from '@/data/frameworks';
 import { SECTIONS, itemCount, type Framework } from '@/data/types';
 import { SITE, abs } from '@/lib/site';
 import { article, breadcrumbs } from '@/lib/schema';
-import { compareLinks, guideLinks } from '@/lib/clusters';
+import { compareLinks, guideLinks, integrationLinks, situationLinks, templateLinks } from '@/lib/clusters';
+import { filesOf } from '@/lib/export';
 
 export function getStaticPaths() {
   return frameworks.map((f) => ({ params: { slug: f.slug }, props: { f } }));
@@ -64,8 +66,12 @@ const jsonLd = [
 
 const more = [
   { label: 'Comparisons', links: await compareLinks([f.slug]) },
+  { label: 'When it comes up', links: situationLinks(f.slug) },
+  { label: 'Templates', links: templateLinks(f.slug) },
   { label: 'Guides', links: await guideLinks([f.slug]) },
+  { label: 'Use the checklist in your tools', links: await integrationLinks() },
 ];
+const files = filesOf(f.slug);
 
 const shareText = f.condition;
 ---
@@ -187,6 +193,9 @@ const shareText = f.condition;
               Each item names the thing that must exist and the state it must be in. Tick one and its
               explanation folds away. Progress is saved in this browser only.
             </p>
+            <div class="fw-files" data-print="hide" data-no-copy>
+              <Downloads files={[{ href: files.xlsx, label: `${f.designation} checklist, Excel` }, { href: files.csv, label: 'CSV' }]} />
+            </div>
             <Checklist procedures={f.procedures} slug={f.slug} base={N.checklist}>
               {timer && timerIn(f.procedures) && <Timer slot={timer?.procedure ?? "none"} preset={f.slug} n={1} />}
               {f.slug === 'soc-2' && <Recorder slot="running-the-window" n={1} />}
@@ -601,6 +610,10 @@ const shareText = f.condition;
     line-height: 1.6;
     color: var(--color-ink-2);
     max-width: 66ch;
+  }
+
+  .fw-files {
+    margin: 0 0 1.75rem;
   }
 
   .fw-share {

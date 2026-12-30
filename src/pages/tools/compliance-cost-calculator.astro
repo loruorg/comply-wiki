@@ -1,0 +1,376 @@
+---
+import GuideLayout from '@/layouts/GuideLayout.astro';
+import FrameworkPicker from '@/components/FrameworkPicker.astro';
+import { CONTROLS } from '@/data/crosswalk';
+import { frameworks } from '@/data/frameworks';
+import type { Framework } from '@/data/types';
+import { COST_TOOL as T, TOOLS_HUB } from '@/data/tools';
+import { compareLinks } from '@/lib/clusters';
+import { costRange, monthsRange, specValue } from '@/lib/ranges';
+import { breadcrumbs, webPage } from '@/lib/schema';
+
+/**
+ * Adds up the first-year figures of the frameworks a reader picks. Two of the
+ * published ranges already contain a SOC 2 report, so they change when SOC 2
+ * is picked as well. The table reads without script and carries every figure.
+ */
+const line = (f: Framework, label: string) => {
+  const l = f.cost.lines.find((x) => x.label === label);
+  if (!l) throw new Error(`cost calculator: ${f.slug} has no cost line "${label}"`);
+  return l.value;
+};
+
+/** What a framework costs on top of a SOC 2 report, where its own range includes one. */
+const AFTER_SOC2: Record<string, string> = {
+  hipaa: 'Counsel for the BAA template',
+  fedramp: '20x Class A, from SOC 2',
+};
+
+const hours = (v: string) => {
+  const m = /^(\d+) to (\d+)(\+)? hours$/.exec(v);
+  return m ? { lo: Number(m[1]), hi: Number(m[2]), open: !!m[3] } : null;
+};
+
+const rows = frameworks.map((f) => {
+  const cost = specValue(f, 'externalCost');
+  const effort = specValue(f, 'internalEffort');
+  const after = AFTER_SOC2[f.slug];
+  const afterText = after ? line(f, after) : undefined;
+  return {
+    f,
+    cost,
+    effort,
+    time: specValue(f, 'timeToFirst'),
+    data: {
+      cost: costRange(cost),
+      time: monthsRange(specValue(f, 'timeToFirst')),
+      hours: hours(effort),
+      after: afterText ? { text: afterText, range: costRange(afterText) } : undefined,
+      controls: CONTROLS.filter((c) => c.maps.some((m) => m.slug === f.slug)).map((c) => c.id),
+    },
+  };
+});
+const data = Object.fromEntries(rows.map((r) => [r.f.slug, r.data]));
+const DEFAULT = ['soc-2', 'gdpr'];
+
+const faq = [
+  {
+    q: 'What does compliance cost a startup in the first year?',
+    a: `For a company of about twenty people, a first SOC 2 Type 2 costs ${specValue(frameworks.find((f) => f.slug === 'soc-2')!, 'externalCost')} in cash, a first ISO 27001 certificate ${specValue(frameworks.find((f) => f.slug === 'iso-27001')!, 'externalCost')} and a GDPR baseline ${specValue(frameworks.find((f) => f.slug === 'gdpr')!, 'externalCost')}. Internal hours come on top.`,
+  },
+  {
+    q: 'Is the second framework cheaper?',
+    a: 'The audit or legal fee is not, but the control work is. A company that has SOC 2 already runs most of the controls that ISO 27001 asks for, so the second project is mainly the documents and the audit of the new one.',
+  },
+  {
+    q: 'Why are the ranges so wide?',
+    a: 'No CPA firm, certification body or assessor publishes a rate card, and scope changes the price. For PCI DSS the payment page decides between $1k and $100k. For HITRUST the tier does. Use the range to plan and three quotes to budget.',
+  },
+];
+
+const more = {
+  heading: 'Costs in detail',
+  groups: [
+    { label: 'What it costs, line by line', links: frameworks.map((f) => ({ href: `/${f.slug}#cost`, text: `What ${f.designation} costs` })) },
+    { label: 'Comparisons', links: (await compareLinks(['soc-2'])).slice(0, 6) },
+  ],
+};
+---
+
+<GuideLayout
+  title={T.title}
+  description={T.description}
+  path={T.path}
+  h1={T.name}
+  tab="tools"
+  crumbs={[{ label: 'Tools', href: TOOLS_HUB.path }, { label: 'Cost calculator' }]}
+  jsonLd={[
+    webPage('WebApplication', T, { applicationCategory: 'BusinessApplication', operatingSystem: 'Any', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } }),
+    breadcrumbs(['Tools', TOOLS_HUB.path], [T.name, T.path]),
+  ]}
+  faq={faq}
+  more={more}
+>
+  <Fragment slot="lead">
+    <p>
+      Choose the frameworks you need. The total is the cash you pay to others in the first year, for a SaaS company of about twenty people
+      that starts near zero. Your own hours are counted apart.
+    </p>
+  </Fragment>
+
+  <section aria-labelledby="cc-h" data-cc={JSON.stringify(data)}>
+    <h2 id="cc-h">First-year cost</h2>
+    <div class="cc-pick" data-no-copy>
+      <FrameworkPicker labelledby="cc-h" chosen={DEFAULT} />
+    </div>
+
+    <div class="cc-sum js-only" aria-live="polite" data-no-copy>
+      <div class="cc-cell cc-cell--main">
+        <p class="t-label cc-k">Cash, year one</p>
+        <p class="cc-v" data-cost>-</p>
+      </div>
+      <div class="cc-cell">
+        <p class="t-label cc-k">Your hours</p>
+        <p class="cc-v" data-hours>-</p>
+      </div>
+      <div class="cc-cell">
+        <p class="t-label cc-k">Time, side by side</p>
+        <p class="cc-v" data-time>-</p>
+      </div>
+      <p class="cc-note" data-note></p>
+    </div>
+
+    <table class="cc-t">
+      <caption class="sr-only">First-year cost, hours and time to a first result for each framework</caption>
+      <thead>
+        <tr>
+          <th scope="col" class="t-label">Framework</th>
+          <th scope="col" class="t-label">Cash</th>
+          <th scope="col" class="t-label cc-wide">Your hours</th>
+          <th scope="col" class="t-label">First result</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          rows.map((r) => (
+            <tr data-row={r.f.slug} data-sec={r.f.section}>
+              <th scope="row">
+                <a href={`/${r.f.slug}#cost`}>{r.f.designation}</a>
+              </th>
+              <td data-cost-cell data-full={r.cost} data-after={r.data.after?.text}>{r.cost}</td>
+              <td class="cc-wide">{r.effort}</td>
+              <td>{r.time}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </section>
+
+  <section aria-labelledby="cc-how">
+    <h2 id="cc-how">What is in the total</h2>
+    <p>
+      Audit and certification fees, counsel, outside tests and the tools a small company usually buys. Salaries are left out. The hours tell
+      you what your own team spends.
+    </p>
+    <p>
+      Two ranges already contain a SOC 2 report: HIPAA, because healthcare customers ask for one, and FedRAMP, because Class A starts from
+      one. When you pick SOC 2 as well, the calculator counts the report once and uses {rows.find((r) => r.f.slug === 'hipaa')!.data.after!.text} for
+      HIPAA and {rows.find((r) => r.f.slug === 'fedramp')!.data.after!.text} for FedRAMP.
+    </p>
+    <p>
+      The hours are added without a discount, although frameworks share work. The <a href="/crosswalk">crosswalk</a> shows which controls you
+      build once. The time assumes that you run the projects next to each other, so it is the longest one, not the sum.
+    </p>
+  </section>
+</GuideLayout>
+
+<style>
+  .cc-pick {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 1rem;
+    padding: 0.85rem 0;
+    border-top: 1.5px solid var(--color-ink);
+  }
+
+  .cc-sum {
+    display: grid;
+    background: var(--color-card);
+    border: 1px solid var(--color-ink);
+  }
+
+  @media (min-width: 720px) {
+    .cc-sum {
+      grid-template-columns: 1.3fr 1fr 1fr;
+    }
+  }
+
+  .cc-cell {
+    padding: 0.9rem 1rem 1rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  @media (min-width: 720px) {
+    .cc-cell + .cc-cell {
+      border-left: 1px solid var(--color-rule);
+    }
+  }
+
+  .cc-cell--main {
+    background: var(--color-ink);
+    color: var(--color-card);
+  }
+
+  .cc-k {
+    color: var(--color-ink-3);
+  }
+
+  .cc-cell--main .cc-k {
+    color: var(--color-rule-2);
+  }
+
+  .cc-v {
+    margin-top: 0.4rem;
+    font-stretch: 80%;
+    font-weight: 720;
+    font-size: 1.5rem;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-ink);
+  }
+
+  .cc-cell--main .cc-v {
+    font-size: 1.75rem;
+    color: var(--color-card);
+  }
+
+  .cc-note {
+    grid-column: 1 / -1;
+    max-width: none;
+    padding: 0.75rem 1rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--color-ink-3);
+  }
+
+  .cc-t {
+    width: 100%;
+    margin-top: 1.75rem;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+
+  .cc-t th,
+  .cc-t td {
+    padding: 0.7rem 0.75rem 0.7rem 0;
+    border-bottom: 1px solid var(--color-rule);
+    vertical-align: top;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cc-t thead th {
+    color: var(--color-ink-3);
+    border-bottom-color: var(--color-ink);
+  }
+
+  .cc-t tbody th {
+    font-weight: 650;
+    color: var(--color-ink);
+  }
+
+  .cc-t tbody th a {
+    text-decoration: underline;
+    text-decoration-color: var(--color-rule-2);
+    text-underline-offset: 0.2em;
+  }
+
+  .cc-t tr.is-on {
+    box-shadow: inset 3px 0 0 var(--sec);
+    background: var(--sec-tint);
+  }
+
+  .cc-t tr.is-on th {
+    padding-left: 0.75rem;
+  }
+
+  @media (max-width: 599px) {
+    .cc-wide {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  interface Range {
+    lo: number;
+    hi: number;
+    open: boolean;
+    floor?: boolean;
+  }
+  interface Row {
+    cost: Range;
+    time: Range;
+    hours: Range | null;
+    after?: { text: string; range: Range };
+    controls: string[];
+  }
+
+  const root = document.querySelector<HTMLElement>('[data-cc]');
+  if (root) {
+    const data = JSON.parse(root.dataset.cc ?? '{}') as Record<string, Row>;
+    const boxes = Array.from(root.querySelectorAll<HTMLInputElement>('[data-pick]'));
+    const set = (selector: string, text: string) => {
+      const el = root.querySelector<HTMLElement>(selector);
+      if (el) el.textContent = text;
+    };
+    const money = (n: number) => (n >= 1e6 ? `$${+(n / 1e6).toFixed(2)}m` : `$${+(n / 1e3).toFixed(1)}k`);
+    const add = (ranges: Range[]) => ({
+      lo: ranges.reduce((n, r) => n + (r.floor ? 0 : r.lo), 0),
+      hi: ranges.reduce((n, r) => n + r.hi, 0),
+      open: ranges.some((r) => r.open),
+    });
+
+    const want = (new URLSearchParams(location.search).get('f') ?? '').split(',').filter(Boolean);
+    if (want.length) for (const b of boxes) b.checked = want.includes(b.value);
+
+    const render = (first = false) => {
+      const on = boxes.filter((b) => b.checked).map((b) => b.value);
+      const withSoc2 = on.includes('soc-2');
+      const costOf = (slug: string) => (withSoc2 && data[slug]!.after ? data[slug]!.after!.range : data[slug]!.cost);
+
+      for (const tr of root.querySelectorAll<HTMLElement>('[data-row]')) {
+        tr.classList.toggle('is-on', on.includes(tr.dataset.row!));
+        const cell = tr.querySelector<HTMLElement>('[data-cost-cell]');
+        if (cell) cell.textContent = withSoc2 && on.includes(tr.dataset.row!) && cell.dataset.after ? cell.dataset.after : cell.dataset.full!;
+      }
+
+      if (on.length === 0) {
+        for (const s of ['[data-cost]', '[data-hours]', '[data-time]']) set(s, '-');
+        set('[data-note]', 'Choose at least one framework.');
+      } else {
+        const cost = add(on.map(costOf));
+        set('[data-cost]', `${money(cost.lo)} to ${money(cost.hi)}${cost.open ? '+' : ''}`);
+        const known = on.map((s) => data[s]!.hours).filter((h) => h !== null);
+        const h = add(known);
+        const staff = known.length < on.length;
+        set('[data-hours]', known.length ? `${h.lo.toLocaleString('en-US')} to ${h.hi.toLocaleString('en-US')}${h.open || staff ? '+' : ''}` : 'Full-time roles');
+        const times = on.map((s) => data[s]!.time);
+        const lo = Math.max(...times.map((t) => (t.floor ? 0 : t.lo)));
+        const hi = Math.max(...times.map((t) => t.hi));
+        const months = (n: number) => (n < 1 ? Math.round(n * 10) / 10 : Math.round(n));
+        set('[data-time]', `${lo === 0 ? 'Days' : months(lo)} to ${months(hi)} months`);
+
+        const all = on.flatMap((s) => data[s]!.controls);
+        const once = new Set(all).size;
+        const notes = [];
+        if (on.length > 1 && all.length > once) notes.push(`These frameworks cite ${all.length} shared controls between them. Built once, that is ${once}.`);
+        if (withSoc2 && on.some((s) => data[s]!.after)) notes.push('The SOC 2 report is counted once.');
+        if (staff) notes.push('FedRAMP needs several full-time roles on top of the hours.');
+        set('[data-note]', notes.join(' ') || 'Pick a second framework to see how much work they share.');
+      }
+
+      if (!first) {
+        const u = new URL(location.href);
+        if (on.length) u.searchParams.set('f', on.join(','));
+        else u.searchParams.delete('f');
+        history.replaceState(null, '', u);
+      }
+    };
+
+    for (const b of boxes) b.addEventListener('change', () => render());
+    for (const [selector, checked] of [
+      ['[data-pick-all]', true],
+      ['[data-pick-none]', false],
+    ] as const) {
+      root.querySelector(selector)?.addEventListener('click', () => {
+        for (const b of boxes) b.checked = checked;
+        render();
+      });
+    }
+    render(true);
+  }
+</script>

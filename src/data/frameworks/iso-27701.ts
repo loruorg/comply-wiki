@@ -364,7 +364,7 @@ const iso27701: Framework = {
   reviewed: '2026-10-18',
 
   seo: {
-    title: 'ISO 27701 checklist and costs for SaaS companies (2026)',
+    title: 'ISO 27701 checklist and costs: free Excel and CSV',
     description:
       'What ISO/IEC 27701:2025 requires now that it certifies standalone, the 2028 transition deadline for 2019 certificates, the full checklist, and costs. Free.',
   },

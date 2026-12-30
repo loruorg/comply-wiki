@@ -230,7 +230,7 @@ export function crosswalkToMarkdown(): string {
   return document(
     `Crosswalk: ${CONTROLS.length} shared controls`,
     '/crosswalk',
-    "Each control is work that more than one framework asks for. Under it are the frameworks, the clause that each one cites, and the item on that framework's checklist that carries it. When a framework is not listed, we have no clause to cite for it. The framework can still cover the work, and an auditor can still ask.",
+    "Each control is work that more than one framework asks for. Under it are the frameworks, the clause that each one cites, and the item on that framework's checklist that carries it. Build first the controls that most of your frameworks cite. When a framework is not listed, we have no clause to cite for it. The framework can still cover the work, and an auditor can still ask.",
     ...(Object.keys(FAMILY_LABEL) as Family[]).flatMap((family) => [
       `## ${FAMILY_LABEL[family]}`,
       ...CONTROLS.filter((c) => c.family === family).flatMap((c) => [

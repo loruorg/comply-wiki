@@ -338,7 +338,7 @@ const nistCsf: Framework = {
   reviewed: '2026-10-18',
 
   seo: {
-    title: 'NIST CSF 2.0 checklist for SaaS companies (2026)',
+    title: 'NIST CSF 2.0 checklist for SaaS: free Excel and CSV',
     description:
       'What NIST CSF 2.0 is, its 6 functions and 106 subcategories, why NIST certifies nobody, and how to map one control set across SOC 2, ISO 27001 and HIPAA.',
   },

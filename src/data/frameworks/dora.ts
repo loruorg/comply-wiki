@@ -414,7 +414,7 @@ const dora: Framework = {
   reviewed: '2026-10-18',
 
   seo: {
-    title: 'DORA checklist for SaaS vendors in EU finance (2026)',
+    title: 'DORA checklist for SaaS vendors: free Excel and CSV',
     description:
       'How DORA reaches a SaaS vendor through customer contracts: the Article 30 terms, incident deadlines, the exit plan that blocks deals, and who is a CTPP. Free.',
   },

@@ -1,0 +1,398 @@
+---
+import GuideLayout from '@/layouts/GuideLayout.astro';
+import FrameworkPicker from '@/components/FrameworkPicker.astro';
+import Icon from '@/components/Icon.astro';
+import { CLOCKS } from '@/data/clocks';
+import { BREACH_TOOL as T, TOOLS_HUB } from '@/data/tools';
+import { frameworkOf, guideLinks } from '@/lib/clusters';
+import { breadcrumbs, webPage } from '@/lib/schema';
+
+/**
+ * Every notification clock on the site against one start time. The list reads
+ * without script; with it, each row shows its due time in the reader's zone.
+ * The time never leaves the page, so it is not kept in the address.
+ */
+const slugs = [...new Set(CLOCKS.map((c) => c.slug))];
+const MINUTES = { minutes: 1, hours: 60, days: 1440 } as const;
+
+const faq = [
+  {
+    q: 'When does the 72-hour GDPR clock start?',
+    a: 'At awareness: reasonable certainty that personal data was compromised. A short time to verify is allowed. The clock runs through weekends and holidays, and you can send the facts in phases.',
+  },
+  {
+    q: 'How long do you have to report a HIPAA breach?',
+    a: 'A business associate has at most 60 calendar days from discovery to tell the covered entity. Discovery includes the day somebody on your team should have known. Most BAAs set a shorter time, from 24 hours to 15 days.',
+  },
+  {
+    q: 'What is the shortest breach notification deadline?',
+    a: 'Among the frameworks on this site, FedRAMP Class D: 15 minutes for an incident that has not been rated. For most SaaS companies the shortest is in a contract, such as 24 hours in a DPA or BAA.',
+  },
+  {
+    q: 'Does encryption remove the duty to notify?',
+    a: 'Often. Health data encrypted to HHS guidance is outside the HIPAA breach rule, California\'s statute covers unencrypted data, and under GDPR you need not tell individuals if the data was unintelligible. Record the assessment anyway.',
+  },
+];
+
+const more = {
+  heading: 'Related',
+  groups: [
+    {
+      label: 'Incident procedures',
+      links: slugs.map((s) => frameworkOf(s)).filter((f) => f.nonNormal?.length).map((f) => ({ href: `/${f.slug}#non-normal`, text: `${f.designation}: if it goes wrong` })),
+    },
+    {
+      label: 'Guides',
+      links: [
+        { href: '/templates/breach-notification-table', text: 'Breach notification table to keep in your incident plan' },
+        ...(await guideLinks(slugs)).filter((l) => /breach/.test(l.href)),
+      ],
+    },
+  ],
+};
+---
+
+<GuideLayout
+  title={T.title}
+  description={T.description}
+  path={T.path}
+  h1={T.name}
+  tab="tools"
+  crumbs={[{ label: 'Tools', href: TOOLS_HUB.path }, { label: 'Breach deadlines' }]}
+  jsonLd={[
+    webPage('WebApplication', T, { applicationCategory: 'BusinessApplication', operatingSystem: 'Any', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } }),
+    breadcrumbs(['Tools', TOOLS_HUB.path], [T.name, T.path]),
+  ]}
+  faq={faq}
+  more={more}
+>
+  <Fragment slot="lead">
+    <p>
+      One incident can start several clocks. Set the time you became aware and see each deadline: who has to be told, by when, and the
+      clause behind it. Your contracts can be shorter, so check them too.
+    </p>
+  </Fragment>
+
+  <section aria-labelledby="bd-h" data-bd>
+    <h2 id="bd-h">The deadlines</h2>
+    <div class="bd-set" data-no-copy>
+      <div class="bd-when js-only">
+        <label for="bd-at" class="t-label bd-k">Aware since</label>
+        <div class="bd-row">
+          <input id="bd-at" type="datetime-local" class="bd-in" data-at />
+          <button type="button" class="t-label bd-now" data-now>Now</button>
+        </div>
+        <p class="bd-zone" data-zone></p>
+      </div>
+      <div class="bd-pick">
+        <p id="bd-pick-h" class="t-label bd-k">What applies to you</p>
+        <div class="bd-chips">
+          <FrameworkPicker labelledby="bd-pick-h" chosen={slugs} offer={slugs} />
+        </div>
+      </div>
+    </div>
+
+    <ol class="bd-list" data-list>
+      {
+        CLOCKS.map((c) => {
+          const f = frameworkOf(c.slug);
+          return (
+            <li class="bd-item" data-sec={f.section} data-f={c.slug} data-min={c.length && c.length.n * MINUTES[c.length.unit]} data-day={c.length?.unit === 'days' ? '' : undefined}>
+              <div class="bd-due">
+                <p class="bd-limit">{c.limit}</p>
+                <p class="t-data bd-time" data-due hidden />
+              </div>
+              <div class="bd-main">
+                <h3 class="bd-tell">{c.tell}</h3>
+                <p class="bd-if">{c.applies}. Runs from: {c.from.charAt(0).toLowerCase() + c.from.slice(1)}.</p>
+                {c.note && <p class="bd-note">{c.note}</p>}
+                <p class="t-data bd-src">
+                  <a href={`/${f.slug}#${f.slug}--${c.item}`}>
+                    {f.designation}, {c.cite}
+                  </a>
+                </p>
+              </div>
+            </li>
+          );
+        })
+      }
+    </ol>
+    <p class="bd-none" data-none hidden>Choose a framework to see its deadlines.</p>
+
+    <div class="bd-act js-only">
+      <button type="button" class="bd-copy" data-copy>
+        <Icon name="copy" size={14} />
+        <span class="t-label" data-copy-label>Copy the list</span>
+      </button>
+      <p class="bd-zone">The time you enter stays in this page. Nothing is sent.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="bd-how">
+    <h2 id="bd-how">How to read a clock</h2>
+    <p>
+      The start matters more than the length. Under GDPR it is awareness. Under HIPAA it is the first day that anybody on your team knew or
+      should have known. Visa counts from a reasonable suspicion, before any proof. Write down the moment you use and why.
+    </p>
+    <p>
+      Hours run through nights and weekends. Days in this list are calendar days. A clock with no number, such as a processor's duty to
+      tell the controller, gets one from your contract, and that number is usually the first deadline you meet.
+    </p>
+    <p>
+      Notify with what you know and add the rest later. GDPR, the EU AI Act and DORA all accept a first report with open points, and a late
+      complete report is still late.
+    </p>
+  </section>
+</GuideLayout>
+
+<style>
+  .bd-set {
+    display: grid;
+    gap: 1.25rem 2.5rem;
+    padding: 1rem 0 1.25rem;
+    border-top: 1.5px solid var(--color-ink);
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .bd-k {
+    color: var(--color-ink-3);
+  }
+
+  .bd-row {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+  }
+
+  .bd-in {
+    min-width: 0;
+    flex: 1 1 auto;
+    max-width: 17rem;
+    min-height: 2.75rem;
+    padding: 0 0.7rem;
+    border: 1.5px solid var(--color-ink);
+    border-radius: 2px;
+    background: var(--color-card);
+    color: var(--color-ink);
+    font-family: var(--font-mono);
+  }
+
+  .bd-now,
+  .bd-copy {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0 0.9rem;
+    border: 1.5px solid var(--color-ink);
+    border-radius: 2px;
+    color: var(--color-ink);
+    cursor: pointer;
+    transition:
+      background-color 140ms ease-out,
+      transform 120ms var(--ease-out);
+  }
+
+  .bd-now:active,
+  .bd-copy:active {
+    transform: scale(0.97);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .bd-now:hover,
+    .bd-copy:hover {
+      background: var(--color-sunk);
+    }
+  }
+
+  .bd-zone {
+    margin-top: 0.4rem;
+    font-size: 0.8125rem;
+    color: var(--color-ink-3);
+  }
+
+  .bd-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+  }
+
+  .bd-list {
+    display: grid;
+  }
+
+  .bd-item {
+    display: grid;
+    gap: 0.5rem 1.5rem;
+    padding: 1rem 0 1.1rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .bd-item[hidden] {
+    display: none;
+  }
+
+  @media (min-width: 720px) {
+    .bd-item {
+      grid-template-columns: 14rem minmax(0, 1fr);
+    }
+  }
+
+  .bd-limit {
+    font-stretch: 80%;
+    font-weight: 720;
+    font-size: 1.25rem;
+    line-height: 1.2;
+    color: var(--color-ink);
+  }
+
+  .bd-time {
+    margin-top: 0.35rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    white-space: pre-line;
+    color: var(--color-ink-2);
+  }
+
+  .bd-item.is-late .bd-time {
+    color: var(--color-warning);
+  }
+
+  .bd-item.is-soon .bd-time {
+    color: var(--color-caution);
+  }
+
+  .bd-if,
+  .bd-note {
+    margin-top: 0.25rem;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  .bd-note {
+    color: var(--color-ink-3);
+  }
+
+  .bd-src {
+    margin-top: 0.5rem;
+  }
+
+  .bd-src a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.75rem;
+    padding-left: 0.5rem;
+    border-left: 3px solid var(--sec);
+    color: var(--color-ink-2);
+    text-decoration: underline;
+    text-decoration-color: var(--color-rule-2);
+    text-underline-offset: 0.25em;
+  }
+
+  .bd-none {
+    padding: 1.25rem 0;
+  }
+
+  .bd-act {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    margin-top: 1.25rem;
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-bd]');
+  const at = root?.querySelector<HTMLInputElement>('[data-at]');
+  if (root && at) {
+    const boxes = Array.from(root.querySelectorAll<HTMLInputElement>('[data-pick]'));
+    const rows = Array.from(root.querySelectorAll<HTMLLIElement>('.bd-item'));
+    const none = root.querySelector<HTMLElement>('[data-none]');
+    const label = root.querySelector<HTMLElement>('[data-copy-label]');
+    const zone = root.querySelector<HTMLElement>('[data-zone]');
+    const MINUTE = 60_000;
+    const day = new Intl.DateTimeFormat(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+    const moment = new Intl.DateTimeFormat(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+    const setNow = () => {
+      const now = new Date();
+      at.value = new Date(now.getTime() - now.getTimezoneOffset() * MINUTE).toISOString().slice(0, 16);
+    };
+
+    const span = (minutes: number) => {
+      const m = Math.abs(Math.round(minutes));
+      if (m < 90) return `${m} min`;
+      if (m < 72 * 60) return `${Math.round(m / 60)} h`;
+      return `${Math.round(m / 1440)} days`;
+    };
+
+    /** A limit in days ends on a calendar day, so it keeps the hour across a clock change. */
+    const dueOf = (start: Date, row: HTMLElement) => {
+      const minutes = Number(row.dataset.min);
+      const due = new Date(start);
+      if (row.dataset.day !== undefined) due.setDate(due.getDate() + minutes / 1440);
+      else due.setTime(due.getTime() + minutes * MINUTE);
+      return due;
+    };
+
+    const render = () => {
+      const on = new Set(boxes.filter((b) => b.checked).map((b) => b.value));
+      const start = at.value ? new Date(at.value) : null;
+      for (const row of rows) {
+        row.hidden = !on.has(row.dataset.f!);
+        const out = row.querySelector<HTMLElement>('[data-due]');
+        if (!out) continue;
+        const known = start && row.dataset.min;
+        out.hidden = !known;
+        row.classList.remove('is-late', 'is-soon');
+        if (!known) continue;
+        const due = dueOf(start, row);
+        const left = (due.getTime() - Date.now()) / MINUTE;
+        out.textContent = `${row.dataset.day === undefined ? moment.format(due) : day.format(due)}\n${left < 0 ? `${span(left)} late` : `${span(left)} left`}`;
+        row.classList.toggle('is-late', left < 0);
+        row.classList.toggle('is-soon', left >= 0 && left < 24 * 60);
+      }
+      if (none) none.hidden = on.size > 0;
+    };
+
+    setNow();
+    if (zone) zone.textContent = `Your time zone: ${Intl.DateTimeFormat().resolvedOptions().timeZone}`;
+    at.addEventListener('input', render);
+    for (const b of boxes) b.addEventListener('change', render);
+    root.querySelector('[data-now]')?.addEventListener('click', () => {
+      setNow();
+      render();
+    });
+    for (const [selector, checked] of [
+      ['[data-pick-all]', true],
+      ['[data-pick-none]', false],
+    ] as const) {
+      root.querySelector(selector)?.addEventListener('click', () => {
+        for (const b of boxes) b.checked = checked;
+        render();
+      });
+    }
+    root.querySelector('[data-copy]')?.addEventListener('click', async () => {
+      const lines = rows
+        .filter((r) => !r.hidden)
+        .map((r) => {
+          const get = (s: string) => r.querySelector<HTMLElement>(s)?.textContent?.trim() ?? '';
+          const due = r.querySelector<HTMLElement>('[data-due]');
+          return `- ${get('.bd-tell')}: ${get('.bd-limit')}${due && !due.hidden ? ` (due ${due.textContent?.split('\n')[0]})` : ''}. ${get('.bd-if')} ${get('.bd-src')}`;
+        });
+      let said = 'Copied';
+      try {
+        await navigator.clipboard.writeText(`Breach notification deadlines, aware since ${at.value.replace('T', ' ')}\n\n${lines.join('\n')}\n`);
+      } catch {
+        said = 'Copy failed';
+      }
+      if (label) label.textContent = said;
+      window.setTimeout(() => label && (label.textContent = 'Copy the list'), 1800);
+    });
+    render();
+    window.setInterval(render, 30_000);
+  }
+</script>

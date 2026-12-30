@@ -1,0 +1,45 @@
+---
+import GuideLayout from '@/layouts/GuideLayout.astro';
+import LinkRows from '@/components/LinkRows.astro';
+import { SITUATIONS, SITUATIONS_HUB as H, situationPath } from '@/data/situations';
+import { frameworkOf } from '@/lib/clusters';
+import { breadcrumbs, webPage } from '@/lib/schema';
+import { abs } from '@/lib/site';
+
+const rows = SITUATIONS.map((s) => {
+  const names = s.stack.map((x) => frameworkOf(x.slug).designation);
+  return { href: situationPath(s), name: s.name, text: `${s.seo.description} Covers ${names.slice(0, -1).join(', ')} and ${names.at(-1)}.` };
+});
+---
+
+<GuideLayout
+  title={H.title}
+  description={H.description}
+  path={H.path}
+  h1={H.name}
+  crumbs={[{ label: 'Situations' }]}
+  jsonLd={[
+    webPage('CollectionPage', H, { hasPart: SITUATIONS.map((s) => ({ '@type': 'TechArticle', '@id': `${abs(situationPath(s))}#article`, headline: s.h1, url: abs(situationPath(s)) })) }),
+    breadcrumbs(['Situations', H.path]),
+  ]}
+>
+  <Fragment slot="lead">
+    <p>
+      Compliance work starts with an event: a prospect's security review, a BAA in the inbox, the first customer in Europe. Find yours, and
+      see which frameworks it brings, which one to do first and what can wait.
+    </p>
+  </Fragment>
+
+  <section aria-labelledby="list">
+    <h2 id="list" class="sr-only">Situations</h2>
+    <LinkRows rows={rows} />
+  </section>
+
+  <section aria-labelledby="none">
+    <h2 id="none">None of these fits</h2>
+    <p>
+      Tick the statements in the <a href="/#fd-h">scope finder</a>. It marks every framework that follows from them and says whether a law,
+      a card brand or a buyer asks for it.
+    </p>
+  </section>
+</GuideLayout>

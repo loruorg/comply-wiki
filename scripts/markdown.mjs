@@ -236,7 +236,8 @@ export function markdownCopies() {
           if (!existsSync(file)) writeFileSync(file, markdownOf(html, path, copies));
         }
         const index = pageIndex(
-          pages.map(({ path, html }) => ({
+          // A later page of a list is never the page that an address means.
+          pages.filter(({ path }) => !/\/page\/\d+$/.test(path)).map(({ path, html }) => ({
             path,
             title: textOf(html, /<title>([^<]*)/).replace(/ \| comply\.wiki$/, ''),
             line: textOf(html, /<meta name="description" content="([^"]*)"/),

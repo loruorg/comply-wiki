@@ -1,0 +1,62 @@
+---
+/** File buttons: the first one filled, the rest outlined. */
+import Icon from './Icon.astro';
+
+interface Props {
+  files: { href: string; label: string }[];
+}
+
+const { files } = Astro.props;
+---
+
+<p class="dn">
+  {
+    files.map((f, i) => (
+      <a href={f.href} class:list={['dn-btn', i === 0 && 'dn-btn--main']} download>
+        <Icon name="arrow-right" size={14} />
+        <span class="t-label">{f.label}</span>
+      </a>
+    ))
+  }
+</p>
+
+<style>
+  .dn {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .dn-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    border: 1.5px solid var(--color-ink);
+    border-radius: 2px;
+    background: var(--color-card);
+    color: var(--color-ink);
+    transition:
+      background-color 140ms ease-out,
+      transform 120ms var(--ease-out);
+  }
+
+  .dn-btn--main {
+    background: var(--color-ink);
+    color: var(--color-card);
+  }
+
+  .dn-btn:active {
+    transform: scale(0.97);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .dn-btn:hover {
+      background: var(--color-sunk);
+    }
+    .dn-btn--main:hover {
+      background: var(--color-ink-2);
+    }
+  }
+</style>

@@ -91,16 +91,57 @@ function zip(files: [string, string][]): Buffer {
   return Buffer.concat([...body, index, end]);
 }
 
-export function checklistXlsx(f: Framework): Buffer {
-  const rows = checklistRows(f);
-  const type = 'application/vnd.openxmlformats-officedocument.spreadsheetml';
+const SHEET_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml';
+
+/** Packs worksheets into a workbook. The first sheet is a table with a filter over all its cells. */
+function workbook(sheets: { name: string; xml: string }[], filter: { columns: number; rows: number }): Buffer {
+  const ids = sheets.map((_, i) => i + 1);
+  const styles = sheets.length + 1;
   return zip([
-    ['[Content_Types].xml', `${XML}<Types xmlns="${PKG}/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${type}.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="${type}.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="${type}.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="${type}.styles+xml"/></Types>`],
+    ['[Content_Types].xml', `${XML}<Types xmlns="${PKG}/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${SHEET_TYPE}.sheet.main+xml"/>${ids.map((n) => `<Override PartName="/xl/worksheets/sheet${n}.xml" ContentType="${SHEET_TYPE}.worksheet+xml"/>`).join('')}<Override PartName="/xl/styles.xml" ContentType="${SHEET_TYPE}.styles+xml"/></Types>`],
     ['_rels/.rels', `${XML}<Relationships xmlns="${PKG}/relationships"><Relationship Id="rId1" Type="${REL}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
-    ['xl/workbook.xml', `${XML}<workbook xmlns="${MAIN}" xmlns:r="${REL}"><sheets><sheet name="Checklist" sheetId="1" r:id="rId1"/><sheet name="Progress" sheetId="2" r:id="rId2"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">Checklist!$A$1:$${col(COLUMNS.length - 1)}$${rows.length + 1}</definedName></definedNames><calcPr fullCalcOnLoad="1"/></workbook>`],
-    ['xl/_rels/workbook.xml.rels', `${XML}<Relationships xmlns="${PKG}/relationships"><Relationship Id="rId1" Type="${REL}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${REL}/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="${REL}/styles" Target="styles.xml"/></Relationships>`],
-    ['xl/worksheets/sheet1.xml', checklistSheet(rows)],
-    ['xl/worksheets/sheet2.xml', progressSheet(f, rows)],
+    ['xl/workbook.xml', `${XML}<workbook xmlns="${MAIN}" xmlns:r="${REL}"><sheets>${sheets.map((x, i) => `<sheet name="${esc(x.name)}" sheetId="${ids[i]}" r:id="rId${ids[i]}"/>`).join('')}</sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">'${esc(sheets[0]!.name)}'!$A$1:$${col(filter.columns - 1)}$${filter.rows + 1}</definedName></definedNames><calcPr fullCalcOnLoad="1"/></workbook>`],
+    ['xl/_rels/workbook.xml.rels', `${XML}<Relationships xmlns="${PKG}/relationships">${ids.map((n) => `<Relationship Id="rId${n}" Type="${REL}/worksheet" Target="worksheets/sheet${n}.xml"/>`).join('')}<Relationship Id="rId${styles}" Type="${REL}/styles" Target="styles.xml"/></Relationships>`],
+    ...sheets.map((x, i): [string, string] => [`xl/worksheets/sheet${ids[i]}.xml`, x.xml]),
     ['xl/styles.xml', STYLES],
   ]);
+}
+
+export function checklistXlsx(f: Framework): Buffer {
+  const rows = checklistRows(f);
+  return workbook(
+    [
+      { name: 'Checklist', xml: checklistSheet(rows) },
+      { name: 'Progress', xml: progressSheet(f, rows) },
+    ],
+    { columns: COLUMNS.length, rows: rows.length },
+  );
+}
+
+export interface TableColumn {
+  name: string;
+  width: number;
+  /** Values offered as a list in the column. */
+  options?: string[];
+}
+
+/** Rows kept ready below the examples, so the filter and the lists cover what the reader adds. */
+const SPARE_ROWS = 100;
+
+/** A working template: one table with example rows, and a sheet that says how to fill it in. */
+export function tableXlsx(name: string, columns: TableColumn[], rows: string[][], notes: string[]): Buffer {
+  const last = rows.length + SPARE_ROWS + 1;
+  const line = (cells: string[], r: number, style: number) => `<row r="${r}">${cells.map((v, i) => text(`${col(i)}${r}`, v, style)).join('')}</row>`;
+  const lists = columns.flatMap((c, i) =>
+    c.options ? [`<dataValidation type="list" allowBlank="1" showErrorMessage="1" sqref="${col(i)}2:${col(i)}${last}"><formula1>"${c.options.join(',')}"</formula1></dataValidation>`] : [],
+  );
+  const table = `${XML}<worksheet xmlns="${MAIN}"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${columns.map((c, i) => `<col min="${i + 1}" max="${i + 1}" width="${c.width}" customWidth="1"/>`).join('')}</cols><sheetData>${line(columns.map((c) => c.name), 1, HEAD)}${rows.map((r, i) => line(r, i + 2, WRAP)).join('')}</sheetData><autoFilter ref="A1:${col(columns.length - 1)}${last}"/>${lists.length ? `<dataValidations count="${lists.length}">${lists.join('')}</dataValidations>` : ''}</worksheet>`;
+  const about = `${XML}<worksheet xmlns="${MAIN}"><cols><col min="1" max="1" width="100" customWidth="1"/></cols><sheetData>${notes.map((n, i) => `<row r="${i + 1}">${text(`A${i + 1}`, n, i === 0 ? BOLD : WRAP)}</row>`).join('')}</sheetData></worksheet>`;
+  return workbook(
+    [
+      { name, xml: table },
+      { name: 'How to use', xml: about },
+    ],
+    { columns: columns.length, rows: last - 1 },
+  );
 }

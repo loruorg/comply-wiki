@@ -1,0 +1,239 @@
+---
+import GuideLayout from '@/layouts/GuideLayout.astro';
+import Downloads from '@/components/Downloads.astro';
+import { TEMPLATES, TEMPLATES_HUB as H, templateFiles, templatePath, type Template } from '@/data/templates';
+import { article, breadcrumbs } from '@/lib/schema';
+import { frameworkOf } from '@/lib/clusters';
+import { abs } from '@/lib/site';
+
+export function getStaticPaths() {
+  return TEMPLATES.map((t) => ({ params: { slug: t.slug }, props: { t } }));
+}
+
+interface Props {
+  t: Template;
+}
+
+const { t } = Astro.props;
+const path = templatePath(t);
+const files = templateFiles(t);
+const cites = t.cites.map((m) => ({ ...m, f: frameworkOf(m.slug) }));
+
+const more = {
+  heading: 'Where to go next',
+  groups: [
+    { label: 'The frameworks that ask for it', links: cites.slice(0, 6).map(({ f }) => ({ href: `/${f.slug}`, text: `${f.designation} checklist and requirements` })) },
+    { label: 'Other templates', links: TEMPLATES.filter((x) => x.slug !== t.slug).map((x) => ({ href: templatePath(x), text: x.h1 })) },
+  ],
+};
+---
+
+<GuideLayout
+  title={t.seo.title}
+  description={t.seo.description}
+  path={path}
+  h1={t.h1}
+  tab="tools"
+  crumbs={[{ label: 'Templates', href: H.path }, { label: t.name }]}
+  jsonLd={[
+    article(
+      { headline: t.h1, description: t.seo.description, path },
+      {
+        '@type': ['TechArticle', 'DigitalDocument'],
+        encoding: [
+          { '@type': 'MediaObject', contentUrl: abs(files.xlsx), encodingFormat: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' },
+          { '@type': 'MediaObject', contentUrl: abs(files.csv), encodingFormat: 'text/csv' },
+        ],
+      },
+    ),
+    breadcrumbs(['Templates', H.path], [t.name, path]),
+  ]}
+  faq={t.faq}
+  more={more}
+>
+  <Fragment slot="lead">
+    {t.answer.map((p) => <p set:html={p} />)}
+    <div class="tp-dn">
+      <Downloads files={[{ href: files.xlsx, label: 'Excel file' }, { href: files.csv, label: 'CSV file' }]} />
+    </div>
+  </Fragment>
+
+  <section aria-labelledby="sheet">
+    <h2 id="sheet">The template</h2>
+    <p class="gd-sub">The file has these {t.columns.length} columns and rows, ready to edit. Scroll the table sideways to see them all. Names, dates and tickets are invented examples.</p>
+    <div class="tp-scroll" tabindex="0" role="region" aria-label="The template. Scrolls sideways.">
+      <table class="tp">
+        <thead>
+          <tr>{t.columns.map((c) => <th scope="col">{c.name}</th>)}</tr>
+        </thead>
+        <tbody>
+          {
+            t.rows.map((r) => (
+              <tr>
+                {r.map((v, i) =>
+                  i === 0 ? (
+                    <th scope="row" class:list={[v.length > 28 && 'tp-long']}>{v}</th>
+                  ) : (
+                    <td class:list={[v.length > 28 && 'tp-long']}>{v}</td>
+                  ),
+                )}
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="steps">
+    <h2 id="steps">How to fill it in</h2>
+    <ol class="gd-list">
+      {t.steps.map((x) => <li>{x}</li>)}
+    </ol>
+  </section>
+
+  <section aria-labelledby="columns">
+    <h2 id="columns">What each column is for</h2>
+    <dl class="tp-cols">
+      {
+        t.columns.map((c) => (
+          <div>
+            <dt>{c.name}</dt>
+            <dd>
+              {c.what}
+              {c.options && <span class="tp-opt"> Values: {c.options.join(', ')}.</span>}
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
+  <section aria-labelledby="flags">
+    <h2 id="flags">What auditors flag</h2>
+    {
+      t.flags.map((x) => (
+        <div class="tp-flag">
+          <h3>{x.heading}</h3>
+          <p set:html={x.body} />
+        </div>
+      ))
+    }
+  </section>
+
+  <section aria-labelledby="clauses">
+    <h2 id="clauses">Clauses it answers</h2>
+    <ul class="tp-cites">
+      {
+        cites.map((m) => (
+          <li data-sec={m.f.section}>
+            <a href={m.item ? `/${m.slug}#${m.slug}--${m.item}` : `/${m.slug}`}>{m.f.designation}</a>
+            <span class="t-data">{m.cite}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</GuideLayout>
+
+<style>
+  .tp-dn {
+    margin-top: 1.25rem;
+  }
+
+  .tp-scroll {
+    overflow-x: auto;
+    border: 1px solid var(--color-rule-2);
+    border-top: 1.5px solid var(--color-ink);
+    background: var(--color-card);
+  }
+
+  .tp {
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 0.8125rem;
+    line-height: 1.45;
+  }
+
+  .tp th,
+  .tp td {
+    padding: 0.55rem 0.75rem;
+    border-bottom: 1px solid var(--color-rule);
+    vertical-align: top;
+    min-width: 5.5rem;
+  }
+
+  .tp thead th {
+    font-weight: 650;
+    white-space: nowrap;
+    background: var(--color-ink);
+    color: var(--color-card);
+  }
+
+  .tp tbody th {
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  .tp .tp-long {
+    min-width: 13rem;
+  }
+
+  .tp-cols {
+    border-top: 1.5px solid var(--color-ink);
+  }
+
+  .tp-cols > div {
+    display: grid;
+    gap: 0.15rem 2rem;
+    padding: 0.65rem 0 0.7rem;
+    border-bottom: 1px solid var(--color-rule);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  @media (min-width: 720px) {
+    .tp-cols > div {
+      grid-template-columns: 14rem minmax(0, 1fr);
+    }
+  }
+
+  .tp-cols dt {
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  .tp-opt {
+    color: var(--color-ink-3);
+  }
+
+  .tp-flag {
+    padding: 1rem 0 1.1rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .tp-cites {
+    display: grid;
+    border-top: 1.5px solid var(--color-ink);
+  }
+
+  .tp-cites li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1.5rem;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .tp-cites a {
+    padding-left: 0.6rem;
+    border-left: 3px solid var(--sec);
+    font-weight: 600;
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-decoration-color: var(--color-rule-2);
+    text-underline-offset: 0.2em;
+  }
+</style>

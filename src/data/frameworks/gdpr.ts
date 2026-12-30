@@ -526,7 +526,7 @@ const gdpr: Framework = {
   reviewed: '2026-10-18',
 
   seo: {
-    title: 'GDPR checklist and requirements for SaaS companies (2026)',
+    title: 'GDPR checklist for SaaS companies: free Excel and CSV',
     description:
       'Whether GDPR binds your US SaaS company, the full checklist, Article 28 contract terms, EU-US transfers, and the 72-hour breach clock. Free and ungated.',
   },

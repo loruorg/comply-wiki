@@ -391,7 +391,7 @@ const fedramp: Framework = {
   reviewed: '2026-10-18',
 
   seo: {
-    title: 'FedRAMP checklist, costs and 20x classes for SaaS (2026)',
+    title: 'FedRAMP checklist and costs for SaaS: 20x Classes A to D',
     description:
       'What FedRAMP 20x requires, Classes A to D, why new Rev5 applications close on 11 June 2027, what it costs, and when GovRAMP is the better target. Free.',
   },

@@ -504,7 +504,7 @@ const ccpa: Framework = {
   reviewed: '2026-10-18',
 
   seo: {
-    title: 'CCPA and CPRA checklist for SaaS companies (2026)',
+    title: 'CCPA and CPRA checklist for SaaS: free Excel and CSV',
     description:
       'Current CCPA thresholds, why ad pixels count as sharing, the full checklist, Global Privacy Control, and the 2026 to 2030 deadlines. Free and ungated.',
   },

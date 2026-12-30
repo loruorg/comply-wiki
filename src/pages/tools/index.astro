@@ -1,0 +1,39 @@
+---
+import GuideLayout from '@/layouts/GuideLayout.astro';
+import LinkRows from '@/components/LinkRows.astro';
+import { TOOLS_ELSEWHERE, TOOLS_HUB as H, TOOL_PAGES } from '@/data/tools';
+import { breadcrumbs, webPage } from '@/lib/schema';
+import { abs } from '@/lib/site';
+
+const rows = [...TOOL_PAGES.map((t) => ({ href: t.path, name: t.name, text: t.description })), ...TOOLS_ELSEWHERE];
+---
+
+<GuideLayout
+  title={H.title}
+  description={H.description}
+  path={H.path}
+  h1={H.name}
+  tab="tools"
+  crumbs={[{ label: 'Tools' }]}
+  jsonLd={[webPage('CollectionPage', H, { hasPart: TOOL_PAGES.map((t) => ({ '@type': 'WebApplication', name: t.name, url: abs(t.path) })) }), breadcrumbs(['Tools', H.path])]}
+>
+  <Fragment slot="lead">
+    <p>
+      Each tool works in the browser on the facts of the framework pages. None asks for an account or an email address, and what you enter
+      stays on your device.
+    </p>
+  </Fragment>
+
+  <section aria-labelledby="tools">
+    <h2 id="tools" class="sr-only">Tools</h2>
+    <LinkRows rows={rows} />
+  </section>
+
+  <section aria-labelledby="files">
+    <h2 id="files">Files to take away</h2>
+    <p>
+      The checklists are also Excel and CSV files with columns for owner, status and evidence, next to working templates such as a risk
+      register and an access review. They are on the <a href="/templates">templates page</a>.
+    </p>
+  </section>
+</GuideLayout>

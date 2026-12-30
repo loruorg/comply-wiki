@@ -1,0 +1,320 @@
+---
+import GuideLayout from '@/layouts/GuideLayout.astro';
+import Downloads from '@/components/Downloads.astro';
+import { CONTROLS } from '@/data/crosswalk';
+import { frameworks } from '@/data/frameworks';
+import { OVERLAP as R } from '@/data/research';
+import { compareLinks, frameworkOf } from '@/lib/clusters';
+import { addedAfter, byReach, controlsOf, pair } from '@/lib/overlap';
+import { article, breadcrumbs } from '@/lib/schema';
+import { abs } from '@/lib/site';
+import { capitalise, numberWord } from '@/lib/text';
+
+const total = CONTROLS.length;
+const mappings = CONTROLS.reduce((n, c) => n + c.maps.length, 0);
+const reach = byReach();
+const top = reach.slice(0, 8);
+const soc2 = controlsOf('soc-2').length;
+const next = addedAfter('soc-2');
+const leftOver = CONTROLS.filter((c) => !c.maps.some((m) => m.slug === 'soc-2'));
+const most = Math.max(...next.map((n) => n.missing.length));
+const iso = next.find((n) => n.to.slug === 'iso-27001')!;
+const half = CONTROLS.filter((c) => c.maps.length >= frameworks.length / 2).length;
+const lower = (s: string) => (/^[A-Z][a-z]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s);
+const list = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`);
+
+const faq = [
+  {
+    q: 'How much of ISO 27001 does SOC 2 cover?',
+    a: `Of the ${iso.of} shared controls that ISO 27001 cites, SOC 2 also cites ${iso.covered}. What is left is the management system: a scope statement, a risk method, a Statement of Applicability, internal audit records and a management review, which are documents more than controls.`,
+  },
+  {
+    q: 'Which control satisfies the most frameworks?',
+    a: `${reach[0]!.label}, which ${reach[0]!.maps.length} of the ${frameworks.length} frameworks cite. ${reach[1]!.label} and ${lower(reach[2]!.label)} follow with ${reach[1]!.maps.length} each.`,
+  },
+  {
+    q: 'Does an overlap mean that one audit counts for two?',
+    a: 'No. The control and its evidence are reused, and each framework keeps its own auditor, assessor or regulator.',
+  },
+];
+
+const more = {
+  heading: 'Where to go next',
+  groups: [
+    { label: 'The data in use', links: [{ href: '/crosswalk', text: 'Crosswalk: every control with every clause' }, { href: '/tools/compliance-cost-calculator', text: 'Cost calculator that counts shared controls once' }] },
+    { label: 'Comparisons', links: (await compareLinks(['soc-2'])).slice(0, 8) },
+  ],
+};
+---
+
+<GuideLayout
+  title={R.title}
+  description={R.description}
+  path={R.path}
+  h1={R.name}
+  tab="crosswalk"
+  crumbs={[{ label: 'Research' }, { label: 'Shared controls' }]}
+  jsonLd={[
+    article({ headline: R.name, description: R.description, path: R.path }),
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Dataset',
+      name: `Overlap of ${total} security and privacy controls across ${frameworks.length} compliance frameworks`,
+      description: R.description,
+      url: abs(R.path),
+      isAccessibleForFree: true,
+      license: abs('/terms'),
+      creator: { '@id': `${abs('/')}#organization` },
+      distribution: [{ '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: abs(R.file) }],
+      variableMeasured: 'Share of the controls one framework cites that another framework also cites',
+    },
+    breadcrumbs(['Shared controls', R.path]),
+  ]}
+  faq={faq}
+  more={more}
+>
+  <Fragment slot="lead">
+    <p>
+      A company with SOC 2 already runs {iso.covered} of the {iso.of} shared controls that ISO 27001 cites. No other framework on this site
+      adds more than {numberWord(most)} controls to it. We counted this from {mappings} clause references across {frameworks.length} frameworks.
+    </p>
+  </Fragment>
+
+  <section aria-labelledby="after">
+    <h2 id="after">What each framework adds after SOC 2</h2>
+    <p class="gd-sub">
+      SOC 2 cites {soc2} of the {total} controls. The bar is the part of each framework's controls that SOC 2 covers.
+    </p>
+    <table class="ov2">
+      <caption class="sr-only">Controls each framework adds after SOC 2</caption>
+      <thead>
+        <tr>
+          <th scope="col" class="t-label">Framework</th>
+          <th scope="col" class="t-label ov2-w">Covered by SOC 2</th>
+          <th scope="col" class="t-label">New controls</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          next.map((n) => (
+            <tr data-sec={n.to.section}>
+              <th scope="row">
+                <a href={`/${n.to.slug}`}>{n.to.designation}</a>
+              </th>
+              <td class="ov2-w">
+                <svg class="ov2-bar" width="100%" height="8" aria-hidden="true">
+                  <rect width="100%" height="8" class="ov2-track" />
+                  <rect width={`${((n.covered / n.of) * 100).toFixed(1)}%`} height="8" class="ov2-fill" />
+                </svg>
+                <span class="t-data">
+                  {n.covered} of {n.of}
+                </span>
+              </td>
+              <td>{n.missing.length === 0 ? 'None' : list(n.missing.map((c, i) => (i === 0 ? c.label : lower(c.label))))}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+    <p>
+      The gap is the same each time. SOC 2 has no clause for {numberWord(leftOver.length)} controls: {list(leftOver.map((c) => lower(c.label)))}. All of
+      them are about personal data, contracts and notices. A team that adds those to a SOC 2 programme has touched all {total}.
+    </p>
+  </section>
+
+  <section aria-labelledby="top">
+    <h2 id="top">The controls that count most</h2>
+    <p>
+      {capitalise(numberWord(half))} of the {total} controls appear in at least half of the frameworks. Start with these, because the evidence is reused the
+      most:
+    </p>
+    <ol class="gd-list">
+      {
+        top.map((c) => (
+          <li>
+            {c.label}: {c.maps.length} of {frameworks.length}. {c.gloss}
+          </li>
+        ))
+      }
+    </ol>
+    <p>
+      At the other end is {lower(reach.at(-1)!.label)}, which only {list(reach.at(-1)!.maps.map((m) => frameworkOf(m.slug).designation))} cite. Buyers
+      ask for it far more often than frameworks do.
+    </p>
+  </section>
+
+  <section aria-labelledby="matrix">
+    <h2 id="matrix">Every pair</h2>
+    <p class="gd-sub">
+      Read along the row of the framework you have. The cell says how many of the controls of the column it already covers. The table is not
+      symmetric, because the frameworks have different sizes.
+    </p>
+    <div class="om-scroll" tabindex="0" role="region" aria-label="Overlap of every pair of frameworks. Scrolls sideways.">
+      <table class="om">
+        <thead>
+          <tr>
+            <th scope="col">You have</th>
+            {frameworks.map((f) => <th scope="col">{f.designation}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {
+            frameworks.map((from) => (
+              <tr>
+                <th scope="row">{from.designation}</th>
+                {frameworks.map((to) => {
+                  const p = pair(from, to);
+                  const share = p.covered / p.of;
+                  return from.slug === to.slug ? (
+                    <td class="om-self">{p.of}</td>
+                  ) : (
+                    <td class:list={[share >= 0.9 ? 'om-3' : share >= 0.6 ? 'om-2' : share >= 0.3 ? 'om-1' : '']}>
+                      {p.covered}/{p.of}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+    <div class="om-dn">
+      <Downloads files={[{ href: R.file, label: 'Data as CSV' }]} />
+    </div>
+  </section>
+
+  <section aria-labelledby="method">
+    <h2 id="method">How we counted</h2>
+    <p>
+      We listed {total} pieces of work that a SaaS company builds, such as access reviews or a vendor register. For each framework we looked for the clause that
+      requires or expects that work, and recorded the clause number. "Would be nice" did not count. The result is the <a href="/crosswalk">crosswalk</a>, where
+      each of the {mappings} references can be checked.
+    </p>
+    <p>
+      Three limits. A control without a clause in our map can still be expected by an auditor: we record only what we can cite. A match means the same control helps in both places, and the strictness can differ: PCI DSS sets a frequency where SOC 2 lets you choose. And
+      the count leaves out work that only one framework has, such as the CE marking of the EU AI Act or the script inventory of PCI DSS. The number of items on
+      each checklist shows that part.
+    </p>
+  </section>
+</GuideLayout>
+
+<style>
+  .ov2 {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+
+  .ov2 + p {
+    margin-top: 1.25rem;
+  }
+
+  .ov2 th,
+  .ov2 td {
+    padding: 0.7rem 1rem 0.7rem 0;
+    border-bottom: 1px solid var(--color-rule);
+    vertical-align: top;
+  }
+
+  .ov2 thead th {
+    color: var(--color-ink-3);
+    border-bottom-color: var(--color-ink);
+  }
+
+  .ov2 tbody th {
+    font-weight: 650;
+    white-space: nowrap;
+    color: var(--color-ink);
+  }
+
+  .ov2 tbody th a {
+    text-decoration: underline;
+    text-decoration-color: var(--color-rule-2);
+    text-underline-offset: 0.2em;
+  }
+
+  .ov2-w {
+    width: 30%;
+    min-width: 6.5rem;
+  }
+
+  .ov2-bar {
+    display: block;
+    margin: 0.4rem 0 0.25rem;
+  }
+
+  .ov2-track {
+    fill: var(--color-desk);
+  }
+
+  .ov2-fill {
+    fill: var(--sec);
+  }
+
+  .om-scroll {
+    overflow-x: auto;
+    border: 1px solid var(--color-rule-2);
+    border-top: 1.5px solid var(--color-ink);
+    background: var(--color-card);
+  }
+
+  .om {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 0.8125rem;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .om th,
+  .om td {
+    padding: 0.5rem 0.55rem;
+    border-bottom: 1px solid var(--color-rule);
+    border-right: 1px solid var(--color-rule);
+  }
+
+  .om thead th {
+    font-stretch: 76%;
+    font-weight: 680;
+    vertical-align: bottom;
+    border-bottom-color: var(--color-ink);
+  }
+
+  .om th:first-child {
+    position: sticky;
+    left: 0;
+    text-align: left;
+    background: var(--color-card);
+    font-weight: 650;
+    white-space: nowrap;
+  }
+
+  .om td {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+  }
+
+  .om-1 {
+    background: oklch(0.2 0.012 262 / 0.05);
+  }
+
+  .om-2 {
+    background: oklch(0.2 0.012 262 / 0.13);
+  }
+
+  .om-3 {
+    background: var(--color-ink);
+    color: var(--color-card);
+  }
+
+  .om-self {
+    color: var(--color-ink-3);
+  }
+
+  .om-dn {
+    margin-top: 1rem;
+  }
+</style>

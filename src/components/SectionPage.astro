@@ -7,10 +7,12 @@
  */
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import FrameworkIndex from '@/components/FrameworkIndex.astro';
+import MoreOn from '@/components/MoreOn.astro';
 import { inSection, SECTION_CODE } from '@/data/frameworks';
 import { SECTIONS, SECTION_ORDER, itemCount, type SectionKey } from '@/data/types';
 import { SITE, abs } from '@/lib/site';
 import { breadcrumbs, webPage } from '@/lib/schema';
+import { compareLinks, situationLinks } from '@/lib/clusters';
 
 interface Props {
   section: SectionKey;
@@ -25,6 +27,12 @@ const primary = members.reduce((n, f) => n + f.sources.filter((x) => x.primary).
 const hasFig = Astro.slots.has('figure');
 
 const title = `${s.title} for SaaS companies | ${SITE.name}`;
+
+const situations = [...new Map(members.flatMap((f) => situationLinks(f.slug)).map((l) => [l.href, l])).values()];
+const more = [
+  { label: 'Comparisons', links: await compareLinks(members.map((f) => f.slug)) },
+  { label: 'When they come up', links: situations },
+];
 
 const jsonLd = [
   webPage(
@@ -83,6 +91,10 @@ const jsonLd = [
         <FrameworkIndex list={members} variant="hub" />
       </div>
     </section>
+
+    <div class="hub-more">
+      <MoreOn heading="Compare and plan" groups={more} />
+    </div>
 
     <nav class="hub-others" aria-label="Other tabs">
       <h2 class="t-label hub-others-h">The other tabs</h2>
@@ -324,6 +336,7 @@ const jsonLd = [
     box-shadow: 0 1px 0 var(--color-rule-2);
   }
 
+  .hub-more,
   .hub-others {
     margin-top: 4.5rem;
   }

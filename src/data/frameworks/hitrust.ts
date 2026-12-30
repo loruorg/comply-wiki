@@ -382,7 +382,7 @@ const hitrust: Framework = {
   reviewed: '2026-10-18',
 
   seo: {
-    title: 'HITRUST checklist and costs for SaaS companies (2026)',
+    title: 'HITRUST checklist and costs for SaaS: e1, i1 and r2',
     description:
       'What HITRUST CSF v11.9 requires, how e1, i1 and r2 differ in cost and controls, the 90-day incubation rule, and why it is not HIPAA compliance. Free guide.',
   },

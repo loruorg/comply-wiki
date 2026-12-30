@@ -135,7 +135,7 @@ export const COMPARISONS: Comparison[] = [
         heading: 'Who is bound',
         body: [
           'GDPR has three routes in: an establishment in the EU, offering goods or services to people there (a free tier counts), or monitoring their behaviour. Analytics, ad pixels and retargeting on a marketing site are monitoring, which is how most US SaaS companies are caught.',
-          'CCPA has three thresholds, and one is enough: over $26,625,000 in annual revenue; buying, selling or sharing the data of 100,000 or more consumers or households a year; or half of revenue from selling or sharing. Visitors tracked by ad pixels count toward the 100,000, so a busy site can cross it with few customers.',
+          'CCPA has three thresholds, and one is enough. The first is over $26,625,000 in annual revenue. The second is buying, selling or sharing the data of 100,000 or more consumers or households a year. The third is half of revenue from selling or sharing. Visitors tracked by ad pixels count toward the 100,000, so a busy site can cross it with few customers.',
         ],
       },
       {
@@ -326,7 +326,7 @@ export const COMPARISONS: Comparison[] = [
       },
       {
         q: 'Do I need a DPIA for an AI feature?',
-        a: 'When it makes automated evaluations with legal or similar effects on people, uses special category data at large scale, or is on your authority\'s list. Many AI features fall below that; record why.',
+        a: 'When it makes automated evaluations with legal or similar effects on people, uses special category data at large scale, or is on your authority\'s list. Many AI features fall below that. Record why.',
       },
       {
         q: 'Is a chatbot high risk under the AI Act?',
@@ -814,7 +814,7 @@ export const COMPARISONS: Comparison[] = [
         heading: 'What it leaves open',
         body: [
           'Article 30 of DORA sets contract terms for every ICT service, and more where you support a critical or important function. The ISO auditor does not look for them.',
-          'The gaps are usually these: unrestricted audit and access by the customer and its regulator, on site included; an incident window that lets the customer meet its own 4-hour and 24-hour reports; notice of material subcontracting changes with time to object; data locations by country; and an exit plan with an export that works.',
+          'These are the usual gaps. The customer and its regulator need unrestricted audit and access, on site included. The incident window has to let the customer meet its own 4-hour and 24-hour reports. Material subcontracting changes need notice and time to object. Data locations are stated by country. And the exit plan needs an export that works.',
         ],
       },
       {
