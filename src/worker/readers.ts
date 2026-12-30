@@ -143,13 +143,14 @@ async function missingPage(request: Request, url: URL, file: Response, assets: A
   const pages = await readIndex(assets);
   if (!pages) return file;
   const named = namedPath(pages, bare);
-  const kind = /\.(json|csv|xlsx|ics)$/.exec(address)?.[1];
+  const api = address.startsWith('/api/');
+  const kind = /\.(json|csv|xlsx|ics)$/.exec(address)?.[1] ?? (api ? 'json' : undefined);
   if (named && kind) {
     const data = DATA_FILES[kind]!(named);
     if ((await assets.fetch(new Request(new URL(data, url)))).ok) return redirect(url, data);
   }
   // A program that asks for JSON cannot read a page.
-  if (kind === 'json' || address.startsWith('/api/')) return answer('application/json', noData(url.pathname));
+  if (api || kind === 'json') return answer('application/json', noData(url.pathname));
   if (named) return redirect(url, markdown || (named.includes('?') && !accept.includes('text/html')) ? copyOf(named) : named);
   const { pages: similar, unknown } = similarPages(pages, bare);
   if (markdown || !accept.includes('text/html') || wantsMarkdown(accept)) return answer('text/markdown', asMarkdown(url.pathname, similar, unknown));

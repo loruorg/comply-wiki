@@ -64,6 +64,7 @@ const files: Record<string, () => Response> = {
   '/soc-2': () => html('<h1>SOC 2</h1>'),
   '/soc-2.md': () => new Response('# SOC 2'),
   '/soc-2-checklist.csv': () => new Response('Item'),
+  '/api/soc-2.json': () => Response.json({}),
 };
 const blank = () => html('<div class="x" data-similar hidden><ul class="y" data-similar-list></ul></div>', 404);
 const assets = { fetch: async (request: Request) => (files[new URL(request.url).pathname] ?? blank)() };
@@ -97,6 +98,7 @@ test('an address without a page goes to the page that it means', async () => {
   assert.equal(await to('/agents.md'), '/llms.txt');
   assert.equal(await to('/feed.xml'), '/blog/rss.xml');
   assert.equal(await to('/checklists/soc2.csv'), '/soc-2-checklist.csv');
+  assert.equal(await to('/api/soc2'), '/api/soc-2.json');
   assert.equal(await to('/gdpr-checklist.pdf'), '/gdpr');
   assert.equal(await to('/compare/hipaa-vs-soc-2'), '/compare.md');
 });
