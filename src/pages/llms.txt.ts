@@ -52,7 +52,7 @@ export const GET: APIRoute = () => {
     `${abs('/mcp')} (Streamable HTTP, read only, no key) has the frameworks, the checklists, the shared controls and the dates as tools. Claude Code: \`claude mcp add --transport http comply-wiki ${abs('/mcp')}\`. Codex: \`codex mcp add comply-wiki --url ${abs('/mcp')}\`. Other clients: ${copyUrl('/integrations/mcp')}. A CI check, spreadsheets and calendars: ${copyUrl('/integrations')}`,
     '## Data files',
     [
-      `- JSON: ${abs('/api/frameworks.json')} lists the frameworks with the addresses of their files. One framework with its checklist: ${abs(`/api/${example.slug}.json`)}. Shared controls: ${abs('/api/crosswalk.json')}. Dates: ${abs('/api/deadlines.json')}. No key. Each checklist item has an id here, and `kind` tells the standing work from what to do in an incident.`,
+      `- JSON: ${abs('/api/frameworks.json')} lists the frameworks with the addresses of their files. One framework with its checklist: ${abs(`/api/${example.slug}.json`)}. Shared controls: ${abs('/api/crosswalk.json')}. Dates: ${abs('/api/deadlines.json')}. No key. Each checklist item has an id here, and \`kind\` tells the standing work from what to do in an incident.`,
       `- Checklists to work in, with columns for status, owner and evidence: ${abs(`/${example.slug}-checklist.csv`)} or .xlsx.`,
       `- Calendar feed of one framework: ${abs(`/${example.slug}.ics`)}. All dates: ${abs('/deadlines.ics')}`,
     ].join('\n'),
