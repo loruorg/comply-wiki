@@ -46,7 +46,7 @@ export const SITUATIONS: Situation[] = [
     },
     answer: [
       `You cannot produce a SOC 2 Type 2 report in time for a deal that closes this quarter: the first one takes ${v('soc-2', 'timeToFirst')}. You can still close. Send what is true today, sign a dated commitment for the report, and start the observation window as early as you can.`,
-      'Ask the buyer which report it accepts before you hire an auditor. US procurement usually means SOC 2, buyers elsewhere usually mean ISO 27001, and doing both in year one doubles the cost for little extra effect.',
+      'Ask the buyer which report it accepts before you hire an auditor. US procurement usually means SOC 2, buyers elsewhere usually mean ISO 27001, and a second audit in year one pays for a document that nobody asked for.',
     ],
     stack: [
       { slug: 'soc-2', when: 'Now', why: 'US enterprise procurement asks for it by name.' },
@@ -207,7 +207,7 @@ export const SITUATIONS: Situation[] = [
     steps: [
       {
         heading: 'Map the data and decide your roles',
-        body: 'You are a processor for what customers put in the product, and a controller for your own accounts, marketing and telemetry. The records of processing are the first thing a regulator asks for. The under-250 exemption almost never covers a SaaS company.',
+        body: 'You are a processor for what customers put in the product, and a controller for your own accounts, marketing and telemetry. The records of processing are the first thing a regulator asks for. There is a <a href="/templates/records-of-processing">template</a> with both kinds of row.',
       },
       {
         heading: 'Prepare one DPA you can defend',

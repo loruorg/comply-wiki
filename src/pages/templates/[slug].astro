@@ -33,6 +33,7 @@ const more = {
   description={t.seo.description}
   path={path}
   h1={t.h1}
+  tab="tools"
   crumbs={[{ label: 'Templates', href: H.path }, { label: t.name }]}
   jsonLd={[
     article(
@@ -59,7 +60,7 @@ const more = {
 
   <section aria-labelledby="sheet">
     <h2 id="sheet">The template</h2>
-    <p class="gd-sub">The file has these rows, ready to edit. Names, dates and tickets are invented examples.</p>
+    <p class="gd-sub">The file has these {t.columns.length} columns and rows, ready to edit. Scroll the table sideways to see them all. Names, dates and tickets are invented examples.</p>
     <div class="tp-scroll" tabindex="0" role="region" aria-label="The template. Scrolls sideways.">
       <table class="tp">
         <thead>
@@ -71,7 +72,7 @@ const more = {
               <tr>
                 {r.map((v, i) =>
                   i === 0 ? (
-                    <th scope="row">{v}</th>
+                    <th scope="row" class:list={[v.length > 28 && 'tp-long']}>{v}</th>
                   ) : (
                     <td class:list={[v.length > 28 && 'tp-long']}>{v}</td>
                   ),
@@ -159,7 +160,7 @@ const more = {
     padding: 0.55rem 0.75rem;
     border-bottom: 1px solid var(--color-rule);
     vertical-align: top;
-    min-width: 6.5rem;
+    min-width: 5.5rem;
   }
 
   .tp thead th {
@@ -174,8 +175,7 @@ const more = {
     color: var(--color-ink);
   }
 
-  .tp .tp-long,
-  .tp tbody th {
+  .tp .tp-long {
     min-width: 13rem;
   }
 

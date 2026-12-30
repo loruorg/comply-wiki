@@ -57,6 +57,7 @@ const more = {
   description={T.description}
   path={T.path}
   h1={T.name}
+  tab="tools"
   crumbs={[{ label: 'Tools', href: TOOLS_HUB.path }, { label: 'Breach deadlines' }]}
   jsonLd={[
     webPage('WebApplication', T, { applicationCategory: 'BusinessApplication', operatingSystem: 'Any', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } }),
@@ -251,6 +252,7 @@ const more = {
     margin-top: 0.35rem;
     font-size: 0.8125rem;
     line-height: 1.5;
+    white-space: pre-line;
     color: var(--color-ink-2);
   }
 
@@ -349,7 +351,7 @@ const more = {
         if (!known) continue;
         const due = dueOf(start, row);
         const left = (due.getTime() - Date.now()) / MINUTE;
-        out.textContent = `${row.dataset.day === undefined ? moment.format(due) : day.format(due)} · ${left < 0 ? `${span(left)} late` : `${span(left)} left`}`;
+        out.textContent = `${row.dataset.day === undefined ? moment.format(due) : day.format(due)}\n${left < 0 ? `${span(left)} late` : `${span(left)} left`}`;
         row.classList.toggle('is-late', left < 0);
         row.classList.toggle('is-soon', left >= 0 && left < 24 * 60);
       }
@@ -379,7 +381,7 @@ const more = {
         .map((r) => {
           const get = (s: string) => r.querySelector<HTMLElement>(s)?.textContent?.trim() ?? '';
           const due = r.querySelector<HTMLElement>('[data-due]');
-          return `- ${get('.bd-tell')}: ${get('.bd-limit')}${due && !due.hidden ? ` (due ${due.textContent?.split(' · ')[0]})` : ''}. ${get('.bd-if')} ${get('.bd-src')}`;
+          return `- ${get('.bd-tell')}: ${get('.bd-limit')}${due && !due.hidden ? ` (due ${due.textContent?.split('\n')[0]})` : ''}. ${get('.bd-if')} ${get('.bd-src')}`;
         });
       let said = 'Copied';
       try {

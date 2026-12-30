@@ -13,6 +13,7 @@ const rows = [...TOOL_PAGES.map((t) => ({ href: t.path, name: t.name, text: t.de
   description={H.description}
   path={H.path}
   h1={H.name}
+  tab="tools"
   crumbs={[{ label: 'Tools' }]}
   jsonLd={[webPage('CollectionPage', H, { hasPart: TOOL_PAGES.map((t) => ({ '@type': 'WebApplication', name: t.name, url: abs(t.path) })) }), breadcrumbs(['Tools', H.path])]}
 >

@@ -5,7 +5,7 @@
  * sections with an h2 on an ink rule, then the questions, then where to go
  * next. Tools and tables sit in the same column.
  */
-import BaseLayout from '@/layouts/BaseLayout.astro';
+import BaseLayout, { type Tab } from '@/layouts/BaseLayout.astro';
 import MoreOn, { type MoreGroup } from '@/components/MoreOn.astro';
 import type { SectionKey } from '@/data/types';
 import type { Crumb } from '@/components/SiteHeader.astro';
@@ -19,7 +19,7 @@ interface Props {
   crumbs: Crumb[];
   jsonLd: Ld[];
   section?: SectionKey;
-  tab?: SectionKey | 'index' | 'compare' | 'crosswalk' | 'deadlines' | 'about';
+  tab?: Tab;
   faq?: { q: string; a: string }[];
   more?: { heading: string; groups: MoreGroup[] };
 }
@@ -181,6 +181,10 @@ const ld = faq.length > 0 ? [...jsonLd, faqPage(faq)] : jsonLd;
     list-style: square;
   }
 
+  .gd-body :global(.gd-list + p) {
+    margin-top: 1rem;
+  }
+
   .gd-body :global(ol.gd-list) {
     list-style: decimal;
   }
@@ -210,7 +214,7 @@ const ld = faq.length > 0 ? [...jsonLd, faqPage(faq)] : jsonLd;
 
   .gd-body :global(p a:not([class])),
   .gd-body :global(li a:not([class])),
-  .gd-lead :global(a) {
+  .gd-lead :global(a:not([class])) {
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-decoration-color: var(--color-ink-faint);

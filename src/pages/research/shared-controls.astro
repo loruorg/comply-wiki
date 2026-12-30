@@ -117,7 +117,7 @@ const more = {
       </tbody>
     </table>
     <p>
-      The gap is the same each time. SOC 2 leaves out {numberWord(leftOver.length)} controls: {list(leftOver.map((c) => lower(c.label)))}. All of
+      The gap is the same each time. SOC 2 has no clause for {numberWord(leftOver.length)} controls: {list(leftOver.map((c) => lower(c.label)))}. All of
       them are about personal data, contracts and notices. A team that adds those to a SOC 2 programme has touched all {total}.
     </p>
   </section>
@@ -192,7 +192,7 @@ const more = {
       each of the {mappings} references can be checked.
     </p>
     <p>
-      Two limits. A match means the same control helps in both places, and the strictness can differ: PCI DSS sets a frequency where SOC 2 lets you choose. And
+      Three limits. A control without a clause in our map can still be expected by an auditor: we record only what we can cite. A match means the same control helps in both places, and the strictness can differ: PCI DSS sets a frequency where SOC 2 lets you choose. And
       the count leaves out work that only one framework has, such as the CE marking of the EU AI Act or the script inventory of PCI DSS. The number of items on
       each checklist shows that part.
     </p>

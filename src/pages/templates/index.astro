@@ -16,6 +16,7 @@ const rows = TEMPLATES.map((t) => ({ href: templatePath(t), name: t.name, text: 
   description={H.description}
   path={H.path}
   h1={H.name}
+  tab="tools"
   crumbs={[{ label: 'Templates' }]}
   jsonLd={[
     webPage('CollectionPage', H, { hasPart: TEMPLATES.map((t) => ({ '@type': 'DigitalDocument', name: t.h1, url: abs(templatePath(t)) })) }),

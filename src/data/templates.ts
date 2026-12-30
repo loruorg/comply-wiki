@@ -213,7 +213,8 @@ export const TEMPLATES: Template[] = [
         'A free Article 30 record for a SaaS company, with controller and processor rows filled in as examples. The first document a GDPR regulator asks for.',
     },
     answer: [
-      'Article 30 asks controllers and processors to keep a written record of what they do with personal data. It is the first thing a supervisory authority asks for, and not having one is an infringement on its own. The exemption for companies under 250 people almost never covers SaaS, because the processing is continuous.',
+      'Article 30 asks controllers and processors to keep a written record of what they do with personal data. It is the first thing a supervisory authority asks for, and not having one is an infringement on its own.',
+      'Small companies are not exempt today: the exemption for fewer than 250 people falls away when processing is continuous, as it is in a SaaS product. A change signed on 16 December 2026 will limit the duty, below 1,000 staff, to high-risk processing and to core activities that need a data protection officer. It applies from the twentieth day after publication. Customers will still ask what you do with their data, so the table stays useful.',
     ],
     sheet: 'Records of processing',
     columns: [
@@ -250,7 +251,7 @@ export const TEMPLATES: Template[] = [
       { heading: 'One row for "customer data"', body: 'A regulator reads by purpose. Split rows until each has one purpose and one retention period.' },
     ],
     faq: [
-      { q: 'Do companies under 250 employees need records of processing?', a: 'Nearly always. The exemption falls away if processing is not occasional, is likely to result in a risk, or includes special category data. Running a SaaS product is not occasional.' },
+      { q: 'Do companies under 250 employees need records of processing?', a: 'Until the Omnibus IV change applies, nearly always, because running a SaaS product is not occasional processing. After it, organisations with fewer than 1,000 staff need records only for high-risk processing and for core activities that require a data protection officer.' },
       { q: 'What does a processor have to record?', a: 'Less than a controller: the names and contacts of each controller, the categories of processing done for them, transfers with safeguards, and a general description of security.' },
       { q: 'In which format must the record be?', a: 'In writing, which includes electronic form. A spreadsheet is fine if you can hand it over on request.' },
     ],
