@@ -9,9 +9,6 @@ dist/
 .vercel
 .netlify
 
-# Claude Code session-recovery state
-HANDOFF.md
-
 # Wrangler state
 .wrangler/
 

@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-Astro, Tailwind CSS, shadcn-style component primitives (not used on any page yet), served by a Cloudflare Worker with static assets. Confirmed by the user, not delegated. Static output is the default; no server runtime, no database, no authentication at launch.
+Astro, Tailwind CSS, shadcn-style component primitives (not used on any page yet), served by a Cloudflare Worker with static assets. Confirmed by the user, not delegated. Static output is the default. The Worker in front of it counts visits, answers with Markdown copies and runs the read-only MCP server. There is no database and no authentication.
 
 ## Users
 
@@ -56,7 +56,7 @@ Core six: SOC 2 (Type 1 and Type 2), ISO 27001, GDPR, CCPA/CPRA, HIPAA, PCI DSS.
 
 Adjacent six: ISO 27701, NIST CSF 2.0, HITRUST, FedRAMP, EU AI Act, DORA.
 
-Interaction model, delegated to the design work by the user with the single constraint "no accounts for now": checklists are interactive controls rather than formatted prose. Progress persists in the browser only. Pages remain statically rendered so that search engines and first-paint performance are unaffected by the interactive layer. Nothing requires a backend.
+Interaction model, delegated to the design work by the user with the single constraint "no accounts for now": checklists are interactive controls rather than formatted prose. Progress persists in the browser only. Pages remain statically rendered so that search engines and first-paint performance are unaffected by the interactive layer. Nothing on a page requires a backend.
 
 Explicitly not in scope at launch: user accounts, saved workspaces, team collaboration, any server-side persistence.
 
