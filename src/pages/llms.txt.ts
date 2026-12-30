@@ -24,9 +24,9 @@ export const GET: APIRoute = () => {
     [
       `- Each page has a Markdown copy at its address plus .md: \`curl ${copyUrl(`/${example.slug}`)}\`. A request with \`Accept: text/markdown\` gets the copy too. The index is at ${copyUrl('/')}.`,
       '- Each framework page has, in this order: when it applies, nine facts, what it is and its dates, scope, the points to know first, the checklist, what to do when something goes wrong, costs, what assessors flag, and sources.',
-      '- A checklist item is `- [ ] **what must exist** = the state it must be in`, with the clause it comes from.',
+      '- A checklist item is `- [ ] **what must exist** = the state it must be in`, with the clause it comes from. **[WARNING]** is legal or financial exposure, **[CAUTION]** an expensive mistake, **[NOTE]** a clarification.',
       '- Costs and times are ranges for a company of about twenty people that starts near zero. Where a rule is unsettled, the page says so.',
-      `- To check a repository against a framework, read its copy and go through the items. To choose a framework, use the table in ${copyUrl('/')}.`,
+      `- To check a repository against a framework, go through the items of its copy. Say for each one if it is satisfied and where the evidence is, or what is missing. Do not guess. To choose a framework, use the table in ${copyUrl('/')}.`,
       `- Quote a page with a link to it. The rest is in the [terms](${copyUrl('/terms')}).`,
     ].join('\n'),
     ...SECTION_ORDER.flatMap((key) => [
@@ -48,9 +48,11 @@ export const GET: APIRoute = () => {
       const list = pages.length <= GROUP_LIMIT ? ` ${pages.map((p) => `[${p.name}](${copyUrl(p.path)})`).join(', ')}.` : ` ${pages.length} pages.`;
       return `- [${label}](${copyUrl(hub.path)}): ${hub.description}${pages.length > 0 ? list : ''}`;
     }).join('\n'),
+    '## MCP server',
+    `${abs('/mcp')} (Streamable HTTP, read only, no key) has the frameworks, the checklists, the shared controls and the dates as tools. Claude Code: \`claude mcp add --transport http comply-wiki ${abs('/mcp')}\`. Codex: \`codex mcp add comply-wiki --url ${abs('/mcp')}\`. Other clients: ${copyUrl('/integrations/mcp')}. A CI check, spreadsheets and calendars: ${copyUrl('/integrations')}`,
     '## Data files',
     [
-      `- JSON: ${abs('/api/frameworks.json')} lists the frameworks with the addresses of their files. One framework with its checklist: ${abs(`/api/${example.slug}.json`)}. Shared controls: ${abs('/api/crosswalk.json')}. Dates: ${abs('/api/deadlines.json')}. No key.`,
+      `- JSON: ${abs('/api/frameworks.json')} lists the frameworks with the addresses of their files. One framework with its checklist: ${abs(`/api/${example.slug}.json`)}. Shared controls: ${abs('/api/crosswalk.json')}. Dates: ${abs('/api/deadlines.json')}. No key. Each checklist item has an id here, and `kind` tells the standing work from what to do in an incident.`,
       `- Checklists to work in, with columns for status, owner and evidence: ${abs(`/${example.slug}-checklist.csv`)} or .xlsx.`,
       `- Calendar feed of one framework: ${abs(`/${example.slug}.ics`)}. All dates: ${abs('/deadlines.ics')}`,
     ].join('\n'),

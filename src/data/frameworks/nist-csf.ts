@@ -70,7 +70,7 @@ const nistCsf: Framework = {
   },
 
   memoryItems: [
-    'Nobody will ask for CSF. Adopt it to stop duplicating work across the frameworks people do ask for.',
+    'Unless a contract or an insurer names it, nobody will ask for CSF. Adopt it to stop duplicating work across the frameworks people do ask for.',
     'GOVERN is new in 2.0 and puts supply chain risk at GV.SC.',
     'Build the crosswalk from NIST’s live Informative References, not a copied table.',
     'Tiers rate governance rigour. Never report a Tier as a security grade.',

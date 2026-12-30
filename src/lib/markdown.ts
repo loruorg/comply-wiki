@@ -12,10 +12,10 @@ import { SITE, abs } from './site';
 import { layout, span } from './schedule';
 import { BOOK_DATES } from './timeline';
 
-/** The address of a page's Markdown copy. A path to a file stays as it is. */
+/** The address of a page's Markdown copy, which has no anchors. A path to a file stays as it is. */
 export const copyUrl = (path: string): string => {
-  const [, page = '', hash = ''] = /^([^#]*)(.*)$/.exec(path) ?? [];
-  return abs(page.includes('.') ? path : copyPath(page) + hash);
+  const page = path.replace(/#.*$/, '');
+  return abs(page.includes('.') ? path : copyPath(page));
 };
 
 /**
@@ -144,9 +144,9 @@ export function frameworkToMarkdown(f: Framework): string {
     '',
     '---',
     '',
-    `Every figure above traces to those sources. This is a reference, not legal advice: whether a framework binds you turns on facts about your company that a page cannot know.`,
+    `The rules, dates and penalties trace to those sources. Costs and hours are market ranges for about twenty people starting near zero. This is a reference, not legal advice: whether a framework binds you turns on facts about your company that a page cannot know.`,
     '',
-    `More from ${SITE.name}, free: [all frameworks compared](${copyUrl('/compare')}), [controls that several frameworks share](${copyUrl('/crosswalk')}), [dates ahead](${copyUrl('/deadlines')}), [every page](${abs('/llms.txt')}).`,
+    `More from ${SITE.name}, free: [all frameworks compared](${copyUrl('/compare')}), [controls that several frameworks share](${copyUrl('/crosswalk')}), [dates ahead](${copyUrl('/deadlines')}), [the main pages](${abs('/llms.txt')}).`,
     '',
   );
 
@@ -178,6 +178,7 @@ export function indexToMarkdown(): string {
       `- [Compare](${copyUrl('/compare')}): the same facts for every framework, in one table.`,
       `- [Crosswalk](${copyUrl('/crosswalk')}): ${CONTROLS.length} controls that several frameworks ask for, with the clause each one cites.`,
       `- [Dates ahead](${copyUrl('/deadlines')}): the dates from all framework pages.`,
+      `- [Integrations](${copyUrl('/integrations')}): an MCP server for AI assistants, a CI check, spreadsheets and calendars.`,
       `- [Blog](${copyUrl('/blog')}): articles on single questions.`,
       `- [How this is maintained](${copyUrl('/about')}): sources, limits and corrections.`,
     ].join('\n'),
@@ -200,17 +201,18 @@ export function sectionToMarkdown(key: SectionKey): string {
   );
 }
 
-/** One row for each fact and one column for each framework: a row stays short enough to read. */
+/** One row for each fact and one column for each framework. The note is with the value, because it can say when the value holds. */
 function factsTable(list: Framework[]): string {
   const keys = Object.keys(SPEC_LABELS) as SpecKey[];
-  return table([['Fact', ...list.map(link)], ...keys.map((key) => [SPEC_LABELS[key], ...list.map((f) => specValue(f, key))])]);
+  const fact = (f: Framework, key: SpecKey): string => [`**${specValue(f, key)}**`, f.spec.find((row) => row.key === key)?.note].filter(Boolean).join(' ');
+  return table([['Fact', ...list.map(link)], ...keys.map((key) => [SPEC_LABELS[key], ...list.map((f) => fact(f, key))])]);
 }
 
 export function compareToMarkdown(): string {
   return document(
     `All ${frameworks.length} frameworks compared`,
     '/compare',
-    'Costs and times are ranges for about twenty people starting near zero. A second framework costs less, because the evidence you already collect counts toward both. The notes on each fact are on the page of the framework.',
+    'Costs and times are ranges for about twenty people starting near zero. A second framework costs less, because the evidence you already collect counts toward both.',
     ...SECTION_ORDER.flatMap((key) => [`## ${SECTIONS[key].label}`, factsTable(inSection(key))]),
     ...GUIDE_GROUPS.filter((g) => g.hub.path === '/compare').flatMap((g) => [
       '## Two at a time',
@@ -228,7 +230,7 @@ export function crosswalkToMarkdown(): string {
   return document(
     `Crosswalk: ${CONTROLS.length} shared controls`,
     '/crosswalk',
-    "Each control is work that more than one framework asks for. Under it are the frameworks, the clause that each one cites, and the item on that framework's checklist that carries it. A framework that is not listed does not require the control in its own text, but an auditor can still ask for it.",
+    "Each control is work that more than one framework asks for. Under it are the frameworks, the clause that each one cites, and the item on that framework's checklist that carries it. When a framework is not listed, we have no clause to cite for it. The framework can still cover the work, and an auditor can still ask.",
     ...(Object.keys(FAMILY_LABEL) as Family[]).flatMap((family) => [
       `## ${FAMILY_LABEL[family]}`,
       ...CONTROLS.filter((c) => c.family === family).flatMap((c) => [

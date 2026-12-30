@@ -61,7 +61,7 @@ function singular(word: string): string {
 export function wordsOf(text: string): string[] {
   const words = text
     .toLowerCase()
-    .replace(/\.(?:html?|mdx?|txt|json)$/, '')
+    .replace(/\.(?:html?|mdx?|txt|json|csv|xlsx|ics)$/, '')
     .replace(/([a-z])(?=\d)|(\d)(?=[a-z])/g, '$1$2 ')
     .split(/[^a-z0-9]+/)
     .filter(Boolean)
@@ -166,14 +166,17 @@ function spelled(words: PageIndex['words'], word: string): string | undefined {
   return best;
 }
 
-/** The pages that share words with the address, the closest first. */
-export function similarPages(index: PageIndex, address: string, limit = 10): Page[] {
-  const asked = new Set(
-    wordsOf(address.slice(0, 200))
-      .slice(0, 12)
-      .map((word) => spelled(index.words, word))
-      .filter((word) => word !== undefined),
-  );
+/** The pages that share words with the address, the closest first, and the words that no page has. */
+export function similarPages(index: PageIndex, address: string, limit = 10): { pages: Page[]; unknown: string[] } {
+  const asked = new Set<string>();
+  const unknown: string[] = [];
+  for (const word of wordsOf(address.slice(0, 200)).slice(0, 12)) {
+    const known = spelled(index.words, word);
+    if (known) asked.add(known);
+    else unknown.push(word);
+  }
+  // "/nis2" is not a question about SOC 2.
+  if ([...asked].every((word) => /^\d\d?$/.test(word))) return { pages: [], unknown };
   const hits = new Map<number, number>();
   let total = 0;
   for (const word of asked) {
@@ -182,12 +185,13 @@ export function similarPages(index: PageIndex, address: string, limit = 10): Pag
     for (const i of inAddress) hits.set(i, (hits.get(i) ?? 0) + weight);
     for (const i of inTitle) hits.set(i, (hits.get(i) ?? 0) + weight * 0.7);
   }
-  return (
-    [...hits]
+  return {
+    unknown,
+    pages: [...hits]
       // A page that shares only a common word with a long address is no help.
       .filter(([, hit]) => hit >= total * 0.2)
       .sort(([a, x], [b, y]) => y - x || index.pages[a]!.path.length - index.pages[b]!.path.length)
       .slice(0, limit)
-      .map(([i]) => index.pages[i]!)
-  );
+      .map(([i]) => index.pages[i]!),
+  };
 }

@@ -52,7 +52,7 @@ const euAiAct: Framework = {
     {
       key: 'exposure',
       value: 'Up to 7% of turnover',
-      note: 'Or 35 million euro if higher, for prohibited practices. Most other breaches: 3% or 15 million euro.',
+      note: 'For prohibited practices, or 35 million euro if higher. Most other breaches: 3% or 15 million euro. For SMEs and startups, the lower of the two is the cap (Art. 99(6)).',
     },
   ],
 

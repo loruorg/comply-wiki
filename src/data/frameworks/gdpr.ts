@@ -72,7 +72,7 @@ const gdpr: Framework = {
     { date: '2023-07-10', label: 'EU-US Data Privacy Framework adopted' },
     { date: '2025-09-03', label: 'General Court upholds the Data Privacy Framework' },
     { date: '2025-12-19', label: 'UK adequacy renewed to 27 December 2031' },
-    { date: '2026-11-23', label: 'Parliament vote on Omnibus IV records relief', tentative: true },
+    { date: '2026-12-16', label: 'Omnibus IV, with the records relief, signed' },
     { date: '2027-04-02', label: 'Cross-border enforcement procedure rules apply' },
   ],
 
@@ -111,8 +111,8 @@ const gdpr: Framework = {
       },
       {
         kind: 'note',
-        title: 'Pending changes, not yet law',
-        body: 'Omnibus IV would widen the Article 30(5) exemption (750 employees proposed) unless processing is likely high risk; Parliament is scheduled to vote on 23 November 2026. The Digital Omnibus would limit breach notice to high-risk breaches, within 96 hours; it is still in negotiation.',
+        title: 'Changes that do not apply yet',
+        body: 'Omnibus IV was signed on 16 December 2026 and applies from the twentieth day after its publication in the Official Journal. It limits Article 30 records, for organisations with fewer than 1,000 staff, to high-risk processing and to core activities that need a DPO. The Digital Omnibus would limit breach notice to high-risk breaches, within 96 hours. It is still in committee in Parliament.',
       },
     ],
   },
@@ -269,9 +269,9 @@ const gdpr: Framework = {
           id: 'erasure',
           item: 'Erasure and rectification',
           response: 'Fulfilled',
-          cite: 'Arts. 16, 17',
+          cite: 'Arts. 16 to 18',
           detail:
-            'Propagate to sub-processors, and to backups on a defined schedule. Article 19 requires telling recipients unless impossible or disproportionate.',
+            'Propagate to sub-processors, and to backups on a defined schedule. Article 19 requires telling recipients unless impossible or disproportionate. While a dispute about the data is open, the person can ask you to restrict its use (Art. 18).',
         },
         {
           id: 'portability',
@@ -284,9 +284,9 @@ const gdpr: Framework = {
           id: 'objection',
           item: 'Objection handling',
           response: 'Operating',
-          cite: 'Art. 21',
+          cite: 'Arts. 21, 22',
           detail:
-            'For legitimate interests, continue only on compelling grounds that override the person\'s. For direct marketing, objection is absolute.',
+            'For legitimate interests, continue only on compelling grounds that override the person\'s. For direct marketing, objection is absolute. A decision by software alone with a legal or similar effect, such as rejecting a job applicant, needs a contract, a law or explicit consent, and a person must be able to get a human to review it (Art. 22).',
         },
         {
           id: 'uk-complaints',
@@ -324,7 +324,7 @@ const gdpr: Framework = {
           response: 'Assessed',
           cite: 'Art. 37',
           detail:
-            'Required, for processors too, where core activities are large-scale systematic monitoring or large-scale special category data. Adtech, analytics, session replay, health and HR screening often qualify. Germany adds a duty at 20 staff in automated processing.',
+            'Required, for processors too, where core activities are large-scale systematic monitoring or large-scale special category data. Adtech, analytics, session replay, health and HR screening often qualify. Germany adds a duty at 20 staff in automated processing, and at any size when a DPIA is mandatory (<a href="https://www.gesetze-im-internet.de/englisch_bdsg/englisch_bdsg.html">BDSG s. 38</a>).',
         },
         {
           id: 'vendor-review',
@@ -497,8 +497,8 @@ const gdpr: Framework = {
       primary: true,
     },
     {
-      label: 'European Parliament Legislative Observatory, Omnibus IV procedure 2025/0130(COD)',
-      url: 'https://oeil.europarl.europa.eu/oeil/en/procedure-file?reference=2025/0130(COD)',
+      label: 'Omnibus IV, text adopted by Parliament and Council, PE-CONS 49/26 (procedure 2025/0130(COD))',
+      url: 'https://data.consilium.europa.eu/doc/document/PE-49-2026-INIT/en/pdf',
       primary: true,
     },
     {
