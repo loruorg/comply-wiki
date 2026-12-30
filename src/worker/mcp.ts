@@ -163,6 +163,8 @@ const whole = (args: Json, name: string, fallback: number, max: number): number 
 const searchable = (s: string): string => s.toLowerCase().replace(/([a-z])-(?=[a-z])/g, '$1');
 /** The part of a word that its other forms share: "notification" and "notified" have "notif". */
 const stem = (word: string): string => (/^[a-z]{6,}$/.test(word) ? word.replace(/(ications?|ations?|ions?|ing|ed|ies|es|s|y)$/, '') : word);
+/** Finds a word at its start, and a short one only whole: "sso" is not in "processor". */
+const atWordStart = (word: string): RegExp => new RegExp(`(?<![a-z0-9])${RegExp.escape(word)}${word.length <= 3 ? '(?![a-z0-9])' : ''}`);
 /** Short forms that a question has and a checklist writes out. */
 const LONG_FORM: Record<string, string> = { mfa: 'multifactor', '2fa': 'multifactor', sso: 'single signon', pentest: 'penetration test', baa: 'business associate', dpia: 'impact assessment' };
 
@@ -247,8 +249,8 @@ const TOOLS: Record<string, Tool> = {
       const slugs = names ? await book.slugs(names) : (await book.index()).map((f) => f.slug);
       const words = searchable(query)
         .split(/\s+/)
-        .map((w) => [stem(w), ...(Object.hasOwn(LONG_FORM, w) ? [String(LONG_FORM[w])] : [])]);
-      const has = (where: string) => (forms: string[]) => forms.some((w) => where.includes(w));
+        .map((w) => [stem(w), ...(Object.hasOwn(LONG_FORM, w) ? [String(LONG_FORM[w])] : [])].map(atWordStart));
+      const has = (where: string) => (forms: RegExp[]) => forms.some((form) => form.test(where));
       const books = await Promise.all([...new Set(slugs)].map((slug) => book.read<Framework>(slug)));
       const hits = books.flatMap((f) =>
         f.procedures.flatMap((p) =>

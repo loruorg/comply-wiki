@@ -79,6 +79,7 @@ const checks = {
     for (const [one, other] of [['encryption', 'encrypted'], ['subprocessor', 'sub-processors'], ['notification', 'notify']]) {
       assert.equal((await data('search_items', { query: one })).total, (await data('search_items', { query: other })).total, one);
     }
+    assert.ok((await data('search_items', { query: 'SSO' })).items.every((i) => /single sign-on|sso/i.test(JSON.stringify(i))));
     assert.ok((await data('search_items', { query: '164.312' })).items.every((i) => i.framework === 'hipaa'));
     const shared = await data('shared_controls', { frameworks: ['soc-2', 'iso-27001'] });
     assert.ok(shared.shared > 5 && shared.controls[0].frameworks.length === 2);
