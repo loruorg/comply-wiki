@@ -12,7 +12,7 @@ files: spreadsheets
 
 ## What is in a file
 
-There is one row for each item, with its section, the state it must be in, its clause, an explanation and a link to the page. Status is a list: Not started, In progress, Done, Not applicable. The other empty columns are for the owner, the due date and the evidence.
+There is one row for each item, with its section, the state it must be in, its clause, an explanation, a link to the page and its ID. Kind is Checklist for standing work and Incident for a step when something went wrong. Status is a list: Not started, In progress, Done, Not applicable. The other empty columns are for the owner, the due date and the evidence.
 
 The Progress sheet counts the items of each section that are done, not applicable and open.
 

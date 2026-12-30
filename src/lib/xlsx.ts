@@ -14,8 +14,9 @@ const MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
 const REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
 const PKG = 'http://schemas.openxmlformats.org/package/2006';
 
-const WIDTHS = [30, 38, 26, 15, 18, 13, 30, 20, 11, 80, 44];
+const WIDTHS = [30, 11, 38, 26, 15, 18, 13, 30, 20, 11, 80, 44, 22];
 const col = (i: number) => String.fromCharCode(65 + i);
+const STATUS = col(COLUMNS.indexOf('Status'));
 const HEAD = 1;
 const WRAP = 2;
 const BOLD = 3;
@@ -27,12 +28,12 @@ function checklistSheet(rows: string[][]): string {
   const last = rows.length + 1;
   const end = `${col(COLUMNS.length - 1)}${last}`;
   const line = (cells: readonly string[], r: number, style: number) => `<row r="${r}">${cells.map((v, i) => text(`${col(i)}${r}`, v, style)).join('')}</row>`;
-  return `${XML}<worksheet xmlns="${MAIN}"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${WIDTHS.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${line(COLUMNS, 1, HEAD)}${rows.map((r, i) => line(r, i + 2, WRAP)).join('')}</sheetData><autoFilter ref="A1:${end}"/><dataValidations count="1"><dataValidation type="list" allowBlank="1" showErrorMessage="1" sqref="D2:D${last}"><formula1>"${STATUSES.join(',')}"</formula1></dataValidation></dataValidations></worksheet>`;
+  return `${XML}<worksheet xmlns="${MAIN}"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${WIDTHS.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${line(COLUMNS, 1, HEAD)}${rows.map((r, i) => line(r, i + 2, WRAP)).join('')}</sheetData><autoFilter ref="A1:${end}"/><dataValidations count="1"><dataValidation type="list" allowBlank="1" showErrorMessage="1" sqref="${STATUS}2:${STATUS}${last}"><formula1>"${STATUSES.join(',')}"</formula1></dataValidation></dataValidations></worksheet>`;
 }
 
 function progressSheet(f: Framework, rows: string[][]): string {
   const last = rows.length + 1;
-  const status = `Checklist!$D$2:$D$${last}`;
+  const status = `Checklist!$${STATUS}$2:$${STATUS}$${last}`;
   const section = `Checklist!$A$2:$A$${last}`;
   const out: string[] = [];
   const row = (cells: string[]) => out.push(`<row r="${out.length + 1}">${cells.join('')}</row>`);

@@ -98,15 +98,17 @@ export const deadlineData = () => ({
 export const json = (data: unknown) => new Response(`${JSON.stringify(data, null, 1)}\n`, { headers: { 'Content-Type': 'application/json; charset=utf-8' } });
 
 /** The columns of the CSV and XLSX files. The empty ones are for the reader to fill in. */
-export const COLUMNS = ['Section', 'Item', 'Required state', 'Status', 'Owner', 'Due date', 'Evidence', 'Citation', 'Severity', 'Detail', 'Link'] as const;
+export const COLUMNS = ['Section', 'Kind', 'Item', 'Required state', 'Status', 'Owner', 'Due date', 'Evidence', 'Citation', 'Severity', 'Detail', 'Link', 'ID'] as const;
 export const STATUSES = ['Not started', 'In progress', 'Done', 'Not applicable'] as const;
 
 const plain = (html: string) => htmlToMarkdown(html).replace(/\[([^\]]+)\]\(([^)]+)\)/g, '$1 ($2)').replace(/\*\*|`|(?<!\w)_|_(?!\w)/g, '');
 
 export function checklistRows(f: Framework): string[][] {
-  return [...f.procedures, ...(f.nonNormal ?? [])].flatMap((p) =>
+  const sections = [...f.procedures.map((p) => ({ p, kind: 'Checklist' })), ...(f.nonNormal ?? []).map((p) => ({ p, kind: 'Incident' }))];
+  return sections.flatMap(({ p, kind }) =>
     p.items.map((i) => [
       p.title,
+      kind,
       i.item,
       i.response,
       STATUSES[0],
@@ -117,6 +119,7 @@ export function checklistRows(f: Framework): string[][] {
       i.severity ? i.severity[0]!.toUpperCase() + i.severity.slice(1) : '',
       i.detail ? plain(i.detail) : '',
       itemUrl(f, i),
+      i.id,
     ]),
   );
 }
