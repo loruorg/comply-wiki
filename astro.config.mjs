@@ -87,8 +87,21 @@ function blogDates() {
   return { pages, count: files.length };
 }
 
+/** Integration pages for the sitemap: the `updated` date of each, and the list as current as the newest. */
+function integrationDates() {
+  const dir = fileURLToPath(new URL('./src/content/integrations/', import.meta.url));
+  const pages = new Map();
+  for (const file of readdirSync(dir).filter((f) => f.endsWith('.md'))) {
+    const day = /^updated:\s*["']?(\d{4}-\d{2}-\d{2})/m.exec(readFileSync(join(dir, file), 'utf8'))?.[1];
+    if (day) pages.set(`/integrations/${file.replace(/\.md$/, '')}`, day);
+  }
+  const newest = [...pages.values()].sort().at(-1);
+  if (newest) pages.set('/integrations', newest);
+  return pages;
+}
+
 /**
- * Markdown is used by blog posts only. The page title is the post's one h1,
+ * Markdown is used by blog posts and integration pages. The page title is the post's one h1,
  * so a body h1 becomes an h2; wide tables scroll inside their own region;
  * column alignment becomes a class, because the Content Security Policy
  * forbids inline styles; the footnotes are the post's sources.
@@ -118,9 +131,14 @@ const blogBody = {
     },
     {
       // A whole paragraph in bold is plain text. A short bold line is a label and stays.
+      // The "Facts checked on" line goes: pages do not show the date of a review.
       filter: ['p'],
-      visit: (node) => {
+      visit: (node, ctx) => {
         const [only, ...rest] = node.children;
+        if (rest.length === 0 && /^Facts checked on .+ against \d+ sources?\.$/.test(only?.value ?? '')) {
+          ctx.removeNode(node);
+          return undefined;
+        }
         const length = (n) => n.value?.length ?? (n.children ?? []).reduce((sum, c) => sum + length(c), 0);
         return rest.length === 0 && only?.tagName === 'strong' && length(only) > 80 ? { ...node, children: only.children } : undefined;
       },
@@ -223,7 +241,7 @@ function securityHeaders() {
 
 const dates = reviewDates();
 const blog = blogDates();
-for (const [path, day] of [...guideDates(dates), ...blog.pages]) dates.set(path, day);
+for (const [path, day] of [...guideDates(dates), ...blog.pages, ...integrationDates()]) dates.set(path, day);
 
 // https://astro.build/config
 export default defineConfig({

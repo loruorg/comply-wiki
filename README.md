@@ -63,8 +63,9 @@ One Markdown file per post: `src/content/blog/<slug>.md`, published at
 (JSON-LD, printed as written in place of the generated BlogPosting and FAQPage).
 Other keys are ignored. The body starts at h2. The build prints a wholly bold
 paragraph as plain text, treats a picture whose alt text starts with
-"Illustration for" as decoration, and leaves out the front matter questions when
-the body has a "Frequently asked questions" section. Put a post's pictures in
+"Illustration for" as decoration, leaves out the front matter questions when
+the body has a "Frequently asked questions" section, and drops the line "Facts
+checked on ...", because pages show no review date. Put a post's pictures in
 `public/blog/<slug>/` and reference them as `/blog/<slug>/<file>`. With no posts,
 `/blog` is noindex and out of the sitemap. `check-dist` only warns about the
 text of posts, because they are written outside this repo.
@@ -80,6 +81,16 @@ asks for Markdown, redirects an address that names a page in other words, and li
 pages on a 404.
 
 The key facts are in `src/data/facts.ts`. `check-dist` fails when the copy in this file differs.
+
+## Integrations
+
+One Markdown file per tool: `src/content/integrations/<slug>.md`, published at
+`/integrations/<slug>`. Front matter is typed in `src/content.config.ts`.
+Change `updated` when you change the text.
+
+`https://comply.wiki/mcp` is a read-only MCP server (`src/worker/mcp.ts`) over
+the data files. `node scripts/mcp-check.mjs [base]` drives it like a client:
+start `node scripts/serve-dist.mjs 8787` first, or give it the live site.
 
 ## Data files
 
