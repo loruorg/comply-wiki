@@ -1,18 +1,18 @@
 ---
-description: What are the NIST CSF implementation steps? Scope a Profile, gather information, write Current and Target Profiles, analyse gaps, then act. Start with scope.
+description: What are the NIST CSF implementation steps? Scope, gather information, build two Profiles, plan the gaps, then act and update. Get owners and outputs for each.
 faq:
-  - answer: "NIST CSF 2.0 is implemented by creating and using Organizational Profiles: scope the Profile, gather information, create a Current Profile and a Target Profile, analyse the gaps and write an action plan, then carry it out and update it. No certificate is issued at the end, because NIST certifies nobody."
-    question: What are the NIST CSF implementation steps?
-  - answer: "You cannot get NIST CSF certified, because NIST doesn't certify anyone against the CSF. What you can show a customer is a set of Profile rows with evidence behind each one. A SOC 2 report is separate work with its own examiner."
-    question: Can you get NIST CSF certified?
-  - answer: The NIST CSF is voluntary for a SaaS company. It binds you only when a customer contract or a sector rule cites it, so read the clause or questionnaire that names it before you start. Our NIST CSF 2.0 checklist lists the evidence to hold.
-    question: Is the NIST CSF mandatory for a SaaS company?
-  - answer: "A first pass is finished when these four things exist: a Current Profile, a Target Profile, a prioritised gap list and an action plan with owners and dates. Date each version, so a customer can see how current the work is."
-    question: How do I know when a first pass is finished?
+  - answer: "No, you don't have to address all 106 subcategories. NIST CSWP 29 says the outcomes \"are not a checklist of actions to perform\". Review each once, mark those relevant to your scope, and record why you excluded or postponed any others."
+    question: Do you have to address all 106 subcategories?
+  - answer: You can reuse the evidence from a CSF 1.1 profile, but you must remap its outcomes to the CSF 2.0 identifiers. NIST relocated some subcategories, which left gaps in the numbering. Supplier risk evidence, for example, belongs under GV.SC, Cybersecurity Supply Chain Risk Management.
+    question: Can you reuse a profile written for CSF 1.1?
+  - answer: "NIST prescribes no fixed frequency: CSWP 29 says you can repeat the profile steps as often as needed. Update yours after a trigger such as a new product, a new vendor that handles customer data, or an incident, and record the date."
+    question: How often should you update the profile?
+  - answer: "Send a summary first, and share the detailed gaps only under confidentiality terms. That's our advice, though NIST does list prospective customers among the audiences for a Current Profile. Put the scope, the profile date and the top priorities in the summary."
+    question: Should you send the full profile to a customer?
 image: /blog/nist-csf-implementation-steps/featured-3989b9a428b8.webp
 image_alt: "Illustration for NIST CSF implementation steps: A 5-step first pass"
 publishDate: "2026-11-04"
-schema_json: "{\"@context\":\"https://schema.org\",\"@graph\":[{\"@id\":\"https://comply.wiki/blog/nist-csf-implementation-steps#webpage\",\"@type\":[\"WebPage\",\"FAQPage\"],\"dateModified\":\"2026-12-28\",\"datePublished\":\"2026-11-04\",\"description\":\"What are the NIST CSF implementation steps? Scope a Profile, gather information, write Current and Target Profiles, analyse gaps, then act. Start with scope.\",\"inLanguage\":\"en\",\"isPartOf\":{\"@id\":\"https://comply.wiki/#website\"},\"mainEntity\":[{\"@type\":\"Question\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"NIST CSF 2.0 is implemented by creating and using Organizational Profiles: scope the Profile, gather information, create a Current Profile and a Target Profile, analyse the gaps and write an action plan, then carry it out and update it. No certificate is issued at the end, because NIST certifies nobody.\"},\"name\":\"What are the NIST CSF implementation steps?\"},{\"@type\":\"Question\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"You cannot get NIST CSF certified, because NIST doesn't certify anyone against the CSF. What you can show a customer is a set of Profile rows with evidence behind each one. A SOC 2 report is separate work with its own examiner.\"},\"name\":\"Can you get NIST CSF certified?\"},{\"@type\":\"Question\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"The NIST CSF is voluntary for a SaaS company. It binds you only when a customer contract or a sector rule cites it, so read the clause or questionnaire that names it before you start. Our NIST CSF 2.0 checklist lists the evidence to hold.\"},\"name\":\"Is the NIST CSF mandatory for a SaaS company?\"},{\"@type\":\"Question\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"A first pass is finished when these four things exist: a Current Profile, a Target Profile, a prioritised gap list and an action plan with owners and dates. Date each version, so a customer can see how current the work is.\"},\"name\":\"How do I know when a first pass is finished?\"}],\"name\":\"NIST CSF implementation steps: A 5-step first pass\",\"primaryImageOfPage\":{\"@type\":\"ImageObject\",\"url\":\"https://api.birchseek.com/m/ivwSLLX8D1cRcwxd2AUxQCgJx-15FwwB.webp\"},\"url\":\"https://comply.wiki/blog/nist-csf-implementation-steps\"},{\"@id\":\"https://comply.wiki/blog/nist-csf-implementation-steps#article\",\"@type\":\"BlogPosting\",\"author\":{\"@id\":\"https://comply.wiki/#organization\"},\"citation\":[{\"@type\":\"CreativeWork\",\"name\":\"How to Implement NIST CSF: A Step-by-Step Guide to Strengthening ...\",\"url\":\"https://www.v-comply.com/blog/implement-nist-csf/\"},{\"@type\":\"CreativeWork\",\"name\":\"NIST CSF 2.0 checklist for SaaS companies (2026)\",\"url\":\"https://comply.wiki/nist-csf\"},{\"@type\":\"CreativeWork\",\"name\":\"How to Implement NIST CSF\",\"url\":\"https://www.saltycloud.com/blog/how-to-implement-nist-csf/\"},{\"@type\":\"CreativeWork\",\"name\":\"NIST CSF Guide\",\"url\":\"https://www.csnp.org/articles/nist-csf-guide\"},{\"@type\":\"CreativeWork\",\"name\":\"The NIST Cybersecurity Framework (CSF) 2.0\",\"url\":\"https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf\"},{\"@type\":\"CreativeWork\",\"name\":\"Cybersecurity Framework | NIST\",\"url\":\"https://www.nist.gov/cyberframework\"},{\"@type\":\"CreativeWork\",\"name\":\"SOC 2 checklist and requirements for SaaS companies (2026)\",\"url\":\"https://comply.wiki/soc-2\"},{\"@type\":\"CreativeWork\",\"name\":\"Crosswalk | comply.wiki\",\"url\":\"https://comply.wiki/crosswalk\"},{\"@type\":\"CreativeWork\",\"name\":\"ISO 27001 checklist for SaaS companies\",\"url\":\"https://comply.wiki/iso-27001\"},{\"@type\":\"CreativeWork\",\"name\":\"HIPAA checklist for SaaS companies\",\"url\":\"https://comply.wiki/hipaa\"}],\"dateModified\":\"2026-12-28\",\"datePublished\":\"2026-11-04\",\"description\":\"What are the NIST CSF implementation steps? Scope a Profile, gather information, write Current and Target Profiles, analyse gaps, then act. Start with scope.\",\"headline\":\"NIST CSF implementation steps: A 5-step first pass\",\"image\":\"https://api.birchseek.com/m/ivwSLLX8D1cRcwxd2AUxQCgJx-15FwwB.webp\",\"inLanguage\":\"en\",\"isPartOf\":{\"@id\":\"https://comply.wiki/blog/nist-csf-implementation-steps#webpage\"},\"keywords\":[\"NIST CSF implementation steps\"],\"mainEntityOfPage\":{\"@id\":\"https://comply.wiki/blog/nist-csf-implementation-steps#webpage\"},\"publisher\":{\"@id\":\"https://comply.wiki/#organization\"},\"wordCount\":2189},{\"@id\":\"https://comply.wiki/#website\",\"@type\":\"WebSite\",\"inLanguage\":\"en\",\"name\":\"comply.wiki\",\"publisher\":{\"@id\":\"https://comply.wiki/#organization\"},\"url\":\"https://comply.wiki/\"},{\"@id\":\"https://comply.wiki/#organization\",\"@type\":\"Organization\",\"knowsAbout\":[{\"@type\":\"Thing\",\"description\":\"organizational efforts to comply with relevant laws, policies, and regulations\",\"name\":\"Regulatory compliance\",\"sameAs\":[\"https://en.wikipedia.org/wiki/Regulatory_compliance\",\"https://www.wikidata.org/wiki/Q626741\",\"https://www.google.com/search?kgmid=/m/053ldb\"]},{\"@type\":\"Thing\",\"description\":\"international standard concerning information security management system, part of the ISO/IEC 27000 family of standards\",\"name\":\"ISO/IEC 27001\",\"sameAs\":[\"https://en.wikipedia.org/wiki/ISO/IEC_27001\",\"https://www.wikidata.org/wiki/Q852641\",\"https://www.google.com/search?kgmid=/g/11b6bptfdq\"]},{\"@type\":\"Thing\",\"description\":\"European Union regulation on the processing of personal data\",\"name\":\"General Data Protection Regulation\",\"sameAs\":[\"https://en.wikipedia.org/wiki/General_Data_Protection_Regulation\",\"https://www.wikidata.org/wiki/Q1172506\",\"https://www.google.com/search?kgmid=/m/0pk_7xs\"]},{\"@type\":\"Thing\",\"description\":\"form of Internet-based computing, whereby shared resources, software and information are provided to computers and other devices\",\"name\":\"Cloud computing\",\"sameAs\":[\"https://en.wikipedia.org/wiki/Cloud_computing\",\"https://www.wikidata.org/wiki/Q483639\",\"https://www.google.com/search?kgmid=/m/02y_9m3\"]},{\"@type\":\"Thing\",\"description\":\"United States federal law concerning health information\",\"name\":\"Health Insurance Portability and Accountability Act\",\"sameAs\":[\"https://en.wikipedia.org/wiki/Health_Insurance_Portability_and_Accountability_Act\",\"https://www.wikidata.org/wiki/Q606563\",\"https://www.google.com/search?kgmid=/m/021zj6\"]},{\"@type\":\"Thing\",\"description\":\"AICPA report on controls at a service organization relevant to security, availability, processing integrity, confidentiality, or privacy.\",\"name\":\"SOC 2\",\"sameAs\":[\"https://www.wikidata.org/wiki/Q136309472\"]},{\"@type\":\"Thing\",\"description\":\"practice of protecting information and systems by mitigating information risks\",\"name\":\"Information security\",\"sameAs\":[\"https://en.wikipedia.org/wiki/Information_security\",\"https://www.wikidata.org/wiki/Q189900\",\"https://www.google.com/search?kgmid=/m/03whm\"]},{\"@type\":\"Thing\",\"description\":\"analysis with risk acceptance criteria or other decision parameters\",\"name\":\"Risk assessment\",\"sameAs\":[\"https://en.wikipedia.org/wiki/Risk_assessment\",\"https://www.wikidata.org/wiki/Q1058438\",\"https://www.google.com/search?kgmid=/m/01g0zx\"]},{\"@type\":\"Thing\",\"description\":\"legal term from the GDPR: any information relating to an identified or identifiable natural person\",\"name\":\"personal data\",\"sameAs\":[\"https://www.wikidata.org/wiki/Q63981718\"]},{\"@type\":\"Thing\",\"description\":\"assessement of the conformity to a norm by an independent party\",\"name\":\"Audit\",\"sameAs\":[\"https://en.wikipedia.org/wiki/Audit\",\"https://www.wikidata.org/wiki/Q181487\",\"https://www.google.com/search?kgmid=/g/122qyhzb\"]},{\"@type\":\"Thing\",\"description\":\"information about health status, provision of health care, or payment for health care related to a specific individual\",\"name\":\"Protected health information\",\"sameAs\":[\"https://en.wikipedia.org/wiki/Protected_health_information\",\"https://www.wikidata.org/wiki/Q7251300\",\"https://www.google.com/search?kgmid=/m/02q_qsj\"]},{\"@type\":\"Thing\",\"description\":\"software licensing and delivery model in which software is licensed on a subscription basis and is centrally hosted\",\"name\":\"Software as a service\",\"sameAs\":[\"https://en.wikipedia.org/wiki/Software_as_a_service\",\"https://www.wikidata.org/wiki/Q1254596\",\"https://www.google.com/search?kgmid=/m/06_4c_\"]},{\"@type\":\"Thing\",\"description\":\"cyber security program of the U. S. federal government\",\"name\":\"FedRAMP\",\"sameAs\":[\"https://en.wikipedia.org/wiki/FedRAMP\",\"https://www.wikidata.org/wiki/Q21070748\",\"https://www.google.com/search?kgmid=/m/013727m1\"]},{\"@type\":\"Thing\",\"description\":\"intentional or unintentional release of secure information to an untrusted environment\",\"name\":\"Data breach\",\"sameAs\":[\"https://en.wikipedia.org/wiki/Data_breach\",\"https://www.wikidata.org/wiki/Q1172486\",\"https://www.google.com/search?kgmid=/m/03c18t5\"]},{\"@type\":\"Thing\",\"description\":\"set of security requirements for credit card processors\",\"name\":\"Payment Card Industry Data Security Standard\",\"sameAs\":[\"https://en.wikipedia.org/wiki/Payment_Card_Industry_Data_Security_Standard\",\"https://www.wikidata.org/wiki/Q2065387\",\"https://www.google.com/search?kgmid=/m/0277lq5\"]},{\"@type\":\"Thing\",\"description\":\"organization\",\"name\":\"American Institute of Certified Public Accountants\",\"sameAs\":[\"https://en.wikipedia.org/wiki/American_Institute_of_Certified_Public_Accountants\",\"https://www.wikidata.org/wiki/Q465177\",\"https://www.google.com/search?kgmid=/m/018xdv\"]},{\"@type\":\"Thing\",\"description\":\"controls that an organization needs to implement for protecting the confidentiality, availability, and integrity of assets from threats and vulnerabilities\",\"name\":\"Information security management\",\"sameAs\":[\"https://en.wikipedia.org/wiki/Information_security_management\",\"https://www.wikidata.org/wiki/Q1662500\",\"https://www.google.com/search?kgmid=/m/02_t61\"]},{\"@type\":\"Thing\",\"description\":\"United States federal executive department\",\"name\":\"United States Department of Health and Human Services\",\"sameAs\":[\"https://en.wikipedia.org/wiki/United_States_Department_of_Health_and_Human_Services\",\"https://www.wikidata.org/wiki/Q942326\",\"https://www.google.com/search?kgmid=/m/0fyyq\"]},{\"@type\":\"Thing\",\"description\":\"selective restriction of access to a place or other resource, allowing only authorized users\",\"name\":\"Access control\",\"sameAs\":[\"https://en.wikipedia.org/wiki/Access_control\",\"https://www.wikidata.org/wiki/Q228502\",\"https://www.google.com/search?kgmid=/m/0b494\"]},{\"@type\":\"Thing\",\"description\":\"protection of computer systems and networks from theft, damage, misuse or data leak\",\"name\":\"Computer security\",\"sameAs\":[\"https://en.wikipedia.org/wiki/Computer_security\",\"https://www.wikidata.org/wiki/Q3510521\",\"https://www.google.com/search?kgmid=/m/022x_\"]}],\"name\":\"comply.wiki\",\"url\":\"https://comply.wiki/\"}]}"
+schema_json: "{\"@context\":\"https://schema.org\",\"@graph\":[{\"@id\":\"https://comply.wiki/blog/nist-csf-implementation-steps#webpage\",\"@type\":[\"WebPage\",\"FAQPage\"],\"about\":[{\"@id\":\"https://www.wikidata.org/wiki/Q27628045\",\"@type\":\"Thing\",\"description\":\"U.S. government-sponsored framework for cybersecurity\",\"name\":\"NIST Cybersecurity Framework\",\"sameAs\":[\"https://en.wikipedia.org/wiki/NIST_Cybersecurity_Framework\",\"https://www.wikidata.org/wiki/Q27628045\",\"https://www.google.com/search?kgmid=/g/11c0xrlzq1\"]},{\"@id\":\"https://www.wikidata.org/wiki/Q3510521\",\"@type\":\"Thing\",\"description\":\"protection of computer systems and networks from theft, damage, misuse or data leak\",\"name\":\"Computer security\",\"sameAs\":[\"https://en.wikipedia.org/wiki/Computer_security\",\"https://www.wikidata.org/wiki/Q3510521\",\"https://www.google.com/search?kgmid=/m/022x_\"]}],\"dateModified\":\"2026-12-30\",\"datePublished\":\"2026-11-04\",\"description\":\"What are the NIST CSF implementation steps? Scope, gather information, build two Profiles, plan the gaps, then act and update. Get owners and outputs for each.\",\"inLanguage\":\"en\",\"isPartOf\":{\"@id\":\"https://comply.wiki/#website\"},\"mainEntity\":[{\"@type\":\"Question\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"No, you don't have to address all 106 subcategories. NIST CSWP 29 says the outcomes \\\"are not a checklist of actions to perform\\\". Review each once, mark those relevant to your scope, and record why you excluded or postponed any others.\"},\"name\":\"Do you have to address all 106 subcategories?\"},{\"@type\":\"Question\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"You can reuse the evidence from a CSF 1.1 profile, but you must remap its outcomes to the CSF 2.0 identifiers. NIST relocated some subcategories, which left gaps in the numbering. Supplier risk evidence, for example, belongs under GV.SC, Cybersecurity Supply Chain Risk Management.\"},\"name\":\"Can you reuse a profile written for CSF 1.1?\"},{\"@type\":\"Question\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"NIST prescribes no fixed frequency: CSWP 29 says you can repeat the profile steps as often as needed. Update yours after a trigger such as a new product, a new vendor that handles customer data, or an incident, and record the date.\"},\"name\":\"How often should you update the profile?\"},{\"@type\":\"Question\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Send a summary first, and share the detailed gaps only under confidentiality terms. That's our advice, though NIST does list prospective customers among the audiences for a Current Profile. Put the scope, the profile date and the top priorities in the summary.\"},\"name\":\"Should you send the full profile to a customer?\"}],\"mentions\":[{\"@id\":\"https://www.wikidata.org/wiki/Q189447\",\"@type\":\"Thing\",\"description\":\"management to identification, evaluation, and prioritization of risks\",\"name\":\"Risk management\",\"sameAs\":[\"https://en.wikipedia.org/wiki/Risk_management\",\"https://www.wikidata.org/wiki/Q189447\",\"https://www.google.com/search?kgmid=/m/06k_y\"]},{\"@id\":\"https://www.wikidata.org/wiki/Q1553864\",\"@type\":\"Thing\",\"description\":\"all of the processes of governing, whether undertaken by a government, market or network, whether over a family, tribe, formal or informal organization or territory and whether through the laws, norms, power or language of an organized society\",\"name\":\"Governance\",\"sameAs\":[\"https://en.wikipedia.org/wiki/Governance\",\"https://www.wikidata.org/wiki/Q1553864\",\"https://www.google.com/search?kgmid=/m/02_tns\"]},{\"@id\":\"https://www.wikidata.org/wiki/Q1114469\",\"@type\":\"Thing\",\"description\":\"implementation of strategies to manage both everyday and exceptional risks along the supply chain based on continuous risk assessment with the objective of reducing vulnerability and ensuring continuity\",\"name\":\"Supply chain risk management\",\"sameAs\":[\"https://en.wikipedia.org/wiki/Supply_chain_risk_management\",\"https://www.wikidata.org/wiki/Q1114469\",\"https://www.google.com/search?kgmid=/m/04y8sbl\"]},{\"@id\":\"https://www.wikidata.org/wiki/Q626741\",\"@type\":\"Thing\",\"description\":\"organizational efforts to comply with relevant laws, policies, and regulations\",\"name\":\"Regulatory compliance\",\"sameAs\":[\"https://en.wikipedia.org/wiki/Regulatory_compliance\",\"https://www.wikidata.org/wiki/Q626741\",\"https://www.google.com/search?kgmid=/m/053ldb\"]},{\"@id\":\"https://www.wikidata.org/wiki/Q212108\",\"@type\":\"Thing\",\"description\":\"act of confirming the truth of an attribute of a datum or entity, often used as part of access control\",\"name\":\"Authentication\",\"sameAs\":[\"https://en.wikipedia.org/wiki/Authentication\",\"https://www.wikidata.org/wiki/Q212108\",\"https://www.google.com/search?kgmid=/m/0cw7p\"]},{\"@id\":\"https://www.wikidata.org/wiki/Q852641\",\"@type\":\"Thing\",\"description\":\"international standard concerning information security management system, part of the ISO/IEC 27000 family of standards\",\"name\":\"ISO/IEC 27001\",\"sameAs\":[\"https://en.wikipedia.org/wiki/ISO/IEC_27001\",\"https://www.wikidata.org/wiki/Q852641\",\"https://www.google.com/search?kgmid=/g/11b6bptfdq\"]}],\"name\":\"NIST CSF implementation steps: A 5-step first pass\",\"primaryImageOfPage\":{\"@type\":\"ImageObject\",\"url\":\"https://api.birchseek.com/m/ivwSLLX8D1cRcwxd2AUxQCgJx-15FwwB.webp\"},\"url\":\"https://comply.wiki/blog/nist-csf-implementation-steps\"},{\"@id\":\"https://comply.wiki/blog/nist-csf-implementation-steps#article\",\"@type\":\"BlogPosting\",\"about\":[{\"@id\":\"https://www.wikidata.org/wiki/Q27628045\"},{\"@id\":\"https://www.wikidata.org/wiki/Q3510521\"}],\"author\":{\"@id\":\"https://comply.wiki/#organization\"},\"citation\":[{\"@type\":\"CreativeWork\",\"name\":\"The NIST Cybersecurity Framework (CSF) 2.0\",\"url\":\"https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf\"},{\"@type\":\"CreativeWork\",\"name\":\"NIST CSF 2.0 checklist for SaaS companies (2026)\",\"url\":\"https://comply.wiki/nist-csf\"},{\"@type\":\"CreativeWork\",\"name\":\"Cybersecurity Framework FAQs | NIST\",\"url\":\"https://www.nist.gov/cyberframework/faqs\"},{\"@type\":\"CreativeWork\",\"name\":\"System and Organization Controls: SOC Suite of Services | AICPA \\u0026 CIMA\",\"url\":\"https://www.aicpa-cima.com/resources/landing/system-and-organization-controls-soc-suite-of-services\"},{\"@type\":\"CreativeWork\",\"name\":\"Certification | ISO\",\"url\":\"https://www.iso.org/certification.html\"},{\"@type\":\"CreativeWork\",\"name\":\"Requiring two-factor authentication in your organization - GitHub Docs\",\"url\":\"https://docs.github.com/en/organizations/keeping-your-organization-secure/managing-two-factor-authentication-for-your-organization/requiring-two-factor-authentication-in-your-organization\"},{\"@type\":\"CreativeWork\",\"name\":\"CSF 2.0 Profiles | NIST\",\"url\":\"https://www.nist.gov/profiles-0\"},{\"@type\":\"CreativeWork\",\"name\":\"NIST SP 1302, NIST Cybersecurity Framework 2.0: Quick-Start Guide for Using the CSF Tiers\",\"url\":\"https://csrc.nist.gov/pubs/sp/1302/final\"},{\"@type\":\"CreativeWork\",\"name\":\"Cybersecurity Framework | NIST\",\"url\":\"https://www.nist.gov/cyberframework\"}],\"dateModified\":\"2026-12-30\",\"datePublished\":\"2026-11-04\",\"description\":\"What are the NIST CSF implementation steps? Scope, gather information, build two Profiles, plan the gaps, then act and update. Get owners and outputs for each.\",\"headline\":\"NIST CSF implementation steps: A 5-step first pass\",\"image\":\"https://api.birchseek.com/m/ivwSLLX8D1cRcwxd2AUxQCgJx-15FwwB.webp\",\"inLanguage\":\"en\",\"isPartOf\":{\"@id\":\"https://comply.wiki/blog/nist-csf-implementation-steps#webpage\"},\"keywords\":[\"NIST CSF implementation steps\"],\"mainEntityOfPage\":{\"@id\":\"https://comply.wiki/blog/nist-csf-implementation-steps#webpage\"},\"mentions\":[{\"@id\":\"https://www.wikidata.org/wiki/Q189447\"},{\"@id\":\"https://www.wikidata.org/wiki/Q1553864\"},{\"@id\":\"https://www.wikidata.org/wiki/Q1114469\"},{\"@id\":\"https://www.wikidata.org/wiki/Q626741\"},{\"@id\":\"https://www.wikidata.org/wiki/Q212108\"},{\"@id\":\"https://www.wikidata.org/wiki/Q852641\"}],\"publisher\":{\"@id\":\"https://comply.wiki/#organization\"},\"wordCount\":2886},{\"@id\":\"https://comply.wiki/#website\",\"@type\":\"WebSite\",\"inLanguage\":\"en\",\"name\":\"comply.wiki\",\"publisher\":{\"@id\":\"https://comply.wiki/#organization\"},\"url\":\"https://comply.wiki/\"},{\"@id\":\"https://comply.wiki/#organization\",\"@type\":\"Organization\",\"knowsAbout\":[{\"@type\":\"Thing\",\"description\":\"organizational efforts to comply with relevant laws, policies, and regulations\",\"name\":\"Regulatory compliance\",\"sameAs\":[\"https://en.wikipedia.org/wiki/Regulatory_compliance\",\"https://www.wikidata.org/wiki/Q626741\",\"https://www.google.com/search?kgmid=/m/053ldb\"]},{\"@type\":\"Thing\",\"description\":\"European Union regulation on the processing of personal data\",\"name\":\"General Data Protection Regulation\",\"sameAs\":[\"https://en.wikipedia.org/wiki/General_Data_Protection_Regulation\",\"https://www.wikidata.org/wiki/Q1172506\",\"https://www.google.com/search?kgmid=/m/0pk_7xs\"]},{\"@type\":\"Thing\",\"description\":\"international standard concerning information security management system, part of the ISO/IEC 27000 family of standards\",\"name\":\"ISO/IEC 27001\",\"sameAs\":[\"https://en.wikipedia.org/wiki/ISO/IEC_27001\",\"https://www.wikidata.org/wiki/Q852641\",\"https://www.google.com/search?kgmid=/g/11b6bptfdq\"]},{\"@type\":\"Thing\",\"description\":\"form of Internet-based computing, whereby shared resources, software and information are provided to computers and other devices\",\"name\":\"Cloud computing\",\"sameAs\":[\"https://en.wikipedia.org/wiki/Cloud_computing\",\"https://www.wikidata.org/wiki/Q483639\",\"https://www.google.com/search?kgmid=/m/02y_9m3\"]},{\"@type\":\"Thing\",\"description\":\"United States federal law concerning health information\",\"name\":\"Health Insurance Portability and Accountability Act\",\"sameAs\":[\"https://en.wikipedia.org/wiki/Health_Insurance_Portability_and_Accountability_Act\",\"https://www.wikidata.org/wiki/Q606563\",\"https://www.google.com/search?kgmid=/m/021zj6\"]},{\"@type\":\"Thing\",\"description\":\"AICPA report on controls at a service organization relevant to security, availability, processing integrity, confidentiality, or privacy.\",\"name\":\"SOC 2\",\"sameAs\":[\"https://www.wikidata.org/wiki/Q136309472\"]},{\"@type\":\"Thing\",\"description\":\"legal term from the GDPR: any information relating to an identified or identifiable natural person\",\"name\":\"personal data\",\"sameAs\":[\"https://www.wikidata.org/wiki/Q63981718\"]},{\"@type\":\"Thing\",\"description\":\"practice of protecting information and systems by mitigating information risks\",\"name\":\"Information security\",\"sameAs\":[\"https://en.wikipedia.org/wiki/Information_security\",\"https://www.wikidata.org/wiki/Q189900\",\"https://www.google.com/search?kgmid=/m/03whm\"]},{\"@type\":\"Thing\",\"description\":\"analysis with risk acceptance criteria or other decision parameters\",\"name\":\"Risk assessment\",\"sameAs\":[\"https://en.wikipedia.org/wiki/Risk_assessment\",\"https://www.wikidata.org/wiki/Q1058438\",\"https://www.google.com/search?kgmid=/m/01g0zx\"]},{\"@type\":\"Thing\",\"description\":\"software licensing and delivery model in which software is licensed on a subscription basis and is centrally hosted\",\"name\":\"Software as a service\",\"sameAs\":[\"https://en.wikipedia.org/wiki/Software_as_a_service\",\"https://www.wikidata.org/wiki/Q1254596\",\"https://www.google.com/search?kgmid=/m/06_4c_\"]},{\"@type\":\"Thing\",\"description\":\"information about health status, provision of health care, or payment for health care related to a specific individual\",\"name\":\"Protected health information\",\"sameAs\":[\"https://en.wikipedia.org/wiki/Protected_health_information\",\"https://www.wikidata.org/wiki/Q7251300\",\"https://www.google.com/search?kgmid=/m/02q_qsj\"]},{\"@type\":\"Thing\",\"description\":\"assessement of the conformity to a norm by an independent party\",\"name\":\"Audit\",\"sameAs\":[\"https://en.wikipedia.org/wiki/Audit\",\"https://www.wikidata.org/wiki/Q181487\",\"https://www.google.com/search?kgmid=/g/122qyhzb\"]},{\"@type\":\"Thing\",\"description\":\"intentional or unintentional release of secure information to an untrusted environment\",\"name\":\"Data breach\",\"sameAs\":[\"https://en.wikipedia.org/wiki/Data_breach\",\"https://www.wikidata.org/wiki/Q1172486\",\"https://www.google.com/search?kgmid=/m/03c18t5\"]},{\"@type\":\"Thing\",\"description\":\"cyber security program of the U. S. federal government\",\"name\":\"FedRAMP\",\"sameAs\":[\"https://en.wikipedia.org/wiki/FedRAMP\",\"https://www.wikidata.org/wiki/Q21070748\",\"https://www.google.com/search?kgmid=/m/013727m1\"]},{\"@type\":\"Thing\",\"description\":\"U.S. government-sponsored framework for cybersecurity\",\"name\":\"NIST Cybersecurity Framework\",\"sameAs\":[\"https://en.wikipedia.org/wiki/NIST_Cybersecurity_Framework\",\"https://www.wikidata.org/wiki/Q27628045\",\"https://www.google.com/search?kgmid=/g/11c0xrlzq1\"]},{\"@type\":\"Thing\",\"description\":\"organization\",\"name\":\"American Institute of Certified Public Accountants\",\"sameAs\":[\"https://en.wikipedia.org/wiki/American_Institute_of_Certified_Public_Accountants\",\"https://www.wikidata.org/wiki/Q465177\",\"https://www.google.com/search?kgmid=/m/018xdv\"]},{\"@type\":\"Thing\",\"description\":\"management to identification, evaluation, and prioritization of risks\",\"name\":\"Risk management\",\"sameAs\":[\"https://en.wikipedia.org/wiki/Risk_management\",\"https://www.wikidata.org/wiki/Q189447\",\"https://www.google.com/search?kgmid=/m/06k_y\"]},{\"@type\":\"Thing\",\"description\":\"set of security requirements for credit card processors\",\"name\":\"Payment Card Industry Data Security Standard\",\"sameAs\":[\"https://en.wikipedia.org/wiki/Payment_Card_Industry_Data_Security_Standard\",\"https://www.wikidata.org/wiki/Q2065387\",\"https://www.google.com/search?kgmid=/m/0277lq5\"]},{\"@type\":\"Thing\",\"description\":\"protection of computer systems and networks from theft, damage, misuse or data leak\",\"name\":\"Computer security\",\"sameAs\":[\"https://en.wikipedia.org/wiki/Computer_security\",\"https://www.wikidata.org/wiki/Q3510521\",\"https://www.google.com/search?kgmid=/m/022x_\"]},{\"@type\":\"Thing\",\"description\":\"controls that an organization needs to implement for protecting the confidentiality, availability, and integrity of assets from threats and vulnerabilities\",\"name\":\"Information security management\",\"sameAs\":[\"https://en.wikipedia.org/wiki/Information_security_management\",\"https://www.wikidata.org/wiki/Q1662500\",\"https://www.google.com/search?kgmid=/m/02_t61\"]}],\"name\":\"comply.wiki\",\"url\":\"https://comply.wiki/\"}]}"
 tags:
   - nist csf
   - organizational profiles
@@ -20,185 +20,209 @@ tags:
   - saas security
   - compliance frameworks
 title: "NIST CSF implementation steps: A 5-step first pass"
-updatedDate: "2026-12-28"
+updatedDate: "2026-12-30"
 ---
 
-The NIST CSF implementation steps build and use Organizational Profiles: scope a Profile, gather information, write the Current and Target Profiles, analyse the gaps, then plan, act and update. [The framework is voluntary](https://www.v-comply.com/blog/implement-nist-csf/) and NIST certifies nobody, so the first pass ends with both Profiles and a prioritised gap list instead of a certificate. The [comply.wiki framework page](https://comply.wiki/nist-csf) puts that first pass at 2 to 6 weeks, a practitioner estimate.
+**The NIST CSF implementation steps are: scope the Organizational Profile, gather the information you need, create Current and Target Profiles, analyse the gaps and write an action plan, then carry out the plan and update the Profile. That is the order in [section 3 and figure 3 of NIST CSWP 29](https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf).**
 
+The work usually starts when a security questionnaire or contract draft asks how your company aligns with NIST CSF, with a date attached. At a SaaS company of 5 to 100 people, it can land on one engineer or first security hire who holds several roles.
 
+NIST publishes a taxonomy of cybersecurity outcomes for organisations of any size. The NIST CSF implementation steps leave some decisions to you: who owns each outcome, which documents to write and when to stop. The result is something you can show the buyer: where you stand, what you're aiming for and which gaps you'll close first.
 
+> **Key Takeaways**
+> - NIST certifies nobody against the CSF. A buyer who needs an independent document needs a SOC 2 report or ISO 27001 certificate.
+> - Two Profiles and a prioritised gap list take [an estimated 2 to 6 weeks](https://comply.wiki/nist-csf) at a company of about 20 people. Closing gaps takes longer.
+> - External cost, year one, is an estimated $0 to $50k: the framework is free and consulting is optional.
+> - CSF 2.0 says the Functions ["should be addressed concurrently"](https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf), so work on Govern alongside the rest.
 
+## Is the Cybersecurity Framework mandatory, and can NIST certify you?
 
-> **Key takeaways**
-> - [CSF 2.0 has six Functions](https://www.saltycloud.com/blog/how-to-implement-nist-csf/): Govern, Identify, Protect, Detect, Respond and Recover.
-> - Build each control once and map it to every framework that cites it, such as SOC 2, ISO 27001 and HIPAA.
-> - A buyer reads the evidence behind each Profile row, not a certificate.
-> - Count back from the buyer's deadline, and scope the first Profile to one product.
+The NIST Cybersecurity Framework is voluntary for a private SaaS company, and [NIST's FAQs](https://www.nist.gov/cyberframework/faqs) say the agency doesn't certify implementations or related products. It reaches you when a customer contract cites it, a buyer asks how your security programme maps to it, or you want a structure for security work.
 
-## Do you have to implement the NIST CSF at all?
+![Illustration for Is the Cybersecurity Framework mandatory, and can NIST certify you?](/blog/nist-csf-implementation-steps/image-1-4dedb1065dfa.webp)
 
-Only when a customer contract or a sector rule cites it. NIST describes the CSF as a set of voluntary guidelines, so no regulator fines you for ignoring it.
+The current version is [CSF 2.0, published on 26 February 2024](https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf). NIST wrote it for any organisation, "regardless of its size, sector, or maturity", so a 10-person company can use it. The [NIST CSF checklist](https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf) lists the work.
 
-![Illustration for Do you have to implement the NIST CSF at all?](/blog/nist-csf-implementation-steps/image-1-fd1acdb5566b.webp)
+A private vendor's duty to follow the framework usually comes from a signed contract. If yours says "supplier shall maintain a programme aligned with NIST CSF", you've accepted an obligation. This is a reference, not legal advice, and counsel decides what a contract clause requires.
 
-Three triggers make the work worth doing:
+When a customer asks for "NIST certification", you can reply:
 
-- Questionnaire wording that names the CSF.
-- A contract clause that cites it.
-- A need to organise work another framework demands, such as [SOC 2](https://comply.wiki/soc-2), [ISO 27001](https://comply.wiki/iso-27001) or [HIPAA](https://comply.wiki/hipaa).
+> NIST doesn't issue a certificate for the Cybersecurity Framework. We can share our Current Profile (what we do today), our Target Profile (what we're working towards) and the gap list between them. If you need an independent document, which one does your review accept: a SOC 2 report or an ISO 27001 certificate?
 
+Either document gives a buyer third-party assurance. A SOC 2 report is an attestation, and the AICPA describes SOC as [services that CPAs provide](https://www.aicpa-cima.com/resources/landing/system-and-organization-controls-soc-suite-of-services). An ISO 27001 certificate comes from an external certification body, because [ISO doesn't issue certificates itself](https://www.iso.org/certification.html).
 
+If the buyer hasn't settled on one, compare [NIST CSF and ISO 27001](https://comply.wiki/blog/nist-csf-vs-iso-27001) before you book an audit.
 
-A buyer can still ask for evidence, and no auditor can hand you a CSF certificate. If a questionnaire asks for your "NIST CSF certificate", answer that none exists and send what can be checked:
+## What are the NIST CSF implementation steps for a small SaaS company?
 
-- your Current Profile and Target Profile
-- your prioritised gap list
-- the evidence behind each row, such as an access review export or a restore test log
+A small SaaS company follows NIST's five steps in order and gives each one an owner, a document and a finish condition. The sequence is NIST's, and [CSF 2.0 describes it](https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf) as "one way that an organization could use an Organizational Profile".
 
-A bare "yes, we align" with no Profile behind it draws follow-up questions.
+The owners, documents and finish conditions we attach to the NIST CSF implementation steps are our adaptation for a company of 5 to 100 people. NIST doesn't require them. "Engineer" means whoever holds the security work, including a first security hire.
 
-Where a contract or sector rule cites the CSF, its wording sets what you owe, and counsel should read it.
+1. **Scope the profile.** CSF 2.0 says to "document the high-level facts and assumptions" the Profile rests on. Limit the first pass to the production service and the customer data it holds.
+ - Input: the buyer's request and a description of the production service.
+ - Owner: the engineer drafts, the founder approves.
+ - Document: a scope statement naming the service, customer data, supporting systems, vendors and exclusions.
+ - Finished when: a colleague can tell whether any given system is in or out. Test it on the awkward ones, such as the support inbox, the staging database and the CI runner.
 
-## What does the CSF 2.0 Core contain now that Govern exists?
+ Widen the scope when you add a second product, when corporate systems can reach customer data, or when a contract names a larger scope. A laptop with production database access already meets the second condition.
 
-The CSF 2.0 Core contains six Functions, each split into categories that carry a two-letter Function code and a two-letter category code. [NIST's CSF 2.0 publication](https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf) sets out the Core as one of three components, alongside Organizational Profiles and Tiers.
+ You can also write a separate profile, since NIST allows as many as you want, each with a different scope.
 
-Govern is the Function added in 2.0, as the [CSNP's NIST CSF guide](https://www.csnp.org/articles/nist-csf-guide) notes. It holds the decisions a one-person security team usually makes informally: who owns risk, which policies apply and how suppliers are vetted.
+2. **Gather the information.** Collect what exists before you write anything new. A missing policy is a finding for step 4, so don't draft one now to fill the space.
+ - Input: policies, asset and vendor lists, contract duties, risk notes and existing evidence, such as access review tickets or backup restore logs.
+ - Owner: the engineer.
+ - Document: a source register with one row per item.
+ - Finished when: each source has a location and an owner.
 
-| Function | Categories and identifiers | What it asks for |
-|---|---|---|
-| Govern (GV) | Organizational Context (GV.OC), Risk Management Strategy (GV.RM), Roles, Responsibilities, and Authorities (GV.RR), Policy (GV.PO), Oversight (GV.OV), Cybersecurity Supply Chain Risk Management (GV.SC) | Set strategy, owners, policy and supplier rules |
-| Identify (ID) | Asset Management (ID.AM), Risk Assessment (ID.RA), Improvement (ID.IM) | Know what you run and where it can fail |
-| Protect (PR) | Identity Management, Authentication, and Access Control (PR.AA), Awareness and Training (PR.AT), Data Security (PR.DS), Platform Security (PR.PS), Technology Infrastructure Resilience (PR.IR) | Put safeguards in place |
-| Detect (DE) | Continuous Monitoring (DE.CM), Adverse Event Analysis (DE.AE) | Find attacks and compromises |
-| Respond (RS) | Incident Management (RS.MA), Incident Analysis (RS.AN), Incident Response Reporting and Communication (RS.CO), Incident Mitigation (RS.MI) | Act on a detected incident |
-| Recover (RC) | Incident Recovery Plan Execution (RC.RP), Incident Recovery Communication (RC.CO) | Restore affected assets and operations |
+3. **Create the Current and Target Profiles.** Select the CSF outcomes that apply to your scope, then record today's state and the state you want. Our [worked NIST CSF profile example](https://comply.wiki/blog/nist-csf-profile-example) shows filled rows.
+ - Input: the scope statement and the source register.
+ - Owner: the engineer drafts both, the founder approves the targets.
+ - Document: one table holding both profiles.
+ - Finished when: every selected outcome has a current state backed by evidence, a target and a priority.
 
-If a customer asks who approves your security policy, the answer sits in GV.PO and GV.RR.
+ Don't record a written policy as a working practice. If the policy says you review access every quarter and no review record exists, the current state is "policy written, no review on record".
 
-## What are the NIST CSF implementation steps?
+4. **Analyse the gaps and write the action plan.** Compare the two profiles row by row. CSF 2.0 asks for a "prioritized action plan", and a sorted spreadsheet or a labelled set of Jira tickets can hold it.
+ - Input: the approved profiles.
+ - Owner: the engineer writes the plan, the founder signs any accepted risk.
+ - Document: a prioritised gap list with actions.
+ - Finished when: every gap has an owner, an action and a date, or a recorded decision to accept the risk.
 
-There are five steps for creating and using an Organizational Profile. [NIST describes a Profile](https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf) as showing an organisation's "current and/or target cybersecurity posture in terms of the Core".
+ Write actions that someone can check. "Improve backups" can't be closed, while "restore the production database to a test account and save the log" can.
 
-NIST also publishes [Quick Start Guides](https://www.nist.gov/cyberframework) for users with specific common goals, and the Organizational Profiles guide is the one that matches this work.
+5. **Carry out the plan and update the profile.** Work in priority order and attach evidence as each action closes. NIST says an action plan "may have an overall deadline or be ongoing", so open items can carry into the next pass.
+ - Input: the action plan.
+ - Owner: the engineer runs it, and each action's named owner supplies the evidence.
+ - Document: an updated Current Profile with links to that evidence.
+ - Finished for this pass when: completed actions have evidence, the Current Profile reflects them, and the next review has a date.
 
-1. Scope the Profile. Draw one boundary, such as the production SaaS environment and the corporate systems that touch it. Don't scope the whole company on a first pass; you finish with a one-paragraph scope statement.
-2. Gather the information. Collect policies, cloud console settings, access lists, your vendor list, customer security requirements and any [SOC 2](https://comply.wiki/soc-2) or [ISO 27001](https://comply.wiki/iso-27001) work already done. File each item under the Core outcome it supports.
-3. Create the Current Profile and the Target Profile. Give each Core outcome in scope one row with three fields: a state, a target and a piece of evidence. The Current Profile records what you do today; the Target Profile records what you have chosen to reach. A row marked "met" with no evidence behind it won't survive a customer's follow-up question.
-4. Analyse the gaps and write an action plan. Compare each state with its target and rank the differences by customer demand and risk; that ranked list is your prioritised gap list. The action plan turns it into dated, owned work: each gap gets an owner, a due date and the evidence that will exist when it closes.
-5. Implement the action plan and update the Profiles. Do the work, re-mark the rows and put a review date in the calendar so the Profiles are updated on a schedule.
+If the founder is also the engineer, the NIST CSF implementation steps still need a second person. Ask them to run the scope test in step 1 and open the evidence links in step 5.
 
-A Govern row on cybersecurity roles and responsibilities shows how one row fills in at a company where one person runs security. The current state reads "handled by one person, nothing written down". The target is a written role description approved by company leadership, with a named backup.
+## What does a finished profile row look like?
 
-The gap is the missing document and the missing backup. You own the fix and set a date, and the evidence is the approved document in the folder from step 2.
+A finished NIST CSF profile row names one outcome, its current and target states, its priority, an owner and the action that closes the difference. These entries are illustrative and describe no real company.
 
+| Field | Example entry |
+| --- | --- |
+| Outcome | PR.AA-03: "Users, services, and hardware are authenticated" |
+| Current state | GitHub two-factor requirement off; proof: Authentication security settings page |
+| Target state | Requirement on for every member |
+| Priority | High: production code lives here |
+| Owner | Engineering lead |
+| Action | Warn members, switch requirement on, file dated screenshot |
 
+[Appendix A of NIST CSWP 29](https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf) words outcome PR.AA-03 as "Users, services, and hardware are authenticated". It names no product or setting, so your row has to supply both.
 
-## How do Tiers fit in?
+The current state names a setting that a colleague can check. [GitHub's documentation on requiring two-factor authentication](https://docs.github.com/en/organizations/keeping-your-organization-secure/managing-two-factor-authentication-for-your-organization/requiring-two-factor-authentication-in-your-organization) says organisation owners can require it for members, outside collaborators and billing managers. The proof sits on the organisation's Authentication security page.
 
-Tiers attach to finished Profiles: you complete the Current and Target Profiles first, then choose a Tier for each of them in the step after.
+The target can be tested: open that page and the requirement is either on or off. The action has one owner, who can ask others for help but still answers for the result.
 
-Before that step, each row of the Current Profile names a Core outcome, the state you're in today and the evidence behind it. Each row of the Target Profile names the state you need for that same Core outcome.
+An entry such as "MFA: partial" doesn't say which system is covered, who is left out or where to look. Fix it by naming the system, the setting and the location of the proof.
 
-## Where should a small SaaS company start?
+GitHub covers only part of PR.AA-03. Record your cloud console, service accounts and staff laptops separately within the same row, since each can have a different state.
 
-Give the one security owner a dated path that ends in five outputs: a scope statement, a Current Profile, a Target Profile, a prioritised gap list and an action plan.
+For a starting file, use the Organizational Profile template on [NIST's CSF 2.0 Profiles page](https://www.nist.gov/profiles-0). Add a proof location or due date if you need one, and remove fields nobody will maintain. Our [worked example of a NIST CSF 2.0 profile](https://comply.wiki/blog/nist-csf-profile-example) shows how other outcomes read when filled in.
 
+## Should you finish Govern before the other five functions?
 
+You don't need to finish Govern before the other five CSF functions: make a few governance decisions during scoping, then work on gaps from all six together. [NIST CSWP 29, section 2](https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf) says "The Functions should be addressed concurrently."
 
-Count back from the date the questionnaire or contract needs an answer. The [NIST CSF 2.0 checklist](https://comply.wiki/nist-csf) gives 2 to 6 weeks for a first pass and puts external cost at $0 to $50k, because the framework is free and consulting is optional.
+"Govern first" advice holds for three decisions, because they set your priorities:
 
-NIST publishes no fee and no timeline.
+- Who can accept a risk, by name.
+- Which legal and contract duties apply (GV.OC-03).
+- Which vendors matter most (GV.SC-04).
 
-1. Open the Small Business Quick-Start Guide first. Use it for orientation and a first pass across the six Functions, then write the scope statement: which product, environments and teams the Profile covers. Scoping the whole company when the buyer asked about one product adds weeks you don't have.
-2. Open the Organizational Profiles Quick-Start Guide next and write the Current Profile. Give each Core outcome one row with today's state and a link to the evidence. Don't record intentions as current state.
-3. Write the Target Profile. Include the outcomes the questionnaire or contract names, then add only the ones your own risks justify. Targeting every outcome produces a list nobody finishes.
-4. Compare the two Profiles and produce the prioritised gap list. Put the gaps the deal depends on first, and the list's done when every gap has a rank.
-5. Write the action plan. Give each gap an owner, a date and the evidence the fix will leave behind, and check that the dates fall before your deadline.
+Record the answers with the scope. The rest of your policy set can wait its turn in the gap list.
 
-You're finished when all five outputs exist and every Current Profile row points to evidence you can hand over.
+Next, rank every gap in one list by risk, whichever function it comes from. If a former contractor still has production access, nobody has tested a database restore and your supplier policy is unwritten, remove the access today. Then schedule the restore test, and draft the policy last.
 
-An outside adviser, such as counsel or an audit firm, decides edge cases, for example whether a specific contract clause is met by your Profile.
+CSF 2.0 files these outcomes under Govern, so look there when you fill in the Profile: risk management strategy (GV.RM), roles and responsibilities (GV.RR), policy (GV.PO) and supply chain risk management (GV.SC).
 
-## How does one CSF Profile feed SOC 2, ISO 27001 and HIPAA?
+Appendix A of the same document sets the size of the review: 6 functions, 22 categories and 106 subcategories. NIST adds that their order "does not imply the sequence or importance of achieving them."
 
-Each Profile row is a control, and a crosswalk says which clause each framework cites for it. The [comply.wiki crosswalk](https://comply.wiki/crosswalk) lists 28 controls that several frameworks require, each mapped to the clause every framework cites.
+## How do you choose a Tier without treating it as a score?
 
-Its build order puts the most shared controls first, so choose your frameworks there and copy the build order for your Profile.
+Choose the CSF Tier that fits your risks, contract duties and resources, then use it to inform your Target Profile. Tiers describe how rigorous your cybersecurity risk governance and management practices are: Partial, Risk Informed, Repeatable or Adaptive. You select the Tier yourself, so nobody awards it as a certificate, score or pass mark.
 
+Start with today. Read the Tier descriptions in [NIST CSWP 29, Appendix B](https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf) and pick the one that matches how you make security decisions now. At Tier 2, management approves risk practices that may not be organisation-wide policy; at Tier 3, they're formally approved and expressed as policy.
 
+Next, choose the target. NIST encourages a higher Tier when risks or mandates are greater, or when a cost-benefit analysis supports it. Write down that reason, because the extra policy and review work takes hours from the same small team.
 
-For the clause lookup, read NIST's Informative References catalogue and the Informative References Quick-Start Guide on the [NIST Quick-Start Guides page](https://www.nist.gov/cyberframework/quick-start-guides). Copy only the standards NIST maps to a CSF 2.0 outcome, and take any other link from the crosswalk.
+NIST's [quick-start guide for using the CSF Tiers](https://csrc.nist.gov/pubs/sp/1302/final), SP 1302, was published in final form in October 2024.
 
-If your Current Profile has a row for access reviews, you export the review log once and file it under that row. You then tag it with the SOC 2 criterion, Annex A control and HIPAA safeguard the crosswalk lists for it, and the next audit or questionnaire reuses the same file.
+Tell a buyer the Tier, its scope and your reason. For example: "We selected Tier 2 as the target for our production service and customer data, based on our contract duties and current staffing." 
 
+Never write "we passed Tier 3". If the questionnaire asks for a number, see [how to report NIST CSF maturity levels](https://comply.wiki/blog/nist-csf-maturity-levels).
 
+## How long do the NIST CSF implementation steps take, and what do they cost?
 
-| | SOC 2 | ISO 27001 | HIPAA |
-| --- | --- | --- | --- |
-| What you hold at the end | Attestation report | Certificate | Nothing issued |
-| Who rules on it | CPA firm | Certification body | HHS Office for Civil Rights |
-| Certification exists | No | Yes | No |
-| Where Profile evidence applies | Trust Services Criteria | ISMS and Annex A | Safeguards for PHI |
+The first pass through NIST CSF takes an estimated 2 to 6 weeks for a company of about 20 people starting near zero, with $0 to $50k in external cost in year one. Both ranges are estimates from [comply.wiki's NIST CSF page](https://comply.wiki/nist-csf). NIST publishes neither figure.
 
-[SOC 2](https://comply.wiki/soc-2) is "a report a licensed CPA firm writes about your controls". [ISO 27001](https://comply.wiki/iso-27001) ends in a certificate from an accredited certification body. [HIPAA](https://comply.wiki/hipaa) is federal law, so nobody certifies you against it.
+| Deliverable | When you can show it | What decides the time |
+| --- | --- | --- |
+| Scope statement | First, before the profiles | Agreement on systems and data covered |
+| Current and Target Profiles | Within the 2 to 6 weeks | Outcomes selected, evidence to hand |
+| Gap list with owners and dates | End of the 2 to 6 weeks | Number of gaps, owners' availability |
+| Access reviews, restore tests | After each has run | Gaps found, control schedule |
 
-A Profile replaces none of these. An auditor, a certification body or counsel decides what a control satisfies.
+The low end of the cost range is possible because [NIST CSWP 29](https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf) is available free of charge. NIST also posts [quick-start guides on nist.gov](https://www.nist.gov/cyberframework). Price consulting only if nobody in-house can run the profile work.
 
-SOC 2 suits US buyers whose security review asks for a report, and ISO 27001 suits buyers who ask for a certificate. HIPAA work starts when a healthcare customer sends a BAA. The [compare page](https://comply.wiki/compare) puts them side by side.
+Closing the gaps is the last of the NIST CSF implementation steps. It is separate work, and its length depends on what you find. Turning on MFA for one admin console is a settings change. A restore test needs a working backup, somewhere to restore it and a record of the result.
 
-## What does a customer check when you say you follow the CSF?
+Count back from the buyer's date and reserve the profile work first. If the buyer needs an answer by 30 June and you allow the full six weeks, start by 19 May. With less time, narrow the scope to the production service and its customer data, and state that limit in your reply.
 
-A customer checks your Profile rows and the evidence behind each one, because there is no certificate to look at. NIST certifies nobody, so "CSF aligned" can't be a status someone else granted you. The claim you can defend is narrower: "we maintain Current and Target Profiles."
+Send the gap list with an owner and a dated action on each open item. Label every control as operating or planned: an access review scheduled for July is planned until someone runs it and keeps the record. The same rule applies when you [answer a security questionnaire without a SOC 2 report](https://comply.wiki/blog/security-questionnaire-without-soc-2).
 
-A reviewer reads four things:
+## Which of this work also counts towards SOC 2 or ISO 27001?
 
-- Each Profile row, tied to evidence such as a policy, a ticket or a screenshot of a setting.
-- The Tier you state, with the reasoning behind it.
-- The gap list.
-- The dated action plan that closes the gaps.
+Any control you build to close a CSF gap can also count towards SOC 2 or ISO 27001 when it meets a requirement in those frameworks too. Write the control in plain words, record its owner and evidence, then add a reference for each framework a buyer may ask for.
 
-Three weaknesses get questioned first. A Target Profile with no owner or date reads as a wish list, because nobody can tell who decides when a row is reached.
+If your gap list says production logins lack a second factor, you could record the fix like this:
 
-A Current Profile that overstates falls apart at the first request for proof. If a row says an outcome is in place and the folder behind it is empty, the reviewer stops trusting every other row.
+- **Control:** Everyone signs in to production through single sign-on with a second factor.
+- **Owner:** Engineering lead.
+- **Evidence:** An export of the sign-in policy and a dated review of exceptions.
+- **CSF reference:** PR.AA-03, which [NIST CSWP 29](https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf) words as "Users, services, and hardware are authenticated".
+- **SOC 2 and ISO 27001 references:** The matching criterion and Annex A control, added once you've checked their text.
 
-A gap list with no action plan shows you found the problems and scheduled nothing.
+For published mappings, start with NIST's Informative References on nist.gov. NIST describes them as "mappings that indicate relationships between the Core and various standards, guidelines, regulations, and other content".
 
+Open the [comply.wiki compliance reference](https://comply.wiki) and go to the crosswalk to fill in your references.
 
-
-An audit firm, counsel or a compliance platform can test whether your evidence holds before a customer does.
+A mapping shows overlap only. The CPA firm or certification body still tests against its own criteria, so [choose between SOC 2, ISO 27001 and NIST](https://comply.wiki/blog/soc-2-iso-27001-nist) before booking either.
 
 ## Frequently asked questions
 
-### What are the NIST CSF implementation steps?
+### Do you have to address all 106 subcategories?
 
-Scope a Profile, gather information, create the Current and Target Profiles, analyse the gaps, then implement the action plan and update the Profiles. Each Current Profile row should point to evidence you can hand over.
+No, you don't have to address all 106 subcategories. [NIST CSWP 29](https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf) says the outcomes "are not a checklist of actions to perform". Review each once, mark those relevant to your scope, and record why you excluded or postponed any others.
 
-### Can you get NIST CSF certified?
+### Can you reuse a profile written for CSF 1.1?
 
-No, because NIST doesn't certify anyone against the CSF, as the [NIST CSF 2.0 checklist](https://comply.wiki/nist-csf) explains. What you can show a customer is a set of Profile rows with evidence behind each one. A [SOC 2](https://comply.wiki/soc-2) report is separate work with its own examiner.
+You can reuse the evidence from a CSF 1.1 profile, but you must remap its outcomes to the CSF 2.0 identifiers. NIST relocated some subcategories, leaving gaps in the numbering. Supplier risk evidence, for example, belongs under GV.SC, Cybersecurity Supply Chain Risk Management.
 
-### Is the NIST CSF mandatory for a SaaS company?
+### How often should you update the profile?
 
-It's voluntary, as [V-Comply's implementation guide](https://www.v-comply.com/blog/implement-nist-csf/) states. It binds you only when a customer contract or a sector rule cites it, so read the clause or questionnaire that names it before you start.
+NIST prescribes no fixed frequency: CSWP 29 says you can repeat the profile steps as often as needed. Update yours after a trigger such as a new product, a new vendor that handles customer data, or an incident, and record the date.
 
-### How do I know when a first pass is finished?
+### Should you send the full profile to a customer?
 
-You're finished when four things exist: a Current Profile, a Target Profile, a prioritised gap list and an action plan with owners and dates. Date each version, so a customer can see how current it is.
+Send a summary first, and share the detailed gaps only under confidentiality terms. That's our advice, though NIST does list prospective customers among the audiences for a Current Profile. Put the scope, profile date and top priorities in the summary.
 
-## Your first six weeks
+## Write your scope statement and first profile row
 
-Count back from the date a buyer needs an answer.
+Email the buyer and ask two questions: which document do you need, and by what date? Keep the written reply with the contract draft, because it sets the deadline for your NIST CSF implementation steps.
 
-- This week: write the scope statement for your Organizational Profile, then open the Small Business or Organizational Profiles Quick-Start Guide from NIST.
-- Weeks 2 to 6: build the Current Profile, the Target Profile and the prioritised gap list. Your own schedule may run longer than the practitioner estimate.
-- By week 6: hold all three outputs, with evidence behind each row that a customer could ask to see.
-- Afterwards: turn the gap list into a dated action plan, then put the next Profile update on the calendar.
+Next, write one paragraph of scope. Name the production service, the customer data it holds, the cloud accounts and suppliers it runs on, anything you're leaving out, and the person who owns the profile.
 
-The free [NIST CSF 2.0 checklist](https://comply.wiki/nist-csf) covers the outcomes. It's a reference, not legal advice, and it doesn't make you certified or audit-ready on its own.
+Then open [NIST's Cybersecurity Framework site](https://www.nist.gov/cyberframework), go to the CSF 2.0 Profiles page and download the official profile template. Complete one row, such as access to production, and attach evidence a colleague can open. Fix any field you couldn't fill before you attempt the rest.
+
+With that row done, **work through the [NIST CSF 2.0 checklist on comply.wiki](https://comply.wiki/nist-csf)**.
 
 ## Sources
 
-[How to Implement NIST CSF: A Step-by-Step Guide to…](https://www.v-comply.com/blog/implement-nist-csf/) · [NIST CSF 2.0 checklist for SaaS companies (2026)](https://comply.wiki/nist-csf) · [How to Implement NIST CSF](https://www.saltycloud.com/blog/how-to-implement-nist-csf/) · [NIST CSF Guide](https://www.csnp.org/articles/nist-csf-guide) · [The NIST Cybersecurity Framework (CSF) 2.0](https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf) · [Cybersecurity Framework | NIST](https://www.nist.gov/cyberframework) · [Crosswalk | comply.wiki](https://comply.wiki/crosswalk) · [SOC 2 checklist and requirements for SaaS companies (2026)](https://comply.wiki/soc-2). Every other source is linked where the article cites it.
+[The NIST Cybersecurity Framework (CSF) 2.0](https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf) · [NIST CSF 2.0 checklist for SaaS companies (2026)](https://comply.wiki/nist-csf) · [Cybersecurity Framework FAQs | NIST](https://www.nist.gov/cyberframework/faqs) · [System and Organization Controls: SOC Suite of Services |…](https://www.aicpa-cima.com/resources/landing/system-and-organization-controls-soc-suite-of-services) · [Certification | ISO](https://www.iso.org/certification.html) · [Requiring two-factor authentication in your organization…](https://docs.github.com/en/organizations/keeping-your-organization-secure/managing-two-factor-authentication-for-your-organization/requiring-two-factor-authentication-in-your-organization) · [CSF 2.0 Profiles | NIST](https://www.nist.gov/profiles-0) · [NIST SP 1302, NIST Cybersecurity Framework 2.0: Quick-Start…](https://csrc.nist.gov/pubs/sp/1302/final). Every other source is linked where the article cites it.
 
-Facts checked on 30 October 2026 against 10 sources.
+Facts checked on 30 December 2026 against 9 sources.
