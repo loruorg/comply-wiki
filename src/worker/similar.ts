@@ -184,8 +184,8 @@ export function similarPages(index: PageIndex, address: string, limit = 10): Pag
   }
   return (
     [...hits]
-      // One common word is not enough when the address has more.
-      .filter(([, hit]) => hit >= total * 0.4)
+      // A page that shares only a common word with a long address is no help.
+      .filter(([, hit]) => hit >= total * 0.2)
       .sort(([a, x], [b, y]) => y - x || index.pages[a]!.path.length - index.pages[b]!.path.length)
       .slice(0, limit)
       .map(([i]) => index.pages[i]!)

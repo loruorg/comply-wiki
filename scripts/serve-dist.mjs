@@ -1,16 +1,19 @@
 /**
- * Serves dist/ the way the Worker and its assets binding will: the headers
- * from dist/_headers, /path served from path.html, a trailing slash dropped
- * with a redirect, and 404.html for anything missing. For local checks of the
- * Content Security Policy and caching only; it is not used in production.
+ * Serves dist/ through the Worker (src/worker), with files in place of its
+ * assets binding: the headers from dist/_headers, /path served from path.html,
+ * a trailing slash dropped with a redirect, and 404.html for anything missing.
+ * For local checks of the Content Security Policy, caching, Markdown copies and
+ * 404s only; it is not used in production.
  *
  *   node scripts/serve-dist.mjs [port]
  */
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { join, extname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import worker from '../src/worker/index.ts';
 
-const DIST = new URL('../dist/', import.meta.url).pathname;
+const DIST = fileURLToPath(new URL('../dist/', import.meta.url));
 const PORT = Number(process.argv[2] ?? 46102);
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -42,13 +45,10 @@ for (const raw of readFileSync(join(DIST, '_headers'), 'utf8').split('\n')) {
 }
 const match = (p, path) => (p.endsWith('*') ? path.startsWith(p.slice(0, -1)) : p === path);
 
-createServer((req, res) => {
-  const url = new URL(req.url, 'http://x');
-  let path = decodeURIComponent(url.pathname);
-  if (path.length > 1 && path.endsWith('/')) {
-    res.writeHead(307, { Location: path.slice(0, -1) + url.search });
-    return res.end();
-  }
+/** The answer of the static files, as the assets binding gives it. */
+function asset(url) {
+  const path = decodeURIComponent(url.pathname);
+  if (path.length > 1 && path.endsWith('/')) return new Response(null, { status: 307, headers: { Location: path.slice(0, -1) + url.search } });
   let file = join(DIST, path);
   let status = 200;
   if (path === '/') file = join(DIST, 'index.html');
@@ -63,6 +63,13 @@ createServer((req, res) => {
     for (const k of r.detach) delete headers[k];
     Object.assign(headers, r.headers);
   }
-  res.writeHead(status, headers);
-  res.end(readFileSync(file));
+  return new Response(readFileSync(file), { status, headers });
+}
+
+const env = { ASSETS: { fetch: async (request) => asset(new URL(request.url)) } };
+createServer(async (req, res) => {
+  const request = new Request(new URL(req.url, `http://127.0.0.1:${PORT}`), { method: req.method, headers: req.headers });
+  const response = await worker.fetch(request, env, { waitUntil() {} });
+  res.writeHead(response.status, Object.fromEntries(response.headers));
+  res.end(req.method === 'HEAD' ? undefined : Buffer.from(await response.arrayBuffer()));
 }).listen(PORT, '127.0.0.1', () => console.log(`dist on http://127.0.0.1:${PORT}`));

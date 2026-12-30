@@ -38,7 +38,7 @@ server-rendered HTML.
 | `node scripts/turn-check.mjs [base] [--frames]` | Clicks through page turns in Chromium, fails on view transition errors |
 | `node scripts/figure-check.mjs [base]` | Drives every figure by keyboard on the built site and reports whether its readout changed |
 | `node scripts/check-dist.mjs` | Checks the build: one h1, canonicals, OG images, JSON-LD, links, anchors, no inline styles, no em dashes |
-| `node scripts/serve-dist.mjs` | Serves `dist/` with its `_headers`, for local CSP checks |
+| `node scripts/serve-dist.mjs` | Serves `dist/` through the Worker, with its `_headers`, for local checks |
 | `node scripts/shoot.mjs jobs.json` | Screenshot runner for design review |
 | `node scripts/overflow.mjs <base> <paths...>` | Reports horizontal overflow at 320 and 390 px |
 

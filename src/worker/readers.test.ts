@@ -45,6 +45,7 @@ test('an address names a page in other words', () => {
 test('the closest pages come first, also for a misspelled address', () => {
   assert.equal(similarPages(index, '/hippa-breach')[0]?.path, '/blog/hipaa-breach-notification-rule');
   assert.equal(similarPages(index, '/soc-2-cost')[0]?.path, '/soc-2');
+  assert.ok(similarPages(index, '/hipaa-breach-fines').some((page) => page.path === '/hipaa'));
   assert.deepEqual(similarPages(index, '/zzzz'), []);
 });
 
