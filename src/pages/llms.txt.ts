@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { CONTROLS } from '@/data/crosswalk';
 import { frameworks, inSection } from '@/data/frameworks';
+import { GUIDE_GROUPS } from '@/data/guides';
 import { SECTIONS, SECTION_ORDER, itemCount } from '@/data/types';
 import { copyUrl, keyFactsToMarkdown } from '@/lib/markdown';
 import { SITE, abs } from '@/lib/site';
@@ -9,6 +10,9 @@ import { SITE, abs } from '@/lib/site';
  * /llms.txt: what the site is and where the Markdown copy of each main page is. Derived from the
  * registry, so it can never list a framework the site does not have.
  */
+/** A longer group is only on the copy of its hub, so this file stays short enough to read at once. */
+const GROUP_LIMIT = 15;
+
 export const GET: APIRoute = () => {
   const example = frameworks[0]!;
   const text = [
@@ -39,6 +43,11 @@ export const GET: APIRoute = () => {
       `- [Dates](${copyUrl('/deadlines')}): each date from the framework pages.`,
       `- [Blog](${copyUrl('/blog')}): all articles, each on one question.`,
     ].join('\n'),
+    '## Guides',
+    GUIDE_GROUPS.map(({ label, hub, pages }) => {
+      const list = pages.length <= GROUP_LIMIT ? ` ${pages.map((p) => `[${p.name}](${copyUrl(p.path)})`).join(', ')}.` : ` ${pages.length} pages.`;
+      return `- [${label}](${copyUrl(hub.path)}): ${hub.description}${pages.length > 0 ? list : ''}`;
+    }).join('\n'),
     '## Data files',
     [
       `- JSON: ${abs('/api/frameworks.json')} lists the frameworks with the addresses of their files. One framework with its checklist: ${abs(`/api/${example.slug}.json`)}. Shared controls: ${abs('/api/crosswalk.json')}. Dates: ${abs('/api/deadlines.json')}. No key.`,
