@@ -67,7 +67,7 @@ const dora: Framework = {
     { date: '2025-04-30', label: 'First registers of information reach the ESAs' },
     { date: '2025-07-22', label: 'Subcontracting standards in force' },
     { date: '2025-11-18', label: 'First 19 critical ICT providers designated' },
-    { date: '2026-03-31', label: 'Annual registers due at the ESAs' },
+    { date: '2027-03-31', label: 'Annual registers due at the ESAs' },
     { date: '2028-01-17', label: 'Commission review of DORA due' },
   ],
 

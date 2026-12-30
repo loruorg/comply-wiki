@@ -477,7 +477,7 @@ const hipaa: Framework = {
       { label: 'SOC 2 Type 2', value: '$15k to $50k', note: 'Not required by HIPAA. Required by your customers.' },
       { label: 'Penetration test', value: '$10k to $30k', note: 'Not required today. The 2025 proposal would make it annual.' },
       { label: 'Counsel for the BAA template', value: '$5k to $20k' },
-      { label: 'HITRUST, only if contractually required', value: '$60k to $200k+', note: 'Disproportionate at this size unless a large payer or health system mandates it.' },
+      { label: 'HITRUST, only if contractually required', value: '$20k to $250k+', note: 'An e1 at the bottom, an r2 at the top. Disproportionate at this size unless a large payer or health system mandates it.' },
       { label: 'Ongoing, per year', value: '150 to 300 hrs plus $30k to $80k' },
     ],
   },

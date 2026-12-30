@@ -80,6 +80,7 @@ const paragraphs = (s: string) => s.split(/\n\s*\n/).map((p) => p.trim()).filter
   title={full.length <= 65 ? full : d.title}
   description={description}
   path={path}
+  tab="blog"
   ogType="article"
   ogImage={image ?? `/og/blog/${post.id}.png`}
   ogImageAlt={(image && d.image_alt) || `${d.title}, from the ${SITE.name} blog`}

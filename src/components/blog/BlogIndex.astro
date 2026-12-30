@@ -50,6 +50,7 @@ const jsonLd = [
   title={page > 1 ? `Compliance guides for SaaS, page ${page} | ${SITE.name}` : `Compliance guides for SaaS companies | ${SITE.name}`}
   description={description}
   path={path}
+  tab="blog"
   ogImage="/og/blog.png"
   noindex={all.length === 0}
   crumbs={page > 1 ? [{ label: 'Blog', href: '/blog' }, { label: `Page ${page}` }] : [{ label: 'Blog' }]}
@@ -66,7 +67,7 @@ const jsonLd = [
           <>
             <p class="bl-intro">
               Articles on the compliance work SaaS companies get asked for.
-              {page > 1 && <span class="t-data bl-pg">Page {page} of {lastPage}</span>}
+              {page > 1 && <>{' '}<span class="t-data bl-pg">Page {page} of {lastPage}</span></>}
             </p>
             <a href="/blog/rss.xml" class="t-label bl-rss" data-no-copy>RSS feed</a>
           </>

@@ -15,7 +15,8 @@ page knows where to look on every other, and any two can be compared directly.
 ## For agents
 
 Add `.md` to the address of any page to get it as Markdown: `curl https://comply.wiki/soc-2.md`.
-[llms.txt](https://comply.wiki/llms.txt) lists the main pages.
+[llms.txt](https://comply.wiki/llms.txt) lists the main pages. An assistant can also use the MCP server at
+`https://comply.wiki/mcp`, with no key: `claude mcp add --transport http comply-wiki https://comply.wiki/mcp`.
 
 ## Stack
 

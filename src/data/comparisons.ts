@@ -297,7 +297,7 @@ export const COMPARISONS: Comparison[] = [
         heading: 'Dates and fines',
         body: [
           'GDPR has applied in full since 25 May 2018. The AI Act arrives in steps: prohibitions and literacy since 2 February 2025, Article 50 transparency since 2 August 2026, Annex III high-risk rules from 2 December 2027.',
-          'The AI Act ceiling is 35 million euro or 7% of turnover for prohibited practices, and 15 million euro or 3% for most other breaches. The GDPR ceiling is 20 million euro or 4%.',
+          'The AI Act ceiling is 35 million euro or 7% of turnover for prohibited practices, and 15 million euro or 3% for most other breaches. The GDPR ceiling is 20 million euro or 4%. In both, the higher of the two counts, except for SMEs and startups under the AI Act: there it is the lower.',
         ],
       },
       {
