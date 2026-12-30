@@ -59,12 +59,12 @@ const words = (node) => squash(plain(node)).trim();
 /** Texts that stand on their own lines on the page become sentences on one line. */
 const sentences = (texts) => texts.filter(Boolean).reduce((all, text) => (all ? `${all}${/[.:;,!?]$/.test(all) ? '' : '.'} ${text}` : text), '');
 
-/** Links are absolute, and go to the copy of a page that has one. */
+/** Links are absolute, and go to the copy of a page that has one. A copy has no anchors. */
 function address(href, page, copies) {
   if (href.startsWith('#')) return undefined;
   const url = new URL(href, SITE + page);
   if (url.origin !== SITE || url.search || !copies.has(url.pathname)) return url.href;
-  return SITE + copyPath(url.pathname) + url.hash;
+  return SITE + copyPath(url.pathname);
 }
 
 function converter(page, copies) {

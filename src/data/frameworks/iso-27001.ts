@@ -10,7 +10,7 @@ const iso27001: Framework = {
   condition:
     'A customer, tender or partner outside the United States has asked for an ISO 27001 certificate, or you sell into the EU, UK, APAC or public sector, where buyers expect one.',
   notFor:
-    'Companies selling only in North America. Those buyers ask for SOC 2, and doing both in year one doubles the cost for little extra effect.',
+    'Companies selling only in North America. Those buyers ask for SOC 2, so a second audit in year one pays for a certificate that nobody asked for.',
 
   spec: [
     {

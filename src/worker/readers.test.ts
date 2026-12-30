@@ -43,10 +43,12 @@ test('an address names a page in other words', () => {
 });
 
 test('the closest pages come first, also for a misspelled address', () => {
-  assert.equal(similarPages(index, '/hippa-breach')[0]?.path, '/blog/hipaa-breach-notification-rule');
-  assert.equal(similarPages(index, '/soc-2-cost')[0]?.path, '/soc-2');
-  assert.ok(similarPages(index, '/hipaa-breach-fines').some((page) => page.path === '/hipaa'));
-  assert.deepEqual(similarPages(index, '/zzzz'), []);
+  const closest = (address: string) => similarPages(index, address).pages.map((found) => found.path);
+  assert.equal(closest('/hippa-breach')[0], '/blog/hipaa-breach-notification-rule');
+  assert.equal(closest('/soc-2-cost')[0], '/soc-2');
+  assert.ok(closest('/hipaa-breach-fines').includes('/hipaa'));
+  assert.deepEqual(similarPages(index, '/nis2'), { pages: [], unknown: ['nis'] });
+  assert.deepEqual(similarPages(index, '/cyber-resilience-act').unknown, ['cyber', 'resilience']);
 });
 
 test('only a client that names Markdown gets it', () => {
@@ -61,6 +63,7 @@ const files: Record<string, () => Response> = {
   '/page-index.json': () => Response.json(index),
   '/soc-2': () => html('<h1>SOC 2</h1>'),
   '/soc-2.md': () => new Response('# SOC 2'),
+  '/soc-2-checklist.csv': () => new Response('Item'),
 };
 const blank = () => html('<div class="x" data-similar hidden><ul class="y" data-similar-list></ul></div>', 404);
 const assets = { fetch: async (request: Request) => (files[new URL(request.url).pathname] ?? blank)() };
@@ -93,6 +96,7 @@ test('an address without a page goes to the page that it means', async () => {
   assert.equal(await to('/soc-2-vs-iso-27001.md'), '/compare.md');
   assert.equal(await to('/agents.md'), '/llms.txt');
   assert.equal(await to('/feed.xml'), '/blog/rss.xml');
+  assert.equal(await to('/checklists/soc2.csv'), '/soc-2-checklist.csv');
 });
 
 test('an unknown address answers 404 with the closest pages, in the form of the client', async () => {

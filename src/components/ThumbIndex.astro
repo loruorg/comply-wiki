@@ -20,6 +20,7 @@ const tabs: { key: string; href: string; label: string; code: string; sec?: Sect
   { key: 'crosswalk', href: '/crosswalk', label: 'Crosswalk', code: 'XWK' },
   { key: 'deadlines', href: '/deadlines', label: 'Dates', code: 'DTS' },
   { key: 'compare', href: '/compare', label: 'Compare', code: 'CMP' },
+  { key: 'blog', href: '/blog', label: 'Guides', code: 'GDS' },
 ];
 ---
 
@@ -27,8 +28,8 @@ const tabs: { key: string; href: string; label: string; code: string; sec?: Sect
   <ul>
     {
       tabs.map((t) => (
-        <li>
-          <a href={t.href} class="thumb-tab" data-vt={`thumb-${t.key}`} data-sec={t.sec} data-kind={t.sec ? 'sec' : t.key} aria-current={active === t.key ? 'page' : undefined}>
+        <li class:list={{ 'is-sec': t.sec }}>
+          <a href={t.href} class="thumb-tab" aria-label={t.label} data-vt={`thumb-${t.key}`} data-sec={t.sec} data-kind={t.sec ? 'sec' : t.key} aria-current={active === t.key ? 'page' : undefined}>
             <span class="thumb-label">{t.label}</span>
             <span class="thumb-code" aria-hidden="true">{t.code}</span>
           </a>
@@ -79,13 +80,22 @@ const tabs: { key: string; href: string; label: string; code: string; sec?: Sect
     flex-direction: column;
     align-items: flex-end;
     gap: 3px;
-    padding-top: 1.25rem;
+    height: 100%;
+    padding-block: 1.25rem 0.5rem;
   }
 
+  /* Tools that cut across the tabs are as short as their labels. The section
+     tabs take the height that is left. */
   .thumb li {
+    flex: 0 0 auto;
+    min-height: 52px;
     width: 100%;
     display: flex;
     justify-content: flex-end;
+  }
+
+  .thumb li.is-sec {
+    flex: 0 1 128px;
   }
 
   /* Tabs are all full width and slide out of the fore-edge by transform, so
@@ -95,30 +105,22 @@ const tabs: { key: string; href: string; label: string; code: string; sec?: Sect
     position: relative;
     display: flex;
     align-items: center;
-    justify-content: center;
     justify-content: flex-start;
-    padding-left: 9px;
+    padding: 5px 0 5px 9px;
     width: calc(var(--thumb) + 1px);
     transform: translateX(calc(var(--thumb) + 1px - var(--w)));
-    height: clamp(74px, calc((100svh - 7rem - 4 * 79px) / 4 - 3px), 128px);
     border-radius: 3px 0 0 3px;
     background: var(--sec);
     color: var(--color-card);
     transition: transform 280ms var(--ease-quint), background-color 160ms ease-out;
   }
 
+  .thumb-tab:not([data-sec]) {
+    background: var(--color-ink-3);
+  }
+
   .thumb-tab[data-kind='index'] {
     background: var(--color-ink);
-  }
-
-  /* Tools that cut across the tabs are shorter than the tabs themselves. */
-  .thumb-tab:not([data-sec]) {
-    height: 76px;
-  }
-
-  .thumb-tab[data-kind='crosswalk'],
-  .thumb-tab[data-kind='deadlines'] {
-    background: var(--color-ink-3);
   }
 
   .thumb-tab[data-kind='compare'] {
@@ -155,17 +157,16 @@ const tabs: { key: string; href: string; label: string; code: string; sec?: Sect
     background: var(--sec);
   }
 
+  .thumb-tab:not([data-sec])[aria-current='page']::before {
+    background: var(--color-ink-3);
+  }
+
   .thumb-tab[data-kind='index'][aria-current='page']::before {
     background: var(--color-ink);
   }
 
   .thumb-tab[data-kind='compare'][aria-current='page']::before {
     background: var(--color-ink-2);
-  }
-
-  .thumb-tab[data-kind='crosswalk'][aria-current='page']::before,
-  .thumb-tab[data-kind='deadlines'][aria-current='page']::before {
-    background: var(--color-ink-3);
   }
 
   .thumb-label,
@@ -189,7 +190,7 @@ const tabs: { key: string; href: string; label: string; code: string; sec?: Sect
   }
 
   /* Short screens: the tabs keep their codes rather than overflow. */
-  @media (max-height: 819px) {
+  @media (max-height: 899px) {
     .thumb-label {
       display: none;
     }
@@ -268,6 +269,10 @@ const tabs: { key: string; href: string; label: string; code: string; sec?: Sect
     background: var(--sec);
   }
 
+  .strip-tab:not([data-sec])::before {
+    background: var(--color-ink-3);
+  }
+
   .strip-tab[data-kind='index']::before {
     background: var(--color-ink);
   }
@@ -286,6 +291,11 @@ const tabs: { key: string; href: string; label: string; code: string; sec?: Sect
     color: var(--color-card);
   }
 
+  .strip-tab:not([data-sec])[aria-current='page'] {
+    background: var(--color-ink-3);
+    border-color: var(--color-ink-3);
+  }
+
   .strip-tab[data-kind='index'][aria-current='page'] {
     background: var(--color-ink);
     border-color: var(--color-ink);
@@ -294,16 +304,5 @@ const tabs: { key: string; href: string; label: string; code: string; sec?: Sect
   .strip-tab[data-kind='compare'][aria-current='page'] {
     background: var(--color-ink-2);
     border-color: var(--color-ink-2);
-  }
-
-  .strip-tab[data-kind='crosswalk']::before,
-  .strip-tab[data-kind='deadlines']::before {
-    background: var(--color-ink-3);
-  }
-
-  .strip-tab[data-kind='crosswalk'][aria-current='page'],
-  .strip-tab[data-kind='deadlines'][aria-current='page'] {
-    background: var(--color-ink-3);
-    border-color: var(--color-ink-3);
   }
 </style>

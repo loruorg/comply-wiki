@@ -33,7 +33,8 @@ const REDIRECTS = new Map<string, string>(
       ['/blog/rss.xml', ['/rss', '/rss.xml', '/feed', '/feed.xml', '/atom.xml', '/blog/rss', '/blog/feed', '/blog/feed.xml']],
       ['/sitemap-index.xml', ['/sitemap.xml', '/sitemap_index.xml', '/sitemap.txt', '/sitemap']],
       // llms.txt says which of these exist.
-      ['/llms.txt', ['/llm.txt', '/llms-full.txt', '/llms', '/ai.txt', '/agents', '/agents.md', '/skill.md', '/.well-known/llms.txt', '/docs/llms.txt', '/docs/api', '/openapi.json', '/mcp', '/cli', '/sdk']],
+      ['/llms.txt', ['/llm.txt', '/llms-full.txt', '/llms', '/ai.txt', '/agents', '/agents.md', '/skill.md', '/.well-known/llms.txt', '/docs/llms.txt', '/docs/api', '/openapi.json', '/cli', '/sdk']],
+      ['/integrations/mcp', ['/docs/mcp', '/mcp-server', '/connect']],
       ['/api/frameworks.json', ['/api', '/api/frameworks', '/frameworks.json']],
       ['/api/deadlines.json', ['/api/deadlines', '/deadlines.json']],
       ['/api/crosswalk.json', ['/api/crosswalk', '/crosswalk.json']],
@@ -83,6 +84,14 @@ const copyOf = (path: string): string => {
   return page.includes('.') ? path : copyPath(page);
 };
 
+/** The file of a framework in a format, for "/checklist/gdpr.csv" and "/soc-2.json" (src/lib/export.ts). */
+const DATA_FILES: Record<string, (page: string) => string> = {
+  json: (page) => `/api${page}.json`,
+  csv: (page) => `${page}-checklist.csv`,
+  xlsx: (page) => `${page}-checklist.xlsx`,
+  ics: (page) => `${page}.ics`,
+};
+
 const escape = (text: string): string => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /** Fills the hidden list of src/pages/404.astro. */
@@ -91,10 +100,10 @@ export const withSimilar = (html: string, pages: Page[]): string =>
     .replace(/(<div[^>]*\sdata-similar)\s+hidden(?:="")?/, '$1')
     .replace(/<ul[^>]*\sdata-similar-list[^>]*>/, (list) => list + pages.map(({ path, title, line }) => `<li><a href="${escape(path)}">${escape(title)}</a><p>${escape(line)}</p></li>`).join(''));
 
-const asMarkdown = (path: string, pages: Page[]): string =>
+const asMarkdown = (path: string, pages: Page[], unknown: string[]): string =>
   [
     '# Page not found',
-    `There is no page at ${SITE}${path} (status 404).`,
+    `There is no page at ${SITE}${path} (status 404).${unknown.length > 0 ? ` No page is about: ${unknown.join(', ')}.` : ''}`,
     ...(pages.length > 0 ? ['The closest pages:', pages.map((page) => `- [${page.title}](${SITE}${copyPath(page.path)}): ${page.line}`).join('\n')] : []),
     `The main pages are in ${SITE}/llms.txt. Add .md to the address of a page to get it as Markdown.`,
     '',
@@ -112,15 +121,20 @@ async function missingPage(request: Request, url: URL, file: Response, assets: A
   const known = REDIRECTS.get(address) ?? REDIRECTS.get(bare);
   if (known) return redirect(url, markdown ? copyOf(known) : known);
   // A missing picture or script has no similar page.
-  if (/\.(?!(?:html?|mdx?|txt|json|php)$)[a-z0-9]+$/.test(address)) return file;
+  if (/\.(?!(?:html?|mdx?|txt|php|json|csv|xlsx|ics)$)[a-z0-9]+$/.test(address)) return file;
   const pages = await readIndex(assets);
   if (!pages) return file;
   const named = namedPath(pages, bare);
+  const kind = /\.(json|csv|xlsx|ics)$/.exec(address)?.[1];
+  if (named && kind) {
+    const data = DATA_FILES[kind]!(named);
+    if ((await assets.fetch(new Request(new URL(data, url)))).ok) return redirect(url, data);
+  }
   if (named) return redirect(url, markdown ? copyOf(named) : named);
-  const similar = similarPages(pages, bare);
+  const { pages: similar, unknown } = similarPages(pages, bare);
   const accept = request.headers.get('accept') ?? '';
   if (markdown || !accept.includes('text/html') || wantsMarkdown(accept)) {
-    return new Response(request.method === 'HEAD' ? null : asMarkdown(url.pathname, similar), {
+    return new Response(request.method === 'HEAD' ? null : asMarkdown(url.pathname, similar, unknown), {
       status: 404,
       headers: { 'content-type': 'text/markdown; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', vary: 'Accept' },
     });
