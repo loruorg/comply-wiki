@@ -68,7 +68,13 @@ function asset(url) {
 
 const env = { ASSETS: { fetch: async (request) => asset(new URL(request.url)) } };
 createServer(async (req, res) => {
-  const request = new Request(new URL(req.url, `http://127.0.0.1:${PORT}`), { method: req.method, headers: req.headers });
+  const chunks = [];
+  for await (const chunk of req) chunks.push(chunk);
+  const request = new Request(new URL(req.url, `http://127.0.0.1:${PORT}`), {
+    method: req.method,
+    headers: req.headers,
+    ...(chunks.length ? { body: Buffer.concat(chunks) } : {}),
+  });
   const response = await worker.fetch(request, env, { waitUntil() {} });
   res.writeHead(response.status, Object.fromEntries(response.headers));
   res.end(req.method === 'HEAD' ? undefined : Buffer.from(await response.arrayBuffer()));

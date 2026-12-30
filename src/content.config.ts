@@ -33,4 +33,28 @@ const blog = defineCollection({
   }),
 });
 
-export const collections = { blog };
+/** Integration pages: one Markdown file per tool, published at /integrations/{file name}. */
+const integrations = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/integrations' }),
+  schema: z.strictObject({
+    /** The tool that a reader already uses. */
+    tool: z.string(),
+    /** The h1. */
+    title: z.string(),
+    /** The title of the search result, 60 characters at most. */
+    seoTitle: z.string().max(60),
+    description: z.string().min(110).max(160),
+    lead: z.string(),
+    /** One line for the list of integrations. */
+    summary: z.string(),
+    order: z.number(),
+    /** The last change of the text, YYYY-MM-DD. The sitemap reads it too. */
+    updated: z.coerce.date(),
+    repo: z.url().optional(),
+    image: z.object({ src: z.string().startsWith('/integrations/'), alt: z.string(), width: z.number(), height: z.number() }).optional(),
+    /** A table of the files of each framework, after the lead. */
+    files: z.enum(['spreadsheets', 'calendars']).optional(),
+  }),
+});
+
+export const collections = { blog, integrations };

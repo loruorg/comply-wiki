@@ -36,6 +36,11 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: node scripts/check-dist.mjs
+      - name: Check the MCP server
+        run: |
+          node scripts/serve-dist.mjs 8787 &
+          sleep 2
+          node scripts/mcp-check.mjs http://127.0.0.1:8787
       # IndexNow gets the pages that this deploy adds or changes. A failure there keeps the deploy.
       - run: node scripts/indexnow.mjs --save ${{ runner.temp }}/live.json
         continue-on-error: true

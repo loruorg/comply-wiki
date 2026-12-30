@@ -1,0 +1,226 @@
+---
+/**
+ * How to use comply.wiki in one other tool: what the reader gets, the files
+ * when there are some, and the steps from the Markdown body.
+ */
+import { render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import MarkdownBody from '@/components/MarkdownBody.astro';
+import { frameworks } from '@/data/frameworks';
+import { itemCount } from '@/data/types';
+import { isoDay } from '@/lib/blog';
+import { filesOf } from '@/lib/export';
+import { allIntegrations, integrationPath, type Integration } from '@/lib/integrations';
+import { article, breadcrumbs } from '@/lib/schema';
+import { BOOK_DATES } from '@/lib/timeline';
+
+export async function getStaticPaths() {
+  const all = await allIntegrations();
+  return all.map((entry) => ({ params: { slug: entry.id }, props: { entry, all } }));
+}
+
+interface Props {
+  entry: Integration;
+  all: Integration[];
+}
+
+const { entry, all } = Astro.props;
+const d = entry.data;
+const path = integrationPath(entry.id);
+const { Content } = await render(entry);
+const others = all.filter((i) => i.id !== entry.id);
+
+const jsonLd = [
+  article({ headline: d.title, description: d.description, path }, { dateModified: isoDay(d.updated) }),
+  breadcrumbs(['Integrations', '/integrations'], [d.tool, path]),
+];
+---
+
+<BaseLayout title={d.seoTitle} description={d.description} path={path} jsonLd={jsonLd} crumbs={[{ label: 'Integrations', href: '/integrations' }, { label: d.tool }]}>
+  <div class="ig">
+    <article class="ig-art">
+      <h1 class="t-head ig-h">{d.title}</h1>
+      <p class="t-lead ig-lead">{d.lead}</p>
+      {
+        d.repo && (
+          <p class="ig-repo">
+            <a href={d.repo} class="link" target="_blank" rel="noopener noreferrer">
+              Source code on GitHub
+            </a>
+          </p>
+        )
+      }
+      {d.image && <img class="ig-img" src={d.image.src} alt={d.image.alt} width={d.image.width} height={d.image.height} decoding="async" />}
+      {
+        d.files && (
+          <div class="ig-files" role="region" aria-label="Files" tabindex="0">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col" class="t-label">Framework</th>
+                  <th scope="col" class="t-label ig-num">{d.files === 'spreadsheets' ? 'Items' : 'Dates'}</th>
+                  <th scope="col" class="t-label">{d.files === 'spreadsheets' ? 'Download' : 'Feed'}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {d.files === 'calendars' && (
+                  <tr>
+                    <th scope="row">All {frameworks.length} frameworks</th>
+                    <td class="t-data ig-num">{BOOK_DATES.length}</td>
+                    <td>
+                      <a class="link" href="/deadlines.ics">comply.wiki/deadlines.ics</a>
+                    </td>
+                  </tr>
+                )}
+                {frameworks.map((f) => (
+                  <tr>
+                    <th scope="row">
+                      <a class="link" href={`/${f.slug}`}>{f.designation}</a>
+                    </th>
+                    <td class="t-data ig-num">{d.files === 'spreadsheets' ? itemCount(f) : f.milestones.length}</td>
+                    <td>
+                      {d.files === 'spreadsheets' ? (
+                        <>
+                          <a class="link" href={filesOf(f.slug).xlsx} download aria-label={`${f.designation} checklist, Excel`}>Excel</a>
+                          <a class="link ig-second" href={filesOf(f.slug).csv} download aria-label={`${f.designation} checklist, CSV`}>CSV</a>
+                        </>
+                      ) : (
+                        <a class="link" href={filesOf(f.slug).calendar}>comply.wiki{filesOf(f.slug).calendar}</a>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )
+      }
+      <MarkdownBody><Content /></MarkdownBody>
+    </article>
+
+    <nav class="ig-more" aria-labelledby="ig-more-h" data-no-copy>
+      <h2 id="ig-more-h" class="t-sub">Other integrations</h2>
+      <ul>
+        {
+          others.map((i) => (
+            <li>
+              <a class="link" href={integrationPath(i.id)}>{i.data.tool}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</BaseLayout>
+
+<style>
+  .ig {
+    max-width: 82rem;
+    margin-inline: auto;
+    padding: 2.25rem 1rem 0;
+  }
+
+  @media (min-width: 640px) {
+    .ig {
+      padding: 3rem 1.5rem 0;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .ig {
+      padding-left: 7rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .ig {
+      padding-left: 8rem;
+      padding-right: 2.5rem;
+    }
+  }
+
+  .ig-art {
+    max-width: 46rem;
+  }
+
+  .ig-h {
+    font-size: clamp(2rem, 6.4vw, 3.25rem);
+    line-height: 1.04;
+    color: var(--color-ink);
+  }
+
+  .ig-lead {
+    margin-top: 1.1rem;
+    max-width: 58ch;
+    color: var(--color-ink-2);
+  }
+
+  .ig-repo {
+    margin-top: 1rem;
+  }
+
+  .ig-img {
+    margin-top: 2rem;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--color-rule-2);
+  }
+
+  .ig-files {
+    margin-top: 2rem;
+    overflow-x: auto;
+    border-top: 1.5px solid var(--color-ink);
+  }
+
+  .ig-files table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+  }
+
+  .ig-files :where(th, td) {
+    padding: 0.6rem 1rem 0.6rem 0;
+    border-bottom: 1px solid var(--color-rule);
+    vertical-align: baseline;
+  }
+
+  .ig-files thead th {
+    color: var(--color-ink-3);
+    border-bottom-color: var(--color-ink);
+  }
+
+  .ig-files tbody th {
+    font-weight: 640;
+    color: var(--color-ink);
+  }
+
+  .ig-files .ig-num {
+    text-align: right;
+    padding-right: 2rem;
+  }
+
+  .ig-second {
+    margin-left: 1.25rem;
+  }
+
+  @media (pointer: coarse) {
+    .ig-files a {
+      display: inline-block;
+      padding-block: 0.6rem;
+    }
+  }
+
+  .ig-more {
+    margin-top: 4rem;
+    max-width: 46rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--color-ink);
+  }
+
+  .ig-more ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.75rem;
+    margin-top: 0.75rem;
+  }
+</style>
