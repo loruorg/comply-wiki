@@ -1,0 +1,134 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { allIntegrations, integrationPath } from '@/lib/integrations';
+import { breadcrumbs, webPage } from '@/lib/schema';
+import { SITE, abs } from '@/lib/site';
+
+const path = '/integrations';
+const all = await allIntegrations();
+const tools = all.map((i) => i.data.tool);
+const description = 'Work the SOC 2, ISO 27001, GDPR and HIPAA checklists in Claude, ChatGPT, GitHub issues, Excel, Google Sheets or your calendar. Free, no account.';
+
+const jsonLd = [
+  webPage('CollectionPage', { name: 'Integrations', description, path }, {
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: all.map((i, n) => ({ '@type': 'ListItem', position: n + 1, name: i.data.title, url: abs(integrationPath(i.id)) })),
+    },
+  }),
+  breadcrumbs(['Integrations', path]),
+];
+---
+
+<BaseLayout title={`Compliance checklists in your own tools | ${SITE.name}`} description={description} path={path} jsonLd={jsonLd} crumbs={[{ label: 'Integrations' }]}>
+  <div class="in">
+    <h1 class="t-display in-h">Integrations</h1>
+    <p class="t-lead in-lead">
+      Work the checklists in the tools that your team already uses. Every one is free and needs no {SITE.name} account.
+    </p>
+    <ul class="in-list">
+      {
+        all.map((i) => (
+          <li>
+            <a href={integrationPath(i.id)} class="in-row">
+              <span class="t-sub in-name">{i.data.tool}</span>
+              <span class="in-text">{i.data.summary}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="in-more">
+      For another tool, read the same data as JSON: <a class="link" href="/api/frameworks.json">/api/frameworks.json</a>{' '}
+      lists every framework with the addresses of its files.
+    </p>
+  </div>
+</BaseLayout>
+
+<style>
+  .in {
+    max-width: 82rem;
+    margin-inline: auto;
+    padding: 2.25rem 1rem 0;
+  }
+
+  @media (min-width: 640px) {
+    .in {
+      padding: 3rem 1.5rem 0;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .in {
+      padding-left: 7rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .in {
+      padding-left: 8rem;
+      padding-right: 2.5rem;
+    }
+  }
+
+  .in-h {
+    font-size: clamp(3rem, 11vw, 6rem);
+  }
+
+  .in-lead {
+    margin-top: 1.25rem;
+    max-width: 52ch;
+    color: var(--color-ink-2);
+  }
+
+  .in-list {
+    margin-top: 2.5rem;
+    max-width: 60rem;
+    border-top: 1.5px solid var(--color-ink);
+  }
+
+  .in-row {
+    display: grid;
+    gap: 0.3rem 2rem;
+    padding: 1.1rem 0 1.15rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  @media (min-width: 720px) {
+    .in-row {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
+      align-items: baseline;
+    }
+  }
+
+  .in-name {
+    font-size: 1.25rem;
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: var(--color-rule-2);
+    text-underline-offset: 0.2em;
+    transition: text-decoration-color 140ms ease-out;
+  }
+
+  .in-text {
+    line-height: 1.6;
+    color: var(--color-ink-2);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .in-row:hover .in-name {
+      text-decoration-color: var(--color-ink);
+    }
+  }
+
+  .in-row:active .in-name {
+    text-decoration-color: var(--color-ink);
+  }
+
+  .in-more {
+    margin-top: 2rem;
+    max-width: 60ch;
+    color: var(--color-ink-2);
+  }
+</style>

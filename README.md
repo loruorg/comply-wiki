@@ -81,6 +81,16 @@ pages on a 404.
 
 The key facts are in `src/data/facts.ts`. `check-dist` fails when the copy in this file differs.
 
+## Integrations
+
+One Markdown file per tool: `src/content/integrations/<slug>.md`, published at
+`/integrations/<slug>`. Front matter is typed in `src/content.config.ts`.
+Change `updated` when you change the text.
+
+`https://comply.wiki/mcp` is a read-only MCP server (`src/worker/mcp.ts`) over
+the data files. `node scripts/mcp-check.mjs [base]` drives it like a client:
+start `node scripts/serve-dist.mjs 8787` first, or give it the live site.
+
 ## Data files
 
 `src/lib/export.ts` writes the registry as static files. The integrations read
