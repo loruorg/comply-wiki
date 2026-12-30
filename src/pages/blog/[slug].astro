@@ -6,9 +6,12 @@
  */
 import { render } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { allPosts, isoDay, ldJson, postPath, readingMinutes, related, summary, wordCount, type Post } from '@/lib/blog';
+import { allPosts, isoDay, ldJson, postPath, readingMinutes, summary, wordCount, type Post } from '@/lib/blog';
+import { frameworksOf, related } from '@/lib/clusters';
 import { frameworks } from '@/data/frameworks';
+import { itemCount } from '@/data/types';
 import { SITE, abs, longDate, stampDate } from '@/lib/site';
+import { breadcrumbs, faqPage, orgRef } from '@/lib/schema';
 
 export async function getStaticPaths() {
   const all = await allPosts();
@@ -36,6 +39,7 @@ const faq = (d.faq ?? []).filter((q) => q.question.trim() && q.answer.trim());
 /* Most posts answer the front matter questions in their body. Printing them again would repeat the section. */
 const faqInBody = headings.some((h) => /^frequently asked questions$/i.test(h.text.trim()));
 const more = related(post, all);
+const on = frameworksOf(post);
 const own = d.schema_json?.trim();
 const full = `${d.title} | ${SITE.name}`;
 
@@ -55,28 +59,16 @@ if (!own) {
     wordCount: wordCount(post),
     inLanguage: 'en',
     isAccessibleForFree: true,
-    author: d.author ? { '@type': 'Person', name: d.author } : { '@type': 'Organization', name: SITE.name, url: SITE.url },
-    publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url, logo: { '@type': 'ImageObject', url: abs('/icon-512.png') } },
-    isPartOf: { '@type': 'Blog', name: `${SITE.name} blog`, url: abs('/blog') },
+    author: d.author ? { '@type': 'Person', name: d.author } : orgRef,
+    publisher: orgRef,
+    isPartOf: { '@id': `${abs('/blog')}#blog` },
   });
   if (faq.length > 0) {
-    jsonLd.push({
-      '@context': 'https://schema.org',
-      '@type': 'FAQPage',
-      mainEntity: faq.map((q) => ({ '@type': 'Question', name: q.question, acceptedAnswer: { '@type': 'Answer', text: q.answer } })),
-    });
+    jsonLd.push(faqPage(faq.map((q) => ({ q: q.question, a: q.answer }))));
   }
 }
 if (!own?.includes('BreadcrumbList')) {
-  jsonLd.push({
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Index', item: SITE.url },
-      { '@type': 'ListItem', position: 2, name: 'Blog', item: abs('/blog') },
-      { '@type': 'ListItem', position: 3, name: d.title, item: url },
-    ],
-  });
+  jsonLd.push(breadcrumbs(['Blog', '/blog'], [d.title, path]));
 }
 
 /** An answer may hold several paragraphs, separated by a blank line. */
@@ -182,15 +174,39 @@ const paragraphs = (s: string) => s.split(/\n\s*\n/).map((p) => p.trim()).filter
       }
 
       <aside class="bp-cta" aria-labelledby="bp-cta-h" data-no-copy>
-        <p id="bp-cta-h" class="t-sub bp-cta-h">Check which frameworks bind you</p>
-        <p class="bp-cta-t">
-          {SITE.name} lays out {frameworks.length} compliance frameworks the same way: whether each applies, the full
-          checklist, and the cost. Free, no account.
-        </p>
-        <p class="bp-cta-links">
-          <a href="/" class="t-label bp-btn bp-btn--ink">Open the index</a>
-          <a href="/compare" class="t-label bp-btn">Compare frameworks</a>
-        </p>
+        {
+          on.length > 0 ? (
+            <>
+              <p id="bp-cta-h" class="t-sub bp-cta-h">
+                {on.length === 1 ? `Work the whole ${on[0]!.designation} checklist` : 'Work the whole checklists'}
+              </p>
+              <p class="bp-cta-t">
+                {on.map((f) => `${itemCount(f)} items for ${f.designation}`).join(', ')}, plus the costs, what gets flagged and the
+                primary sources. Free, no account.
+              </p>
+              <p class="bp-cta-links">
+                {on.map((f, i) => (
+                  <a href={`/${f.slug}`} class:list={['t-label', 'bp-btn', i === 0 && 'bp-btn--ink']}>
+                    {f.designation} checklist
+                  </a>
+                ))}
+                <a href="/compare" class="t-label bp-btn">Compare frameworks</a>
+              </p>
+            </>
+          ) : (
+            <>
+              <p id="bp-cta-h" class="t-sub bp-cta-h">Check which frameworks bind you</p>
+              <p class="bp-cta-t">
+                {SITE.name} lays out {frameworks.length} compliance frameworks the same way: whether each applies, the full
+                checklist, and the cost. Free, no account.
+              </p>
+              <p class="bp-cta-links">
+                <a href="/" class="t-label bp-btn bp-btn--ink">Open the index</a>
+                <a href="/compare" class="t-label bp-btn">Compare frameworks</a>
+              </p>
+            </>
+          )
+        }
       </aside>
     </article>
 
@@ -198,7 +214,7 @@ const paragraphs = (s: string) => s.split(/\n\s*\n/).map((p) => p.trim()).filter
       more.length > 0 && (
         <nav class="bp-more" aria-labelledby="bp-more-h">
           <h2 id="bp-more-h" class="t-label bp-more-h">
-            More posts
+            {on.length > 0 ? `More on ${on.map((f) => f.designation).join(' and ')}` : 'More guides'}
           </h2>
           <ul>
             {more.map((p) => (
@@ -212,7 +228,7 @@ const paragraphs = (s: string) => s.split(/\n\s*\n/).map((p) => p.trim()).filter
               </li>
             ))}
           </ul>
-          <a href="/blog" class="t-label bp-all">All posts</a>
+          <a href="/blog" class="t-label bp-all">All guides</a>
         </nav>
       )
     }

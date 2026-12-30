@@ -5,31 +5,20 @@ import Callout from '@/components/Callout.astro';
 import KeyFacts from '@/components/KeyFacts.astro';
 import { frameworks, codeOf } from '@/data/frameworks';
 import { SECTIONS, SPEC_LABELS, itemCount } from '@/data/types';
-import { SITE, abs } from '@/lib/site';
+import { SITE } from '@/lib/site';
+import { breadcrumbs, orgRef, webPage } from '@/lib/schema';
 import { numberWord, plural } from '@/lib/text';
 
 const totalItems = frameworks.reduce((n, f) => n + itemCount(f), 0);
 const specCount = Object.keys(SPEC_LABELS).length;
 const specWord = numberWord(specCount);
 const countWord = numberWord(frameworks.length);
+const description =
+  'What comply.wiki is, who it is for, where every figure comes from, how to report an error, and what a free compliance reference cannot tell you.';
 
 const jsonLd = [
-  {
-    '@context': 'https://schema.org',
-    '@type': 'AboutPage',
-    name: 'How comply.wiki is maintained',
-    url: abs('/about'),
-    inLanguage: 'en',
-    isPartOf: { '@type': 'WebSite', name: SITE.name, url: SITE.url },
-  },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Index', item: SITE.url },
-      { '@type': 'ListItem', position: 2, name: 'About', item: abs('/about') },
-    ],
-  },
+  webPage('AboutPage', { name: 'About comply.wiki', description, path: '/about' }, { mainEntity: orgRef }),
+  breadcrumbs(['About', '/about']),
 ];
 
 const subject = encodeURIComponent('Correction: ');
@@ -52,8 +41,8 @@ const REVISIONS = [
 ---
 
 <BaseLayout
-  title={`How this is maintained | ${SITE.name}`}
-  description="What comply.wiki is, where every figure comes from, how pages are kept current, how to report an error, and what this site will not tell you."
+  title="About comply.wiki: sources, corrections and limits"
+  description={description}
   path="/about"
   tab="about"
   jsonLd={jsonLd}
@@ -116,8 +105,8 @@ const REVISIONS = [
       <PageSection n={4} heading="What this site collects">
         <div class="prose-qrh measure body">
           <p>
-            Nothing. No accounts, cookies or analytics. Checklist progress stays in your browser. The{' '}
-            <a href="/privacy">privacy page</a> has the details, and what our host receives.
+            Page views, counted without cookies. There are no accounts, and checklist progress stays in your
+            browser. The <a href="/privacy">privacy page</a> has the details.
           </p>
         </div>
       </PageSection>

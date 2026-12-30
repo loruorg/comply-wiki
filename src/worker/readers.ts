@@ -3,11 +3,9 @@
  * Markdown, and for an address without a page a redirect to the page that it means, or status 404
  * with the closest pages.
  */
+import type { Assets } from './index.ts';
 import { copyPath, namedPath, similarPages, type Page, type PageIndex } from './similar.ts';
 
-interface Assets {
-  fetch(request: Request): Promise<Response>;
-}
 
 const SITE = 'https://comply.wiki';
 const COPY = /\.mdx?$/;

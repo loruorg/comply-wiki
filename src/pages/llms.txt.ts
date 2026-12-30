@@ -48,7 +48,7 @@ export const GET: APIRoute = () => {
     '## About the site',
     [
       `- [How it is maintained](${copyUrl('/about')}): sources, limits, corrections.`,
-      `- [Privacy](${copyUrl('/privacy')}): no accounts, cookies or analytics.`,
+      `- [Privacy](${copyUrl('/privacy')}): what the site receives when you visit it, and your rights.`,
       `- [Terms](${copyUrl('/terms')}): what you may do with the content.`,
     ].join('\n'),
     '',

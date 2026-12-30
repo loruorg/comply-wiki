@@ -112,7 +112,8 @@ use `.fig-mono`, `.fig-cond` and `.fig-sans` for text drawn in the SVG.
   progress; below that, a contents bar at the foot of the screen names the
   current section and opens the same list as a sheet. After the checklist,
   **Work this page shares** ranks the five frameworks that cite most of the
-  same crosswalk controls, with bars that grow on first view.
+  same crosswalk controls, with bars that grow on first view. After the sources, **More on** lists every guide on the
+  framework as ruled links.
 - **Compare**: two frameworks side by side with a picker (the pair is kept in
   the URL), two range charts (time to first result, cash in year one on a log
   scale) in which the chosen pair stands out marked A and B, and the whole
@@ -142,7 +143,7 @@ use `.fig-mono`, `.fig-cond` and `.fig-sans` for text drawn in the SVG.
   section-head face, a record row (published, updated, reading time, author),
   then the Markdown body: h2 on an ink rule, square bullets, blockquote on an ink
   bar, tables that scroll inside a shaded region, footnotes as Sources. Then the
-  questions, if the body does not already answer them, a call to the index, and up to three posts that share its tags.
+  questions, if the body does not already answer them, a call to the framework pages the post is about, and up to four related posts (`src/lib/clusters.ts`).
 
 ## Checklists
 
@@ -216,7 +217,8 @@ Figures enlarge into their own margins on phones (`zoom` on `Figure`).
 ## Machine-readable surfaces
 
 A Markdown copy of every page at its address plus `.md`, `/llms.txt`, JSON-LD per
-page (WebSite and ItemList, CollectionPage, TechArticle, BreadcrumbList), a
+page (`src/lib/schema.ts`: one Organization and WebSite, referenced by `@id`, then TechArticle, CollectionPage,
+FAQPage, BreadcrumbList), a
 calendar feed at `/deadlines.ics`, a sitemap with real review dates (pages do
 not show them), and 1200 by 630 share cards
 drawn in the same grammar (`src/lib/og.ts`, fonts instanced at the site's widths).

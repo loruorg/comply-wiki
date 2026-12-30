@@ -1,6 +1,7 @@
 ---
 import '@/styles/global.css';
 import { SITE, abs } from '@/lib/site';
+import { siteGraph } from '@/lib/schema';
 import { copyPath } from '@/worker/similar';
 import { frameworks } from '@/data/frameworks';
 import { SECTIONS, SECTION_ORDER } from '@/data/types';
@@ -114,7 +115,7 @@ const imageAlt = ogImageAlt ?? `${title}, from ${SITE.name}`;
     <link rel="stylesheet" href="/vt.css" />
     <script is:inline set:html={turnScript} />
 
-    {jsonLd && <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />}
+    <script type="application/ld+json" is:inline set:html={JSON.stringify([siteGraph, ...[jsonLd ?? []].flat()])} />
     <slot name="head" />
   </head>
 
@@ -146,6 +147,9 @@ const imageAlt = ogImageAlt ?? `${title}, from ${SITE.name}`;
     </main>
 
     <SiteFooter />
+    <script>
+      import '@/lib/analytics';
+    </script>
   </body>
 </html>
 

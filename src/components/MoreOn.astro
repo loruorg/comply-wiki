@@ -1,0 +1,109 @@
+---
+/**
+ * Everything else the site says about a subject: links set as ruled rows in
+ * two columns, grouped when there is more than one kind.
+ */
+export interface MoreGroup {
+  label: string;
+  links: { href: string; text: string }[];
+}
+
+interface Props {
+  heading: string;
+  groups: MoreGroup[];
+  id?: string;
+}
+
+const { heading, groups, id = 'more' } = Astro.props;
+const shown = groups.filter((g) => g.links.length > 0);
+---
+
+{
+  shown.length > 0 && (
+    <nav class="mo" aria-labelledby={`${id}-h`} data-print="hide">
+      <h2 id={`${id}-h`} class="t-head mo-h">
+        {heading}
+      </h2>
+      {shown.map((g) => (
+        <div class="mo-group">
+          {shown.length > 1 && <h3 class="t-sub mo-k">{g.label}</h3>}
+          <ul class="mo-list">
+            {g.links.map((l) => (
+              <li>
+                <a href={l.href} class="mo-a">
+                  {l.text}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </nav>
+  )
+}
+
+<style>
+  .mo {
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--color-ink);
+  }
+
+  .mo-h {
+    font-size: 1.5rem;
+    color: var(--color-ink);
+  }
+
+  @media (min-width: 640px) {
+    .mo-h {
+      font-size: 1.75rem;
+    }
+  }
+
+  .mo-group {
+    margin-top: 1.25rem;
+  }
+
+  .mo-k {
+    font-size: 1rem;
+    color: var(--color-ink);
+  }
+
+  .mo-list {
+    display: grid;
+    margin-top: 0.4rem;
+  }
+
+  @media (min-width: 640px) {
+    .mo-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 2rem;
+    }
+  }
+
+  .mo-a {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    height: 100%;
+    padding-block: 0.5rem;
+    border-bottom: 1px solid var(--color-rule);
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    color: var(--color-ink-2);
+    text-decoration: underline;
+    text-decoration-color: var(--color-rule-2);
+    text-underline-offset: 0.2em;
+    transition: color 140ms ease-out;
+  }
+
+  .mo-a:active {
+    background: var(--color-sunk);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .mo-a:hover {
+      color: var(--color-ink);
+      text-decoration-color: var(--sec);
+    }
+  }
+</style>
