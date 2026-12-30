@@ -1,0 +1,116 @@
+---
+import GuideLayout from '@/layouts/GuideLayout.astro';
+import LinkRows from '@/components/LinkRows.astro';
+import { TEMPLATES, TEMPLATES_HUB as H, templatePath } from '@/data/templates';
+import { frameworks } from '@/data/frameworks';
+import { itemCount } from '@/data/types';
+import { filesOf } from '@/lib/export';
+import { breadcrumbs, webPage } from '@/lib/schema';
+import { abs } from '@/lib/site';
+
+const rows = TEMPLATES.map((t) => ({ href: templatePath(t), name: t.name, text: t.seo.description }));
+---
+
+<GuideLayout
+  title={H.title}
+  description={H.description}
+  path={H.path}
+  h1={H.name}
+  crumbs={[{ label: 'Templates' }]}
+  jsonLd={[
+    webPage('CollectionPage', H, { hasPart: TEMPLATES.map((t) => ({ '@type': 'DigitalDocument', name: t.h1, url: abs(templatePath(t)) })) }),
+    breadcrumbs(['Templates', H.path]),
+  ]}
+>
+  <Fragment slot="lead">
+    <p>
+      Excel and CSV files that you can work in today: the checklist of each framework, and the records auditors ask to see. No account and
+      no email address.
+    </p>
+  </Fragment>
+
+  <section aria-labelledby="checklists">
+    <h2 id="checklists">Framework checklists</h2>
+    <p class="gd-sub">
+      Each file has every item of the page with its required state and clause, and columns for status, owner, due date and evidence. The
+      Excel version counts progress by section.
+    </p>
+    <table class="tl">
+      <caption class="sr-only">Checklist files by framework</caption>
+      <thead>
+        <tr>
+          <th scope="col" class="t-label">Checklist</th>
+          <th scope="col" class="t-label">Items</th>
+          <th scope="col" class="t-label" colspan="2">Download</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          frameworks.map((f) => (
+            <tr data-sec={f.section}>
+              <th scope="row">
+                <a href={`/${f.slug}`}>{f.designation} checklist</a>
+              </th>
+              <td class="t-data">{itemCount(f)}</td>
+              <td>
+                <a href={filesOf(f.slug).xlsx} aria-label={`${f.designation} checklist, Excel`} download>
+                  Excel
+                </a>
+              </td>
+              <td>
+                <a href={filesOf(f.slug).csv} aria-label={`${f.designation} checklist, CSV`} download>
+                  CSV
+                </a>
+              </td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </section>
+
+  <section aria-labelledby="records">
+    <h2 id="records">Working records</h2>
+    <LinkRows rows={rows} />
+  </section>
+</GuideLayout>
+
+<style>
+  .tl {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 0.9375rem;
+  }
+
+  .tl th,
+  .tl td {
+    padding: 0 0.75rem 0 0;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .tl thead th {
+    padding-bottom: 0.5rem;
+    color: var(--color-ink-3);
+    border-bottom-color: var(--color-ink);
+  }
+
+  .tl tbody th {
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  .tl a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    text-decoration: underline;
+    text-decoration-color: var(--color-rule-2);
+    text-underline-offset: 0.2em;
+  }
+
+  .tl tbody th a {
+    padding-left: 0.6rem;
+    box-shadow: inset 3px 0 0 var(--sec);
+  }
+</style>

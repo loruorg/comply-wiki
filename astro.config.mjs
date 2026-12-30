@@ -37,20 +37,28 @@ function reviewDates() {
 }
 
 /**
- * Dates of the pages written in src/data: each entry of these files has a slug
- * and the date its text last changed. A comparison also shows the facts of its
+ * Dates of the pages written in src/data: each entry of these files has the
+ * date its text last changed, and a hub is as current as its newest entry. A comparison also shows the facts of its
  * two frameworks, so it is as current as the newest of the three.
  */
 function guideDates(frameworkDates) {
-  const FILES = { comparisons: '/compare' };
+  const source = (file) => readFileSync(fileURLToPath(new URL(`./src/data/${file}.ts`, import.meta.url)), 'utf8');
   const pages = new Map();
-  for (const [file, prefix] of Object.entries(FILES)) {
-    const src = readFileSync(fileURLToPath(new URL(`./src/data/${file}.ts`, import.meta.url)), 'utf8');
-    for (const [, slug, updated] of src.matchAll(/^ {4}slug: '([^']+)',\n {4}updated: '(\d{4}-\d{2}-\d{2})',/gm)) {
+  const latest = (days) => days.filter(Boolean).sort().at(-1);
+  for (const [file, prefix] of Object.entries({ comparisons: '/compare', situations: '/situations', templates: '/templates' })) {
+    const group = [];
+    for (const [, slug, updated] of source(file).matchAll(/^ {4}slug: '([^']+)',\n {4}updated: '(\d{4}-\d{2}-\d{2})',/gm)) {
       const shown = file === 'comparisons' ? slug.split('-vs-').map((s) => frameworkDates.get(`/${s}`)) : [];
-      pages.set(`${prefix}/${slug}`, [updated, ...shown].filter(Boolean).sort().at(-1));
+      pages.set(`${prefix}/${slug}`, latest([updated, ...shown]));
+      group.push(updated);
     }
+    if (prefix !== '/compare') pages.set(prefix, latest(group));
   }
+  const tools = [...source('tools').matchAll(/path: '([^']+)',[\s\S]*?updated: '(\d{4}-\d{2}-\d{2})'/g)];
+  for (const [, path, updated] of tools) pages.set(path, updated);
+  pages.set('/tools', latest(tools.map((t) => t[2])));
+  pages.set('/glossary', /GLOSSARY_UPDATED = '([^']+)'/.exec(source('glossary'))?.[1]);
+  pages.set('/research/shared-controls', /updated: '([^']+)'/.exec(source('research'))?.[1]);
   return pages;
 }
 

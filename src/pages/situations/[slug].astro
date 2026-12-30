@@ -1,0 +1,210 @@
+---
+import GuideLayout from '@/layouts/GuideLayout.astro';
+import { SITUATIONS, SITUATIONS_HUB as H, situationPath, type Situation } from '@/data/situations';
+import { CONTROLS } from '@/data/crosswalk';
+import { specValue } from '@/lib/ranges';
+import { article, breadcrumbs } from '@/lib/schema';
+import { compareLinks, frameworkOf, guideLinks } from '@/lib/clusters';
+
+export function getStaticPaths() {
+  return SITUATIONS.map((s) => ({ params: { slug: s.slug }, props: { s } }));
+}
+
+interface Props {
+  s: Situation;
+}
+
+const { s } = Astro.props;
+const path = situationPath(s);
+const stack = s.stack.map((x) => ({ ...x, f: frameworkOf(x.slug) }));
+const slugs = s.stack.map((x) => x.slug);
+const shared = CONTROLS.filter((c) => c.maps.filter((m) => slugs.includes(m.slug)).length > 1).length;
+
+const comparisons = await compareLinks(slugs);
+const names = stack.map((x) => x.f.designation);
+const both = comparisons.filter((l) => names.filter((n) => l.text.includes(n)).length > 1);
+const more = {
+  heading: 'Where to go next',
+  groups: [
+    { label: 'The full pages', links: stack.map(({ f }) => ({ href: `/${f.slug}`, text: `${f.designation} checklist and requirements` })) },
+    { label: 'Comparisons', links: both.slice(0, 6) },
+    { label: 'Guides', links: (await guideLinks([slugs[0]!])).slice(0, 6) },
+    { label: 'Other situations', links: SITUATIONS.filter((x) => x.slug !== s.slug).map((x) => ({ href: situationPath(x), text: x.name })) },
+  ],
+};
+---
+
+<GuideLayout
+  title={s.seo.title}
+  description={s.seo.description}
+  path={path}
+  h1={s.h1}
+  crumbs={[{ label: 'Situations', href: H.path }, { label: s.name }]}
+  jsonLd={[
+    article(
+      { headline: s.h1, description: s.seo.description, path },
+      { about: stack.map(({ f }) => ({ '@type': 'Thing', name: f.designation, alternateName: f.fullName })) },
+    ),
+    breadcrumbs(['Situations', H.path], [s.name, path]),
+  ]}
+  faq={s.faq}
+  more={more}
+>
+  <Fragment slot="lead">
+    {s.answer.map((p) => <p set:html={p} />)}
+  </Fragment>
+
+  <section aria-labelledby="stack">
+    <h2 id="stack">What it brings</h2>
+    <ol class="st">
+      {
+        stack.map((x) => (
+          <li class="st-row" data-sec={x.f.section}>
+            <div class="st-head">
+              <h3 class="st-n">
+                <a href={`/${x.f.slug}`}>{x.f.designation}</a>
+              </h3>
+              <p class="t-label st-when">{x.when}</p>
+            </div>
+            <div>
+              <p class="st-why">{x.why}</p>
+              <p class="st-fig">
+                First result in {specValue(x.f, 'timeToFirst').replace(/^Days/, 'days')}. External cost {specValue(x.f, 'externalCost')} in year one.
+              </p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+    {
+      shared > 0 && (
+        <p class="st-shared">
+          {shared} controls count for two or more of these. <a href={`/crosswalk?f=${slugs.join(',')}`}>See them in the crosswalk</a>, or
+          add up the cost in <a href={`/tools/compliance-cost-calculator?f=${slugs.join(',')}`}>the calculator</a>.
+        </p>
+      )
+    }
+  </section>
+
+  <section aria-labelledby="asks">
+    <h2 id="asks">What arrives in your inbox</h2>
+    <ul class="gd-list">
+      {s.asks.map((x) => <li>{x}</li>)}
+    </ul>
+  </section>
+
+  <section aria-labelledby="steps">
+    <h2 id="steps">What to do, in order</h2>
+    <ol class="sp">
+      {
+        s.steps.map((x, i) => (
+          <li class="sp-row">
+            <span class="sp-n" aria-hidden="true">
+              {i + 1}
+            </span>
+            <div>
+              <h3>{x.heading}</h3>
+              <p set:html={x.body} />
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section aria-labelledby="traps">
+    <h2 id="traps">What goes wrong</h2>
+    {
+      s.traps.map((x) => (
+        <div class="tr">
+          <h3>{x.heading}</h3>
+          <p set:html={x.body} />
+        </div>
+      ))
+    }
+  </section>
+</GuideLayout>
+
+<style>
+  .st {
+    border-top: 1.5px solid var(--color-ink);
+  }
+
+  .st-row {
+    display: grid;
+    gap: 0.4rem 2rem;
+    padding: 0.95rem 0 1rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  @media (min-width: 720px) {
+    .st-row {
+      grid-template-columns: 14rem minmax(0, 1fr);
+    }
+  }
+
+  .st-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  @media (min-width: 720px) {
+    .st-head {
+      display: block;
+    }
+  }
+
+  .st-n a {
+    padding-left: 0.6rem;
+    border-left: 3px solid var(--sec);
+    text-decoration: underline;
+    text-decoration-color: var(--color-rule-2);
+    text-underline-offset: 0.2em;
+  }
+
+  .st-when {
+    margin-top: 0.4rem;
+    color: var(--color-ink-3);
+  }
+
+  .st-why {
+    color: var(--color-ink);
+  }
+
+  .st-fig {
+    font-size: 0.9375rem;
+    color: var(--color-ink-3);
+  }
+
+  .st-row .st-fig {
+    margin-top: 0.2rem;
+  }
+
+  .st-shared {
+    margin-top: 1rem;
+  }
+
+  .sp-row {
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    gap: 0.75rem;
+    padding: 1rem 0 1.1rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .sp-n {
+    font-stretch: 62%;
+    font-weight: 780;
+    font-size: 1.875rem;
+    line-height: 0.9;
+    color: var(--color-ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tr {
+    padding: 1rem 0 1.1rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+</style>

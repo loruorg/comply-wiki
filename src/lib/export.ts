@@ -123,4 +123,5 @@ export function checklistRows(f: Framework): string[][] {
 
 const cell = (v: string) => (/[",\r\n]/.test(v) ? `"${v.replaceAll('"', '""')}"` : v);
 /** RFC 4180, with the byte order mark that makes Excel read UTF-8. */
-export const checklistCsv = (f: Framework) => `\uFEFF${[[...COLUMNS], ...checklistRows(f)].map((r) => r.map(cell).join(',')).join('\r\n')}\r\n`;
+export const toCsv = (rows: string[][]) => `\uFEFF${rows.map((r) => r.map(cell).join(',')).join('\r\n')}\r\n`;
+export const checklistCsv = (f: Framework) => toCsv([[...COLUMNS], ...checklistRows(f)]);
