@@ -7,6 +7,7 @@ lead: Your assistant reads the checklists, the clauses and the dates from comply
 summary: An MCP server that gives your AI assistant every checklist, clause and date. Ask it what applies to you, or let it check a repository.
 order: 1
 updated: 2026-12-30
+repo: https://github.com/loruorg/comply-wiki-agent-plugin
 ---
 
 The address of the MCP server is `https://comply.wiki/mcp`. It needs no key and can only read.
@@ -23,6 +24,13 @@ Open Customize, then Connectors. Choose Add, then Add custom connector. Paste `h
 claude mcp add --transport http comply-wiki https://comply.wiki/mcp
 ```
 
+Or install the plugin. It has the server and a skill that checks a repository against a checklist:
+
+```sh
+claude plugin marketplace add loruorg/comply-wiki-agent-plugin
+claude plugin install comply-wiki@comply-wiki
+```
+
 ### ChatGPT
 
 On the web, open Plugins, choose the plus button, then Add custom MCP server. Paste `https://comply.wiki/mcp` and choose No authentication.
@@ -31,6 +39,13 @@ On the web, open Plugins, choose the plus button, then Add custom MCP server. Pa
 
 ```sh
 codex mcp add comply-wiki --url https://comply.wiki/mcp
+```
+
+The plugin with the skill:
+
+```sh
+codex plugin marketplace add loruorg/comply-wiki-agent-plugin
+codex plugin add comply-wiki@comply-wiki
 ```
 
 ### Cursor
