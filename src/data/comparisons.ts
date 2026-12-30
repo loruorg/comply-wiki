@@ -14,6 +14,8 @@ export interface Comparison {
   a: string;
   b: string;
   slug: string;
+  /** Date of the last change to the text, YYYY-MM-DD. Feeds the sitemap only. */
+  updated: string;
   h1: string;
   seo: { title: string; description: string };
   /** The answer, before anything else. */
@@ -46,6 +48,7 @@ export const COMPARISONS: Comparison[] = [
     a: 'soc-2',
     b: 'iso-27001',
     slug: 'soc-2-vs-iso-27001',
+    updated: '2026-12-30',
     h1: 'SOC 2 vs ISO 27001',
     seo: {
       title: 'SOC 2 vs ISO 27001: differences, cost and which first',
@@ -116,6 +119,7 @@ export const COMPARISONS: Comparison[] = [
     a: 'gdpr',
     b: 'ccpa',
     slug: 'gdpr-vs-ccpa',
+    updated: '2026-12-30',
     h1: 'GDPR vs CCPA',
     seo: {
       title: 'GDPR vs CCPA: who each binds and what differs',
@@ -192,6 +196,7 @@ export const COMPARISONS: Comparison[] = [
     a: 'gdpr',
     b: 'hipaa',
     slug: 'gdpr-vs-hipaa',
+    updated: '2026-12-30',
     h1: 'GDPR vs HIPAA',
     seo: {
       title: 'GDPR vs HIPAA: differences for a SaaS company',
@@ -262,6 +267,7 @@ export const COMPARISONS: Comparison[] = [
     a: 'eu-ai-act',
     b: 'gdpr',
     slug: 'eu-ai-act-vs-gdpr',
+    updated: '2026-12-30',
     h1: 'EU AI Act vs GDPR',
     seo: {
       title: 'EU AI Act vs GDPR: what each asks of a SaaS company',
@@ -332,6 +338,7 @@ export const COMPARISONS: Comparison[] = [
     a: 'hipaa',
     b: 'hitrust',
     slug: 'hipaa-vs-hitrust',
+    updated: '2026-12-30',
     h1: 'HIPAA vs HITRUST',
     seo: {
       title: 'HIPAA vs HITRUST: the law and the certificate',
@@ -400,6 +407,7 @@ export const COMPARISONS: Comparison[] = [
     a: 'soc-2',
     b: 'pci-dss',
     slug: 'soc-2-vs-pci-dss',
+    updated: '2026-12-30',
     h1: 'SOC 2 vs PCI DSS',
     seo: {
       title: 'SOC 2 vs PCI DSS: do you need both?',
@@ -465,6 +473,7 @@ export const COMPARISONS: Comparison[] = [
     a: 'soc-2',
     b: 'gdpr',
     slug: 'soc-2-vs-gdpr',
+    updated: '2026-12-30',
     h1: 'SOC 2 vs GDPR',
     seo: {
       title: 'SOC 2 vs GDPR: does one cover the other?',
@@ -528,6 +537,7 @@ export const COMPARISONS: Comparison[] = [
     a: 'soc-2',
     b: 'nist-csf',
     slug: 'soc-2-vs-nist-csf',
+    updated: '2026-12-30',
     h1: 'SOC 2 vs NIST CSF 2.0',
     seo: {
       title: 'SOC 2 vs NIST CSF 2.0: report or framework?',
@@ -592,6 +602,7 @@ export const COMPARISONS: Comparison[] = [
     a: 'soc-2',
     b: 'fedramp',
     slug: 'soc-2-vs-fedramp',
+    updated: '2026-12-30',
     h1: 'SOC 2 vs FedRAMP',
     seo: {
       title: 'SOC 2 vs FedRAMP: what changes for federal buyers',
@@ -654,6 +665,7 @@ export const COMPARISONS: Comparison[] = [
     a: 'iso-27001',
     b: 'pci-dss',
     slug: 'iso-27001-vs-pci-dss',
+    updated: '2026-12-30',
     h1: 'ISO 27001 vs PCI DSS',
     seo: {
       title: 'ISO 27001 vs PCI DSS: overlap and differences',
@@ -716,6 +728,7 @@ export const COMPARISONS: Comparison[] = [
     a: 'iso-27701',
     b: 'gdpr',
     slug: 'iso-27701-vs-gdpr',
+    updated: '2026-12-30',
     h1: 'ISO 27701 vs GDPR',
     seo: {
       title: 'ISO 27701 vs GDPR: what the certificate proves',
@@ -779,6 +792,7 @@ export const COMPARISONS: Comparison[] = [
     a: 'dora',
     b: 'iso-27001',
     slug: 'dora-vs-iso-27001',
+    updated: '2026-12-30',
     h1: 'DORA vs ISO 27001',
     seo: {
       title: 'DORA vs ISO 27001: what a certificate leaves open',
