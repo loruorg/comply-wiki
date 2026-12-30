@@ -10,8 +10,9 @@
  */
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const DIST = new URL('../dist/', import.meta.url).pathname;
+const DIST = fileURLToPath(new URL('../dist/', import.meta.url));
 const SITE = 'https://comply.wiki';
 const fail = [];
 const warn = [];
@@ -28,7 +29,7 @@ walk(DIST);
 
 const html = files.filter((f) => f.endsWith('.html'));
 const routeOf = (file) => {
-  const r = '/' + relative(DIST, file).replace(/\.html$/, '');
+  const r = '/' + relative(DIST, file).replaceAll('\\', '/').replace(/\.html$/, '');
   return r === '/index' ? '/' : r;
 };
 const pages = new Map(html.map((f) => [routeOf(f), readFileSync(f, 'utf8')]));

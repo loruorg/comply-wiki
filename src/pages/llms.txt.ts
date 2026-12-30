@@ -36,8 +36,14 @@ export const GET: APIRoute = () => {
     [
       `- [Compare](${copyUrl('/compare')}): the nine facts of all ${frameworks.length} frameworks in tables.`,
       `- [Crosswalk](${copyUrl('/crosswalk')}): ${CONTROLS.length} controls that several frameworks ask for, with the clause each one cites.`,
-      `- [Dates](${copyUrl('/deadlines')}): each date from the framework pages. Calendar feed: ${abs('/deadlines.ics')}`,
+      `- [Dates](${copyUrl('/deadlines')}): each date from the framework pages.`,
       `- [Blog](${copyUrl('/blog')}): all articles, each on one question.`,
+    ].join('\n'),
+    '## Data files',
+    [
+      `- JSON: ${abs('/api/frameworks.json')} lists the frameworks with the addresses of their files. One framework with its checklist: ${abs(`/api/${example.slug}.json`)}. Shared controls: ${abs('/api/crosswalk.json')}. Dates: ${abs('/api/deadlines.json')}. No key.`,
+      `- Checklists to work in, with columns for status, owner and evidence: ${abs(`/${example.slug}-checklist.csv`)} or .xlsx.`,
+      `- Calendar feed of one framework: ${abs(`/${example.slug}.ics`)}. All dates: ${abs('/deadlines.ics')}`,
     ].join('\n'),
     '## About the site',
     [

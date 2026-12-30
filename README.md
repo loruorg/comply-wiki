@@ -80,6 +80,20 @@ pages on a 404.
 
 The key facts are in `src/data/facts.ts`. `check-dist` fails when the copy in this file differs.
 
+## Data files
+
+`src/lib/export.ts` writes the registry as static files. The integrations read
+them: add fields, never rename or remove one.
+
+| File | What it has |
+| --- | --- |
+| `/api/frameworks.json` | Every framework, with the addresses of its files |
+| `/api/<slug>.json` | One framework: facts, dates, schedule, checklist, sources |
+| `/api/crosswalk.json` | The shared controls and the clause each framework cites |
+| `/api/deadlines.json` | Every date in the book |
+| `/<slug>-checklist.xlsx`, `/<slug>-checklist.csv` | The checklist to work in, with status, owner and evidence columns |
+| `/<slug>.ics`, `/deadlines.ics` | The dates as calendar feeds |
+
 ## Content rules
 
 - Every substantive claim traces to a primary source: the statute, the standards

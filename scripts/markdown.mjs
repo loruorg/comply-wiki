@@ -165,8 +165,9 @@ function converter(page, copies) {
         return [list(node)].filter(Boolean);
       case 'dl':
         return [terms(node)].filter(Boolean);
+      case 'aside':
       case 'blockquote':
-        return [blocks(node.children ?? []).join('\n\n').replace(/^/gm, '> ')];
+        return [blocks(node.children ?? []).join('\n\n').replace(/^/gm, '> ').replace(/ +$/gm, '')];
       default:
         return blocks(node.children ?? []);
     }
@@ -221,6 +222,7 @@ export function markdownCopies() {
       'astro:build:done': ({ dir }) => {
         const out = fileURLToPath(dir);
         const pages = readdirSync(out, { recursive: true })
+          .map((file) => file.replaceAll('\\', '/'))
           .filter((file) => file.endsWith('.html'))
           .sort()
           .map((file) => ({ path: file === 'index.html' ? '/' : `/${file.slice(0, -'.html'.length)}`, html: readFileSync(join(out, file), 'utf8') }))

@@ -1,4 +1,5 @@
 import { CONTROLS } from './crosswalk';
+import { QUESTIONS } from './finder';
 import { frameworks } from './frameworks';
 import { SPEC_LABELS } from './types';
 import { numberWord } from '@/lib/text';
@@ -25,7 +26,7 @@ export const FAQ: Question[] = [
     answer: 'Founders, engineering leads and first security hires at SaaS companies whose customer has asked for a SOC 2 report, an ISO certificate, a BAA or a DPA. Costs and times are ranges for a company of about twenty people that starts near zero.',
   },
   { question: 'Which frameworks does it cover?', answer: `${names.slice(0, -1).join(', ')} and ${names.at(-1)}.`, link: { href: '#index-h', label: 'See the index' } },
-  { question: 'How do I find out which frameworks bind my company?', answer: 'Tick what is true of your company at the top of this page. The index then marks the frameworks that follow, and says whether a law, a card brand or a buyer asks for each.' },
+  { question: 'How do I find out which frameworks bind my company?', answer: `The index has ${numberWord(QUESTIONS.length)} statements about a company. Tick what is true of yours, and it marks the frameworks that follow and says whether a law, a card brand or a buyer asks for each.` },
   { question: 'What does it cost?', answer: 'Nothing. There is no paid plan, no account and no email form, and the full checklists are on the pages.' },
   { question: 'How do I use a checklist?', answer: 'Each item names a thing that must exist and the state it must be in. Tick an item when it is in that state. Your browser keeps the progress, so another device shows the list unticked.', link: { href: '/soc-2#checklist', label: 'Open the SOC 2 checklist' } },
   { question: 'Can I compare two frameworks?', answer: `Yes. Choose any two and see the same ${facts} facts side by side, among them the time to a first result and the cost in the first year.`, link: { href: '/compare', label: 'Compare frameworks' } },

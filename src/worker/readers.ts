@@ -35,7 +35,10 @@ const REDIRECTS = new Map<string, string>(
       ['/blog/rss.xml', ['/rss', '/rss.xml', '/feed', '/feed.xml', '/atom.xml', '/blog/rss', '/blog/feed', '/blog/feed.xml']],
       ['/sitemap-index.xml', ['/sitemap.xml', '/sitemap_index.xml', '/sitemap.txt', '/sitemap']],
       // llms.txt says which of these exist.
-      ['/llms.txt', ['/llm.txt', '/llms-full.txt', '/llms', '/ai.txt', '/agents', '/agents.md', '/skill.md', '/.well-known/llms.txt', '/docs/llms.txt', '/api', '/docs/api', '/openapi.json', '/mcp', '/cli', '/sdk']],
+      ['/llms.txt', ['/llm.txt', '/llms-full.txt', '/llms', '/ai.txt', '/agents', '/agents.md', '/skill.md', '/.well-known/llms.txt', '/docs/llms.txt', '/docs/api', '/openapi.json', '/mcp', '/cli', '/sdk']],
+      ['/api/frameworks.json', ['/api', '/api/frameworks', '/frameworks.json']],
+      ['/api/deadlines.json', ['/api/deadlines', '/deadlines.json']],
+      ['/api/crosswalk.json', ['/api/crosswalk', '/crosswalk.json']],
     ] satisfies [string, string[]][]
   ).flatMap(([to, from]) => from.map((path): [string, string] => [path, to])),
 );
@@ -136,8 +139,6 @@ export async function forReader(request: Request, file: Response, assets: Assets
   if (request.method !== 'GET' && request.method !== 'HEAD') return file;
   const url = new URL(request.url);
   if (file.status === 404) return missingPage(request, url, file, assets);
-  // The static files answer /about/ and /about.html with a temporary redirect to the one address.
-  if (file.status === 307) return new Response(null, { status: 308, headers: file.headers });
   if (!file.ok) return file;
   if (url.pathname.endsWith('.md')) return asCopy(file, url.pathname === '/index.md' ? '/' : url.pathname.slice(0, -'.md'.length));
   if (!file.headers.get('content-type')?.startsWith('text/html')) return file;

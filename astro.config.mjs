@@ -136,6 +136,12 @@ function headerRules(csp, blogCsp) {
     // Blog posts may show pictures from another host and the one video embed
     // posts carry. The rule detaches the site-wide policy and sets its own.
     { pattern: '/blog/*', detach: ['Content-Security-Policy'], headers: { 'Content-Security-Policy': blogCsp } },
+    // The data files are for other programs too, in a browser included.
+    {
+      pattern: '/api/*',
+      detach: ['Cross-Origin-Resource-Policy'],
+      headers: { 'Access-Control-Allow-Origin': '*', 'Cross-Origin-Resource-Policy': 'cross-origin' },
+    },
     // Content-hashed by the build: safe to keep for a year.
     { pattern: '/_astro/*', headers: { 'Cache-Control': 'public, max-age=31536000, immutable' } },
     { pattern: '/fonts/*', headers: { 'Cache-Control': 'public, max-age=2592000' } },
