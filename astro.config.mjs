@@ -110,9 +110,14 @@ const blogBody = {
     },
     {
       // A whole paragraph in bold is plain text. A short bold line is a label and stays.
+      // The "Facts checked on" line goes: pages do not show the date of a review.
       filter: ['p'],
-      visit: (node) => {
+      visit: (node, ctx) => {
         const [only, ...rest] = node.children;
+        if (rest.length === 0 && /^Facts checked on .+ against \d+ sources?\.$/.test(only?.value ?? '')) {
+          ctx.removeNode(node);
+          return undefined;
+        }
         const length = (n) => n.value?.length ?? (n.children ?? []).reduce((sum, c) => sum + length(c), 0);
         return rest.length === 0 && only?.tagName === 'strong' && length(only) > 80 ? { ...node, children: only.children } : undefined;
       },
