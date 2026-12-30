@@ -181,8 +181,8 @@ const paragraphs = (s: string) => s.split(/\n\s*\n/).map((p) => p.trim()).filter
                 {on.length === 1 ? `Work the whole ${on[0]!.designation} checklist` : 'Work the whole checklists'}
               </p>
               <p class="bp-cta-t">
-                {on.map((f) => `${itemCount(f)} items for ${f.designation}`).join(', ')}, each with the clause behind it, plus what it
-                costs and what gets flagged. Free, no account.
+                {on.map((f) => `${itemCount(f)} items for ${f.designation}`).join(', ')}, plus the costs, what gets flagged and the
+                primary sources. Free, no account.
               </p>
               <p class="bp-cta-links">
                 {on.map((f, i) => (
