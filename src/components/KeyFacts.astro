@@ -1,0 +1,43 @@
+---
+/** The key facts (src/data/facts.ts), on the index and on /about. */
+import { KEY_FACTS } from '@/data/facts';
+---
+
+<dl class="kf">
+  {
+    KEY_FACTS.map(({ label, text }) => (
+      <div class="kf-row">
+        <dt>{label}</dt>
+        <dd>{text}</dd>
+      </div>
+    ))
+  }
+</dl>
+
+<style>
+  .kf {
+    display: grid;
+    gap: 0.9rem;
+    max-width: 44rem;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+  }
+
+  .kf dt {
+    font-stretch: 92%;
+    font-weight: 650;
+    color: var(--color-ink);
+  }
+
+  .kf dd {
+    color: var(--color-ink-2);
+  }
+
+  @media (min-width: 640px) {
+    .kf-row {
+      display: grid;
+      grid-template-columns: 10rem minmax(0, 1fr);
+      gap: 1.5rem;
+    }
+  }
+</style>

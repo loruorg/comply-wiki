@@ -10,7 +10,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro sync && tsrs --noEmit --runExternalCode",
-    "test": "node scripts/worker-test.mjs",
+    "test": "node scripts/worker-test.mjs && node --test \"src/**/*.test.ts\"",
     "deploy": "npm run build && npx wrangler@4.149.0 deploy"
   },
   "dependencies": {
@@ -31,7 +31,8 @@
     "@resvg/resvg-js": "^2.6.2",
     "playwright": "^1.64.1",
     "satori": "^0.62.0",
-    "tsrs": "0.18.0-ts7.1.0-dev.20260929"
+    "tsrs": "0.18.0-ts7.1.0-dev.20260929",
+    "ultrahtml": "^1.7.0"
   },
   "overrides": {
     "satori": {

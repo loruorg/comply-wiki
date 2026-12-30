@@ -97,7 +97,7 @@ const paragraphs = (s: string) => s.split(/\n\s*\n/).map((p) => p.trim()).filter
   <div class="bp">
     <article class="bp-art">
       <header class="bp-head">
-        <p class="t-code bp-kicker">
+        <p class="t-code bp-kicker" data-no-copy>
           <a href="/blog">Blog</a>
           <span aria-hidden="true">·</span>
           <time datetime={published}>{stampDate(published)}</time>
@@ -134,7 +134,7 @@ const paragraphs = (s: string) => s.split(/\n\s*\n/).map((p) => p.trim()).filter
         </dl>
         {
           d.tags.length > 0 && (
-            <ul class="bp-tags" aria-label="Tags">
+            <ul class="bp-tags" aria-label="Tags" data-no-copy>
               {d.tags.map((t) => (
                 <li class="t-label">{t}</li>
               ))}
@@ -173,7 +173,7 @@ const paragraphs = (s: string) => s.split(/\n\s*\n/).map((p) => p.trim()).filter
         )
       }
 
-      <aside class="bp-cta" aria-labelledby="bp-cta-h">
+      <aside class="bp-cta" aria-labelledby="bp-cta-h" data-no-copy>
         {
           on.length > 0 ? (
             <>

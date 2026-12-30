@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { markdownCopies } from './scripts/markdown.mjs';
 
 const SITE = 'https://comply.wiki';
 
@@ -213,6 +214,7 @@ export default defineConfig({
       },
     }),
     securityHeaders(),
+    markdownCopies(),
   ],
   markdown: {
     syntaxHighlight: false,

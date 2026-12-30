@@ -1,6 +1,21 @@
-import { SECTIONS, SPEC_LABELS, itemCount, type Framework, type Procedure } from '@/data/types';
-import { SITE } from './site';
+import { CONTROLS, FAMILY_LABEL, type Family } from '@/data/crosswalk';
+import { KEY_FACTS } from '@/data/facts';
+import { FAQ } from '@/data/faq';
+import { HOW_TAG, QUESTIONS } from '@/data/finder';
+import { bySlug, frameworks, inSection } from '@/data/frameworks';
+import { SECTIONS, SECTION_ORDER, SPEC_LABELS, itemCount, type Framework, type Procedure, type SectionKey, type SpecKey } from '@/data/types';
+import { copyPath } from '@/worker/similar';
+import { isoDay, postPath, summary, type Post } from './blog';
+import { specValue } from './ranges';
+import { SITE, abs } from './site';
 import { layout, span } from './schedule';
+import { BOOK_DATES } from './timeline';
+
+/** The address of a page's Markdown copy. A path to a file stays as it is. */
+export const copyUrl = (path: string): string => {
+  const [, page = '', hash = ''] = /^([^#]*)(.*)$/.exec(path) ?? [];
+  return abs(page.includes('.') ? path : copyPath(page) + hash);
+};
 
 /**
  * The authored prose fields carry a deliberately tiny HTML vocabulary: strong,
@@ -11,7 +26,7 @@ import { layout, span } from './schedule';
  */
 export function htmlToMarkdown(html: string): string {
   return html
-    .replace(/<a\s+href="([^"]*)"[^>]*>(.*?)<\/a>/gis, '[$2]($1)')
+    .replace(/<a\s+href="([^"]*)"[^>]*>(.*?)<\/a>/gis, (_, href: string, text: string) => `[${text}](${href.startsWith('/') ? copyUrl(href) : href})`)
     .replace(/<(strong|b)>(.*?)<\/\1>/gis, '**$2**')
     .replace(/<(em|i)>(.*?)<\/\1>/gis, '_$2_')
     .replace(/<code>(.*?)<\/code>/gis, '`$1`')
@@ -53,7 +68,7 @@ export function frameworkToMarkdown(f: Framework): string {
   if (f.aka?.length) l.push(`Also called: ${f.aka.join(', ')}.`, '');
   l.push(
     `Source: ${url}`,
-    `Section: ${SECTIONS[f.section].label}`,
+    `Section: [${SECTIONS[f.section].label}](${copyUrl(SECTIONS[f.section].slug)})`,
     `Checklist items: ${itemCount(f)}`,
     '',
     '---',
@@ -130,11 +145,117 @@ export function frameworkToMarkdown(f: Framework): string {
     '',
     `Every figure above traces to those sources. This is a reference, not legal advice: whether a framework binds you turns on facts about your company that a page cannot know.`,
     '',
-    `From ${SITE.name}. Free and ungated.`,
+    `More from ${SITE.name}, free: [all frameworks compared](${copyUrl('/compare')}), [controls that several frameworks share](${copyUrl('/crosswalk')}), [dates ahead](${copyUrl('/deadlines')}), [every page](${abs('/llms.txt')}).`,
     '',
   );
 
   return l.join('\n');
+}
+
+const table = (rows: string[][]): string => {
+  const print = (row: string[]) => `| ${row.map((cell) => cell.replaceAll('|', '\\|')).join(' | ')} |`;
+  const [head = [], ...body] = rows;
+  return [print(head), `|${' --- |'.repeat(head.length)}`, ...body.map(print)].join('\n');
+};
+const document = (title: string, path: string, ...parts: string[]): string => `${[`# ${title}`, `Source: ${abs(path)}`, ...parts].join('\n\n')}\n`;
+const link = (f: Framework): string => `[${f.designation}](${copyUrl(`/${f.slug}`)})`;
+const frameworkRow = (f: Framework): string => `- ${link(f)}: ${f.condition} ${itemCount(f)} checklist items.`;
+
+export const keyFactsToMarkdown = (): string => KEY_FACTS.map(({ label, text }) => `- ${label}: ${text}`).join('\n');
+
+export function indexToMarkdown(): string {
+  return document(
+    `${SITE.name}: ${SITE.title.charAt(0).toLowerCase()}${SITE.title.slice(1)}`,
+    '/',
+    '## Key facts',
+    keyFactsToMarkdown(),
+    '## Which frameworks are yours',
+    table([['If this is true of your company', 'Read'], ...QUESTIONS.map((q) => [q.text, q.finds.map(({ slug, how }) => `${link(bySlug.get(slug)!)} (${HOW_TAG[how].toLowerCase()})`).join(', ')])]),
+    ...SECTION_ORDER.flatMap((key) => [`## ${SECTIONS[key].label}`, SECTIONS[key].gloss, inSection(key).map(frameworkRow).join('\n')]),
+    '## Other pages',
+    [
+      `- [Compare](${copyUrl('/compare')}): the same facts for every framework, in one table.`,
+      `- [Crosswalk](${copyUrl('/crosswalk')}): ${CONTROLS.length} controls that several frameworks ask for, with the clause each one cites.`,
+      `- [Dates ahead](${copyUrl('/deadlines')}): the dates from all framework pages.`,
+      `- [Blog](${copyUrl('/blog')}): articles on single questions.`,
+      `- [How this is maintained](${copyUrl('/about')}): sources, limits and corrections.`,
+    ].join('\n'),
+    '## Questions',
+    ...FAQ.flatMap((q) => [`### ${q.question}`, q.answer + (q.link && !q.link.href.startsWith('#') ? ` [${q.link.label}](${copyUrl(q.link.href)}).` : '')]),
+  );
+}
+
+export function sectionToMarkdown(key: SectionKey): string {
+  const s = SECTIONS[key];
+  return document(
+    s.title,
+    s.slug,
+    s.blurb,
+    inSection(key).map(frameworkRow).join('\n'),
+    '## Compared',
+    factsTable(inSection(key)),
+    '## The other sections',
+    SECTION_ORDER.filter((k) => k !== key).map((k) => `- [${SECTIONS[k].label}](${copyUrl(SECTIONS[k].slug)}): ${SECTIONS[k].gloss}`).join('\n'),
+  );
+}
+
+/** One row for each fact and one column for each framework: a row stays short enough to read. */
+function factsTable(list: Framework[]): string {
+  const keys = Object.keys(SPEC_LABELS) as SpecKey[];
+  return table([['Fact', ...list.map(link)], ...keys.map((key) => [SPEC_LABELS[key], ...list.map((f) => specValue(f, key))])]);
+}
+
+export function compareToMarkdown(): string {
+  return document(
+    `All ${frameworks.length} frameworks compared`,
+    '/compare',
+    'Costs and times are ranges for about twenty people starting near zero. A second framework costs less, because the evidence you already collect counts toward both. The notes on each fact are on the page of the framework.',
+    ...SECTION_ORDER.flatMap((key) => [`## ${SECTIONS[key].label}`, factsTable(inSection(key))]),
+  );
+}
+
+export function crosswalkToMarkdown(): string {
+  const itemOf = (slug: string, id: string | undefined): string => {
+    const f = bySlug.get(slug)!;
+    const item = [...f.procedures, ...(f.nonNormal ?? [])].flatMap((p) => p.items).find((i) => i.id === id);
+    return item ? `: ${item.item}` : '';
+  };
+  return document(
+    `Crosswalk: ${CONTROLS.length} shared controls`,
+    '/crosswalk',
+    "Each control is work that more than one framework asks for. Under it are the frameworks, the clause that each one cites, and the item on that framework's checklist that carries it. A framework that is not listed does not require the control in its own text, but an auditor can still ask for it.",
+    ...(Object.keys(FAMILY_LABEL) as Family[]).flatMap((family) => [
+      `## ${FAMILY_LABEL[family]}`,
+      ...CONTROLS.filter((c) => c.family === family).flatMap((c) => [
+        `### ${c.label}`,
+        c.gloss,
+        c.maps.map((m) => `- ${link(bySlug.get(m.slug)!)} \`${m.cite}\`${itemOf(m.slug, m.item)}`).join('\n'),
+      ]),
+    ]),
+    'Check the primary source on each framework page before you rely on a mapping in an audit.',
+  );
+}
+
+/** All posts in one list: the HTML index has them on several pages. */
+export function blogToMarkdown(posts: Post[]): string {
+  return document(
+    'Blog',
+    '/blog',
+    `${posts.length} articles on the compliance work SaaS companies get asked for, newest first.`,
+    posts.map((p) => `- [${p.data.title}](${copyUrl(postPath(p.id))}) (${isoDay(p.data.publishDate)}): ${summary(p)}`).join('\n'),
+  );
+}
+
+export function deadlinesToMarkdown(): string {
+  return document(
+    'Compliance dates',
+    '/deadlines',
+    `All ${BOOK_DATES.length} dates from the framework pages, the latest first. "Proposed" is not yet fixed in law or a published standard. Calendar feed: ${abs('/deadlines.ics')}`,
+    table([
+      ['Date', 'Framework', 'What happens'],
+      ...[...BOOK_DATES].reverse().map((d) => [d.date, link(bySlug.get(d.slug)!), d.label + (d.tentative ? ' (proposed)' : '')]),
+    ]),
+  );
 }
 
 /**

@@ -1,8 +1,10 @@
 /**
- * The Worker in front of the static files. It answers pages from dist/, and
- * its one POST path takes a visit count of 2 KB at most (visits.ts).
+ * The Worker in front of the static files. It answers pages from dist/ in the
+ * form that the reader asks for (readers.ts), and its one POST path takes a
+ * visit count of 2 KB at most (visits.ts).
  * `run_worker_first` in wrangler.jsonc names the paths that go through it.
  */
+import { forReader } from './readers.ts';
 import { countAgent, countVisit } from './visits.ts';
 
 export interface Assets {
@@ -33,7 +35,7 @@ export default {
     const waitUntil = context.waitUntil.bind(context);
     const counted = await countVisit(request, env.MICAFORGE_INGEST_KEY, waitUntil);
     if (counted) return counted;
-    const response = permanentMove(await env.ASSETS.fetch(request));
+    const response = await forReader(request, permanentMove(await env.ASSETS.fetch(request)), env.ASSETS);
     countAgent(request, response, startedAt, env.MICAFORGE_INGEST_KEY, waitUntil);
     return response;
   },

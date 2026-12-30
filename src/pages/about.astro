@@ -2,6 +2,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import PageSection from '@/components/PageSection.astro';
 import Callout from '@/components/Callout.astro';
+import KeyFacts from '@/components/KeyFacts.astro';
 import { frameworks, codeOf } from '@/data/frameworks';
 import { SECTIONS, SPEC_LABELS, itemCount } from '@/data/types';
 import { SITE } from '@/lib/site';
@@ -50,10 +51,9 @@ const REVISIONS = [
   <div class="ab">
     <header class="ab-head">
       <h1 class="t-display ab-h">How this is maintained</h1>
-      <p class="ab-intro">
-        comply.wiki documents the compliance frameworks SaaS companies get asked for. It is free, it has no
-        accounts, and the complete checklists are on the pages.
-      </p>
+      <div class="ab-facts">
+        <KeyFacts />
+      </div>
     </header>
 
     <div class="ab-body">
@@ -127,8 +127,7 @@ const REVISIONS = [
 
       <PageSection n={6} heading="List of effective pages" id="effective-pages">
         <p class="measure sub">
-          Every page in the book. {frameworks.length}
-          {plural(frameworks.length, 'framework')}, {totalItems} checklist items, {specCount} comparable facts on each page.
+          Every page in the book. {`${frameworks.length} ${plural(frameworks.length, 'framework')}`}, {totalItems} checklist items, {specCount} comparable facts on each page.
         </p>
         <div class="lep-wrap">
           <table class="lep">
@@ -221,12 +220,8 @@ const REVISIONS = [
     max-width: 13ch;
   }
 
-  .ab-intro {
-    margin-top: 1.25rem;
-    max-width: 56ch;
-    font-size: 1.125rem;
-    line-height: 1.6;
-    color: var(--color-ink-2);
+  .ab-facts {
+    margin-top: 1.75rem;
   }
 
   .ab-body {

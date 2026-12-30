@@ -1,6 +1,7 @@
+# Search engines, assistants and coding agents may read every page.
+# Each page has a Markdown copy at its address plus .md. The main ones are in
+# https://comply.wiki/llms.txt
 User-agent: *
 Allow: /
 
-# Every framework page has a markdown twin at the same path with a .md suffix,
-# and llms.txt indexes the site for language models.
 Sitemap: https://comply.wiki/sitemap-index.xml

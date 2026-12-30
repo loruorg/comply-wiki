@@ -4,6 +4,19 @@
 for. Every framework follows one structure, so a reader who works through one
 page knows where to look on every other, and any two can be compared directly.
 
+## Key facts
+
+- What it is: A reference to the 12 compliance frameworks SaaS companies get asked for, with a full checklist for each: 327 items in all.
+- Price: Free. There is no paid plan, no account and no email form.
+- How to start: Open the page of the framework you were asked for. If you do not know which ones bind you, tick the statements on the index.
+- What is different: All framework pages have the same structure, so you can compare any two line by line. Claims cite the statute, standard or agency behind them.
+- What it is not: Legal advice. A finished checklist does not make a company compliant or certified.
+
+## For agents
+
+Add `.md` to the address of any page to get it as Markdown: `curl https://comply.wiki/soc-2.md`.
+[llms.txt](https://comply.wiki/llms.txt) lists the main pages.
+
 ## Stack
 
 Astro 7 (static output), Tailwind CSS 4, TypeScript, self-hosted variable
@@ -16,16 +29,16 @@ server-rendered HTML.
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | Dev server. Figure benches at `/lab/<name>` (dev only) |
-| `npm run build` | Static build to `dist/`: pages, markdown twins, OG cards, icons, sitemap, `_headers` |
+| `npm run build` | Static build to `dist/`: pages, Markdown copies, OG cards, icons, sitemap, `_headers` |
 | `npm run check` | Astro and TypeScript diagnostics |
-| `npm test` | Tests of the Worker: what it counts, what it refuses, which paths reach it |
+| `npm test` | Tests of the Worker: what it counts, what it refuses, which paths reach it, Markdown copies, redirects, 404s |
 | `npm run deploy` | Build, then `wrangler deploy` |
 | `node scripts/validate-data.mjs [slug...]` | Checks framework files without a build: schema, ids, tags, em dashes, milestones, schedule totals; prints word counts |
 | `node scripts/validate-crosswalk.mjs` | Checks the crosswalk: ids, families, slugs, checklist item ids |
 | `node scripts/turn-check.mjs [base] [--frames]` | Clicks through page turns in Chromium, fails on view transition errors |
 | `node scripts/figure-check.mjs [base]` | Drives every figure by keyboard on the built site and reports whether its readout changed |
 | `node scripts/check-dist.mjs` | Checks the build: one h1, canonicals, OG images, JSON-LD, links, anchors, no inline styles, no em dashes |
-| `node scripts/serve-dist.mjs` | Serves `dist/` with its `_headers`, for local CSP checks |
+| `node scripts/serve-dist.mjs` | Serves `dist/` through the Worker, with its `_headers`, for local checks |
 | `node scripts/shoot.mjs jobs.json` | Screenshot runner for design review |
 | `node scripts/overflow.mjs <base> <paths...>` | Reports horizontal overflow at 320 and 390 px |
 
@@ -55,6 +68,18 @@ the body has a "Frequently asked questions" section. Put a post's pictures in
 `public/blog/<slug>/` and reference them as `/blog/<slug>/<file>`. With no posts,
 `/blog` is noindex and out of the sitemap. `check-dist` only warns about the
 text of posts, because they are written outside this repo.
+
+## Markdown copies
+
+Each page has a Markdown copy at its address plus `.md`, and the index at `/index.md`.
+`src/lib/markdown.ts` makes the copies of the framework pages, the index, the hubs, the comparison,
+the crosswalk, the dates and the blog index from the registry. `scripts/markdown.mjs` makes every
+other copy from the `<main>` of the built HTML, so a new page gets one by itself. Put `data-no-copy`
+on a part that only works with its script. `src/worker/readers.ts` sends the copy to a client that
+asks for Markdown, redirects an address that names a page in other words, and lists the closest
+pages on a 404.
+
+The key facts are in `src/data/facts.ts`. `check-dist` fails when the copy in this file differs.
 
 ## Data files
 

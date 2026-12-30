@@ -97,7 +97,8 @@ use `.fig-mono`, `.fig-cond` and `.fig-sans` for text drawn in the SVG.
   get a tag saying how they bind, the rest step back, the answer is kept in
   `?scope=`); then the index as four dividers whose rows line up into a
   comparison of the facts readers decide on; then how a page reads, with a live
-  specimen of three checklist items; then the close.
+  specimen of three checklist items; then the key facts and the questions; then
+  the close.
 - **Section hub**: a full-width divider in the section colour with its tab on
   the top edge, the title, blurb and record, and the hub's figure on a white
   plate; then the frameworks filed behind it; then the other tabs.
@@ -136,7 +137,7 @@ use `.fig-mono`, `.fig-cond` and `.fig-sans` for text drawn in the SVG.
 - **Privacy and Terms** (`PolicyLayout`): a title, the date of the last change and
   plain prose. No section numbers, boxes or rules. Linked from the imprint.
 - **404**: "This page intentionally left blank", centred on the sheet, then the
-  full index.
+  closest pages to the address, then the full index.
 - **Blog** (`/blog`, `/blog/<slug>`): the index is ruled rows (stamp date in the
   margin, title, description, tags), 20 to a page. A post sets its title in the
   section-head face, a record row (published, updated, reading time, author),
@@ -215,7 +216,7 @@ Figures enlarge into their own margins on phones (`zoom` on `Figure`).
 
 ## Machine-readable surfaces
 
-A markdown twin of every framework at `/{slug}.md`, `/llms.txt`, JSON-LD per
+A Markdown copy of every page at its address plus `.md`, `/llms.txt`, JSON-LD per
 page (`src/lib/schema.ts`: one Organization and WebSite, referenced by `@id`, then TechArticle, CollectionPage,
 FAQPage, BreadcrumbList), a
 calendar feed at `/deadlines.ics`, a sitemap with real review dates (pages do

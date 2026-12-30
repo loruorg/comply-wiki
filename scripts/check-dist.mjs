@@ -2,15 +2,17 @@
  * Checks the built site in dist/: one h1 per page, a correct canonical,
  * unique titles and descriptions, an OG image that exists at 1200 x 630,
  * valid JSON-LD, no broken internal links or anchors, no inline styles, no
- * em dashes in the text, and a sitemap that lists every page but the noindex
- * ones. Exits 1 on any failure. Blog text only warns: posts come from outside.
+ * em dashes in the text, a Markdown copy of each page that is short enough to
+ * read at once, key facts that are the same everywhere, and a sitemap that lists
+ * every page but the noindex ones. Exits 1 on any failure. Blog text only warns: posts come from outside.
  *
  *   npm run build && node scripts/check-dist.mjs
  */
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const DIST = new URL('../dist/', import.meta.url).pathname;
+const DIST = fileURLToPath(new URL('../dist/', import.meta.url));
 const SITE = 'https://comply.wiki';
 const fail = [];
 const warn = [];
@@ -27,7 +29,7 @@ walk(DIST);
 
 const html = files.filter((f) => f.endsWith('.html'));
 const routeOf = (file) => {
-  const r = '/' + relative(DIST, file).replace(/\.html$/, '');
+  const r = '/' + relative(DIST, file).replaceAll('\\', '/').replace(/\.html$/, '');
   return r === '/index' ? '/' : r;
 };
 const pages = new Map(html.map((f) => [routeOf(f), readFileSync(f, 'utf8')]));
@@ -142,6 +144,39 @@ for (const [route, src] of pages) {
   if (noindex(src) && listed) fail.push(`sitemap lists noindex ${loc}`);
   if (!noindex(src) && !listed) fail.push(`sitemap missing ${loc}`);
 }
+
+/* Agents read a page as Markdown, and many read no more than this at once. */
+const COPY_LIMIT = 50_000;
+const copyOf = (route) => (route === '/' ? '/index.md' : `${route}.md`);
+for (const [route, src] of pages) {
+  if (noindex(src)) continue;
+  const name = copyOf(route);
+  if (!existsSync(join(DIST, name))) {
+    fail.push(`${route}: no Markdown copy ${name}`);
+    continue;
+  }
+  const prose = isBlog(route) ? warn : fail;
+  const text = readFileSync(join(DIST, name), 'utf8');
+  if (Buffer.byteLength(text) > COPY_LIMIT) fail.push(`${name}: ${Buffer.byteLength(text)} bytes (at most ${COPY_LIMIT})`);
+  if (!text.startsWith('# ')) fail.push(`${name}: does not start with the title`);
+  if (/<\/?[a-z][^>]*>/.test(text)) prose.push(`${name}: HTML in the text`);
+  for (const m of text.matchAll(/\]\(([^)\s]+)\)/g)) {
+    if (!m[1].startsWith('http') && !m[1].startsWith('mailto:')) prose.push(`${name}: relative link ${m[1]}`);
+    else if (m[1].startsWith(SITE) && !resolveTarget(m[1].slice(SITE.length))) prose.push(`${name}: broken link ${m[1]}`);
+  }
+}
+
+const LLMS_LIMIT = 15_000;
+const llms = readFileSync(join(DIST, 'llms.txt'), 'utf8');
+if (Buffer.byteLength(llms) > LLMS_LIMIT) fail.push(`llms.txt: ${Buffer.byteLength(llms)} bytes (at most ${LLMS_LIMIT})`);
+for (const [url] of llms.matchAll(/https:\/\/comply\.wiki[^\s)`]*/g)) {
+  if (!resolveTarget(url.slice(SITE.length).replace(/\.$/, ''))) fail.push(`llms.txt: broken link ${url}`);
+}
+
+const factsOf = (text) => /^## Key facts\n\n((?:- .*\n?)+)/m.exec(text)?.[1].trim();
+const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+if (!factsOf(llms)) fail.push('llms.txt: no key facts');
+else if (factsOf(readme) !== factsOf(llms)) fail.push(`README.md: the key facts differ from src/data/facts.ts. Write these:\n${factsOf(llms)}`);
 
 console.log(`pages: ${pages.size}, files: ${files.length}`);
 if (warn.length) console.log(`warnings:\n  ${warn.join('\n  ')}`);
