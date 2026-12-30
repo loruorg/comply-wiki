@@ -137,6 +137,10 @@ use `.fig-mono`, `.fig-cond` and `.fig-sans` for text drawn in the SVG.
   Pages and a Record of Revisions, as a handbook carries them.
 - **Privacy and Terms** (`PolicyLayout`): a title, the date of the last change and
   plain prose. No section numbers, boxes or rules. Linked from the imprint.
+- **Integrations** (`/integrations`, `/integrations/<slug>`): the list is ruled rows,
+  tool on the left and one line on the right. A page has its title in the
+  section-head face, a lead, one screenshot or a table of files, then the steps in
+  the Markdown type of blog posts (`MarkdownBody`).
 - **404**: "This page intentionally left blank", centred on the sheet, then the
   closest pages to the address, then the full index.
 - **Blog** (`/blog`, `/blog/<slug>`): the index is ruled rows (stamp date in the
@@ -220,7 +224,8 @@ Figures enlarge into their own margins on phones (`zoom` on `Figure`).
 A Markdown copy of every page at its address plus `.md`, `/llms.txt`, JSON-LD per
 page (`src/lib/schema.ts`: one Organization and WebSite, referenced by `@id`, then TechArticle, CollectionPage,
 FAQPage, BreadcrumbList), a
-calendar feed at `/deadlines.ics`, a sitemap with real review dates (pages do
+calendar feed at `/deadlines.ics` and one for each framework, the registry as
+JSON, CSV and XLSX (`src/lib/export.ts`), an MCP server at `/mcp`, a sitemap with real review dates (pages do
 not show them), and 1200 by 630 share cards
 drawn in the same grammar (`src/lib/og.ts`, fonts instanced at the site's widths).
 
