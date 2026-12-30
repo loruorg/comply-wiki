@@ -72,7 +72,7 @@ export const getStaticPaths: GetStaticPaths = () => {
       card: {
         kind: 'page',
         title: 'Privacy',
-        subtitle: 'No accounts, cookies, analytics or ads. Checklist progress stays in your browser.',
+        subtitle: 'No accounts, cookies or ads. Checklist progress stays in your browser.',
         foot: SITE.corrections,
         url: `${host}/privacy`,
       },
