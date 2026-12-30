@@ -21,7 +21,7 @@ const HEAD = 1;
 const WRAP = 2;
 const BOLD = 3;
 
-const text = (ref: string, v: string, style: number) => (v ? `<c r="${ref}" t="inlineStr" s="${style}"><is><t xml:space="preserve">${esc(v)}</t></is></c>` : `<c r="${ref}" s="${style}"/>`);
+const text = (ref: string, v: string, style: number) => (v ? `<c r="${ref}" t="inlineStr" s="${style}"><is><t>${esc(v)}</t></is></c>` : `<c r="${ref}" s="${style}"/>`);
 const formula = (ref: string, f: string) => `<c r="${ref}" s="${WRAP}"><f>${esc(f)}</f></c>`;
 
 function checklistSheet(rows: string[][]): string {
