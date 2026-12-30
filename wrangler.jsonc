@@ -1,9 +1,12 @@
 {
-  // comply.wiki: Workers static assets, no Worker code. dist/_headers (written
-  // at build by astro.config.mjs) sets the security headers. www redirects to
-  // the apex with a Cloudflare redirect rule on the zone. Deploy: npm run deploy
+  // comply.wiki: Workers static assets behind a small Worker (src/worker/) that
+  // counts visits. dist/_headers (written at build by astro.config.mjs) sets the
+  // security headers. www redirects to the apex with a Cloudflare redirect rule
+  // on the zone. Deploy: npm run deploy
   "name": "comply-wiki",
+  "main": "./src/worker/index.ts",
   "compatibility_date": "2026-10-01",
+  "compatibility_flags": ["nodejs_compat"],
   "account_id": "3d80ae95892c48544332461606e57446",
   "workers_dev": false,
   "preview_urls": false,
@@ -11,8 +14,24 @@
   "routes": [{ "pattern": "comply.wiki", "custom_domain": true }],
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
+    // The Worker answers pages and their text copies. Files that a page loads
+    // skip it, because each Worker request counts toward the account's quota.
+    "run_worker_first": [
+      "/*",
+      "!/_astro/*",
+      "!/fonts/*",
+      "!/og/*",
+      "!/blog/*.webp",
+      "!/vt.css",
+      "!/favicon.*",
+      "!/icon-*",
+      "!/apple-touch-icon.png",
+      "!/site.webmanifest"
+    ],
     // Built with trailingSlash 'never' and format 'file': /soc-2 serves soc-2.html.
     "html_handling": "drop-trailing-slash",
     "not_found_handling": "404-page"
-  }
+  },
+  "observability": { "enabled": false }
 }

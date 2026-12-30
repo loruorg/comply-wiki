@@ -1,14 +1,15 @@
 # comply.wiki
 
-A free, ungated reference to the compliance frameworks SaaS companies get asked
+[comply.wiki](https://comply.wiki) is a free, ungated reference to the compliance frameworks SaaS companies get asked
 for. Every framework follows one structure, so a reader who works through one
 page knows where to look on every other, and any two can be compared directly.
 
 ## Stack
 
-Astro 7 (static output), Tailwind CSS 4, TypeScript 6, self-hosted variable
-fonts. Served by a Cloudflare Worker with static assets. No framework runtime:
-each interactive part is a small module script over server-rendered HTML.
+Astro 7 (static output), Tailwind CSS 4, TypeScript, self-hosted variable
+fonts. Served as static assets behind a small Cloudflare Worker (`src/worker/`).
+No framework runtime: each interactive part is a small module script over
+server-rendered HTML.
 
 ## Commands
 
@@ -17,6 +18,7 @@ each interactive part is a small module script over server-rendered HTML.
 | `npm run dev` | Dev server. Figure benches at `/lab/<name>` (dev only) |
 | `npm run build` | Static build to `dist/`: pages, markdown twins, OG cards, icons, sitemap, `_headers` |
 | `npm run check` | Astro and TypeScript diagnostics |
+| `npm test` | Tests of the Worker: what it counts, what it refuses, which paths reach it |
 | `npm run deploy` | Build, then `wrangler deploy` |
 | `node scripts/validate-data.mjs [slug...]` | Checks framework files without a build: schema, ids, tags, em dashes, milestones, schedule totals; prints word counts |
 | `node scripts/validate-crosswalk.mjs` | Checks the crosswalk: ids, families, slugs, checklist item ids |
@@ -82,21 +84,54 @@ them: add fields, never rename or remove one.
 ## Deploying
 
 A push to `main` deploys: `.github/workflows/deploy.yml` checks, builds and runs
-`wrangler deploy` with the `CLOUDFLARE_API_TOKEN` repository secret. `npm run
-deploy` does the same by hand.
+`wrangler deploy` with the `CLOUDFLARE_API_TOKEN` repository secret, then sends
+the pages that are new or changed to IndexNow (`scripts/indexnow.mjs`). Posts are
+left out there, because the service that writes them sends them. `npm run deploy`
+deploys by hand.
 
-`wrangler.jsonc` deploys `dist/` as Workers static assets, with no Worker code,
-to the custom domain `comply.wiki`, with `drop-trailing-slash` and the 404 page.
+`wrangler.jsonc` deploys `dist/` as Workers static assets behind the Worker in
+`src/worker/`, to the custom domain `comply.wiki`, with `drop-trailing-slash` and
+the 404 page. `run_worker_first` lists the page files that skip the Worker.
 A redirect rule on the zone sends www to the bare domain. Response headers come
 from `dist/_headers`, generated at build from one list in `astro.config.mjs`;
 inline scripts are hashed into the Content Security Policy, so it allows no
 inline script or style. Under `/blog/` the policy also allows images from any
 HTTPS host and YouTube embeds.
 
+## Visit counts
+
+`src/lib/analytics.ts` counts page views with Micaforge, without cookies, and
+sends each count to `/api/track` on this site. The Worker passes on the path
+without its query, the referring page, the language, the time zone, the time on
+the page and the scroll depth, with the IP address and browser name of the
+request. It also reports the reads of crawlers and AI agents. Browsers that send
+Do Not Track or Global Privacy Control are not counted. The Worker secret
+`MICAFORGE_INGEST_KEY` signs the counts. Without it nothing is sent.
+
+## Legal pages
+
 Corrections and questions about the legal pages go to the address in
 `src/lib/site.ts` (`SITE.corrections`). Change `updated` in `src/pages/privacy.astro`
 or `terms.astro` when you change its text. If the site starts to store or send
 anything new, change the privacy page in the same commit.
+
+## Star History
+
+<a href="https://gitdebt.com/loruorg/comply-wiki?ref=readme">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.gitdebt.com/api/repos/loruorg/comply-wiki/chart.svg?theme=dark&animate=1" />
+    <img alt="Cumulative GitHub stars for loruorg/comply-wiki over time" src="https://api.gitdebt.com/api/repos/loruorg/comply-wiki/chart.svg?theme=light&animate=1" />
+  </picture>
+</a>
+
+## Contributors
+
+<a href="https://gitdebt.com/loruorg/comply-wiki?ref=readme">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.gitdebt.com/api/repos/loruorg/comply-wiki/stats/contributors.svg?theme=dark&animate=1" />
+    <img alt="Everyone who has landed commits in loruorg/comply-wiki, ranked by commit count" src="https://api.gitdebt.com/api/repos/loruorg/comply-wiki/stats/contributors.svg?theme=light&animate=1" />
+  </picture>
+</a>
 
 ## License
 
