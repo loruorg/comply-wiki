@@ -6,6 +6,7 @@ import { frameworks, codeOf, SECTION_CODE } from '@/data/frameworks';
 import { SECTIONS, SECTION_ORDER } from '@/data/types';
 import { BOOK_DATES } from '@/lib/timeline';
 import { SITE, abs, longDate, stampDate } from '@/lib/site';
+import { breadcrumbs, webPage } from '@/lib/schema';
 import { datePos, ms, rulerTicks, isoOf, type Span } from '@/lib/dates';
 
 /**
@@ -40,15 +41,7 @@ const title = `Compliance deadlines ahead: every date in one place | ${SITE.name
 const description = `Upcoming dates for ${frameworks.length} compliance frameworks on one board and one ruler: EU AI Act, DORA, FedRAMP, ISO 27701, HIPAA and more. Subscribe as a calendar.`;
 
 const jsonLd = [
-  {
-    '@context': 'https://schema.org',
-    '@type': 'WebPage',
-    name: 'Compliance dates ahead',
-    description,
-    url: abs('/deadlines'),
-    inLanguage: 'en',
-    isPartOf: { '@type': 'WebSite', name: SITE.name, url: SITE.url },
-  },
+  webPage('WebPage', { name: 'Compliance dates ahead', description, path: '/deadlines' }),
   {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
@@ -60,14 +53,7 @@ const jsonLd = [
       url: abs(`/${d.slug}`),
     })),
   },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Index', item: SITE.url },
-      { '@type': 'ListItem', position: 2, name: 'Dates ahead', item: abs('/deadlines') },
-    ],
-  },
+  breadcrumbs(['Dates ahead', '/deadlines']),
 ];
 ---
 

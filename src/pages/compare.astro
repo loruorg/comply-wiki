@@ -5,6 +5,7 @@ import Share from '@/components/Share.astro';
 import { frameworks, inSection, codeOf } from '@/data/frameworks';
 import { SECTIONS, SECTION_ORDER, SPEC_LABELS, itemCount, type SpecKey, type Framework } from '@/data/types';
 import { SITE, abs } from '@/lib/site';
+import { breadcrumbs, webPage } from '@/lib/schema';
 import { numberWord } from '@/lib/text';
 import { costRange, monthsRange, specValue } from '@/lib/ranges';
 
@@ -32,23 +33,8 @@ const timeRows = frameworks.map((f) => ({ f, r: monthsRange(specValue(f, 'timeTo
 const costRows = frameworks.map((f) => ({ f, r: costRange(specValue(f, 'externalCost')), text: specValue(f, 'externalCost') }));
 
 const jsonLd = [
-  {
-    '@context': 'https://schema.org',
-    '@type': 'WebPage',
-    name: 'Compliance framework comparison',
-    description,
-    url: abs('/compare'),
-    inLanguage: 'en',
-    isPartOf: { '@type': 'WebSite', name: SITE.name, url: SITE.url },
-  },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Index', item: SITE.url },
-      { '@type': 'ListItem', position: 2, name: 'Compare', item: abs('/compare') },
-    ],
-  },
+  webPage('WebPage', { name: 'Compliance framework comparison', description, path: '/compare' }),
+  breadcrumbs(['Compare', '/compare']),
 ];
 ---
 

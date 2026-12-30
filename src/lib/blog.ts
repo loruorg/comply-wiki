@@ -48,17 +48,6 @@ export function summary(post: Post): string {
   return `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[,.;:]$/, '')}...`;
 }
 
-/** Up to n other posts: most shared tags first, then newest. */
-export function related(post: Post, all: Post[], n = 3): Post[] {
-  const tags = new Set(post.data.tags.map((t) => t.toLowerCase()));
-  return all
-    .filter((p) => p.id !== post.id)
-    .map((p, i) => ({ p, i, shared: p.data.tags.filter((t) => tags.has(t.toLowerCase())).length }))
-    .sort((a, b) => b.shared - a.shared || a.i - b.i)
-    .slice(0, n)
-    .map((x) => x.p);
-}
-
 /** JSON for a `<script type="application/ld+json">` element, escaped so no value can close it. */
 export const ldJson = (data: unknown): string =>
   JSON.stringify(data).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');

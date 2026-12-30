@@ -4,7 +4,8 @@
  * h2 headings. Used by /privacy and /terms.
  */
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { SITE, abs, longDate } from '@/lib/site';
+import { SITE, longDate } from '@/lib/site';
+import { breadcrumbs, webPage } from '@/lib/schema';
 
 interface Props {
   /** The h1, and the crumb. */
@@ -17,26 +18,7 @@ interface Props {
 
 const { title, description, path, updated } = Astro.props;
 
-const jsonLd = [
-  {
-    '@context': 'https://schema.org',
-    '@type': 'WebPage',
-    name: title,
-    description,
-    url: abs(path),
-    inLanguage: 'en',
-    dateModified: updated,
-    isPartOf: { '@type': 'WebSite', name: SITE.name, url: SITE.url },
-  },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Index', item: SITE.url },
-      { '@type': 'ListItem', position: 2, name: title, item: abs(path) },
-    ],
-  },
-];
+const jsonLd = [webPage('WebPage', { name: title, description, path }, { dateModified: updated }), breadcrumbs([title, path])];
 ---
 
 <BaseLayout title={`${title} | ${SITE.name}`} description={description} path={path} jsonLd={jsonLd} crumbs={[{ label: title }]}>

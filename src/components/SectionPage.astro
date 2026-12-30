@@ -10,6 +10,7 @@ import FrameworkIndex from '@/components/FrameworkIndex.astro';
 import { inSection, SECTION_CODE } from '@/data/frameworks';
 import { SECTIONS, SECTION_ORDER, itemCount, type SectionKey } from '@/data/types';
 import { SITE, abs } from '@/lib/site';
+import { breadcrumbs, webPage } from '@/lib/schema';
 
 interface Props {
   section: SectionKey;
@@ -26,24 +27,12 @@ const hasFig = Astro.slots.has('figure');
 const title = `${s.title} for SaaS companies | ${SITE.name}`;
 
 const jsonLd = [
-  {
-    '@context': 'https://schema.org',
-    '@type': 'CollectionPage',
-    name: s.title,
-    description: s.metaDescription,
-    url: abs(s.slug),
-    inLanguage: 'en',
-    isPartOf: { '@type': 'WebSite', name: SITE.name, url: SITE.url },
-    hasPart: members.map((f) => ({ '@type': 'TechArticle', headline: f.seo.title, url: abs(`/${f.slug}`)})),
-  },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Index', item: SITE.url },
-      { '@type': 'ListItem', position: 2, name: s.title, item: abs(s.slug) },
-    ],
-  },
+  webPage(
+    'CollectionPage',
+    { name: s.title, description: s.metaDescription, path: s.slug },
+    { hasPart: members.map((f) => ({ '@type': 'TechArticle', '@id': `${abs(`/${f.slug}`)}#article`, headline: f.seo.title, url: abs(`/${f.slug}`) })) },
+  ),
+  breadcrumbs([s.title, s.slug]),
 ];
 ---
 

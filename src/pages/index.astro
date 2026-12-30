@@ -19,15 +19,6 @@ const specimen = soc2?.procedures.find((p) => p.id === 'access-control')?.items.
 const jsonLd = [
   {
     '@context': 'https://schema.org',
-    '@type': 'WebSite',
-    name: SITE.name,
-    url: SITE.url,
-    description: SITE.description,
-    inLanguage: 'en',
-    publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url, logo: { '@type': 'ImageObject', url: abs('/icon-512.png') } },
-  },
-  {
-    '@context': 'https://schema.org',
     '@type': 'ItemList',
     name: 'Compliance frameworks for SaaS companies',
     numberOfItems: frameworks.length,

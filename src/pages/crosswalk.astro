@@ -5,6 +5,7 @@ import Icon from '@/components/Icon.astro';
 import { frameworks, codeOf, bySlug } from '@/data/frameworks';
 import { CONTROLS, FAMILY_LABEL, type Family } from '@/data/crosswalk';
 import { SITE, abs } from '@/lib/site';
+import { breadcrumbs, webPage } from '@/lib/schema';
 import { numberWord, capitalise } from '@/lib/text';
 
 /**
@@ -65,23 +66,8 @@ const title = `Compliance crosswalk: ${controls.length} shared controls | ${SITE
 const description = `Build it once, satisfy several: ${controls.length} shared controls mapped to SOC 2, ISO 27001, HIPAA, GDPR, PCI DSS and ${frameworks.length - 5} more, with the clause each one cites.`;
 
 const jsonLd = [
-  {
-    '@context': 'https://schema.org',
-    '@type': 'WebPage',
-    name: 'Compliance crosswalk',
-    description,
-    url: abs('/crosswalk'),
-    inLanguage: 'en',
-    isPartOf: { '@type': 'WebSite', name: SITE.name, url: SITE.url },
-  },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Index', item: SITE.url },
-      { '@type': 'ListItem', position: 2, name: 'Crosswalk', item: abs('/crosswalk') },
-    ],
-  },
+  webPage('WebPage', { name: 'Compliance crosswalk', description, path: '/crosswalk' }),
+  breadcrumbs(['Crosswalk', '/crosswalk']),
 ];
 ---
 

@@ -12,6 +12,7 @@ import ContentsRail from '@/components/ContentsRail.astro';
 import ContentsSheet from '@/components/ContentsSheet.astro';
 import AgentActions from '@/components/AgentActions.astro';
 import Overlap from '@/components/Overlap.astro';
+import MoreOn from '@/components/MoreOn.astro';
 import Share from '@/components/Share.astro';
 import Timer from '@/figures/timer/Timer.astro';
 import Recorder from '@/figures/recorder/Recorder.astro';
@@ -24,6 +25,9 @@ import { CYCLES } from '@/figures/cycle/presets';
 import { frameworks, codeOf } from '@/data/frameworks';
 import { SECTIONS, itemCount, type Framework } from '@/data/types';
 import { SITE, abs } from '@/lib/site';
+import { article, breadcrumbs } from '@/lib/schema';
+import { allPosts, postPath } from '@/lib/blog';
+import { postsOn } from '@/lib/clusters';
 
 export function getStaticPaths() {
   return frameworks.map((f) => ({ params: { slug: f.slug }, props: { f } }));
@@ -52,29 +56,17 @@ const cycle = CYCLES[f.slug];
 const timerIn = (list: Framework['procedures']) => !!timer && list.some((p) => p.id === timer.procedure);
 
 const jsonLd = [
+  article(
+    { headline: f.seo.title, description: f.seo.description, path: `/${f.slug}` },
+    { about: { '@type': 'Thing', name: f.fullName, alternateName: [f.designation, ...(f.aka ?? [])] }, articleSection: section.label },
+  ),
+  breadcrumbs([section.title, section.slug], [f.designation, `/${f.slug}`]),
+];
+
+const more = [
   {
-    '@context': 'https://schema.org',
-    '@type': 'TechArticle',
-    headline: f.seo.title,
-    description: f.seo.description,
-    url,
-    image: abs(`/og/${f.slug}.png`),
-    about: { '@type': 'Thing', name: f.fullName, alternateName: f.aka ?? [f.designation] },
-    inLanguage: 'en',
-    isAccessibleForFree: true,
-    articleSection: section.label,
-    author: { '@type': 'Organization', name: SITE.name, url: SITE.url },
-    publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url, logo: { '@type': 'ImageObject', url: abs('/icon-512.png') } },
-    mainEntityOfPage: { '@type': 'WebPage', '@id': url },
-  },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Index', item: SITE.url },
-      { '@type': 'ListItem', position: 2, name: section.title, item: abs(section.slug) },
-      { '@type': 'ListItem', position: 3, name: f.designation, item: url },
-    ],
+    label: 'Guides',
+    links: postsOn(f.slug, await allPosts()).map((p) => ({ href: postPath(p.id), text: p.data.title })),
   },
 ];
 
@@ -258,6 +250,10 @@ const shareText = f.condition;
           <PageSection id="sources" n={N.sources} heading="Where this comes from">
             <Sources sources={f.sources} />
           </PageSection>
+
+          <div class="fw-more">
+            <MoreOn heading={`More on ${f.designation}`} groups={more} />
+          </div>
 
           <div class="fw-share" data-print="hide">
             <Share url={url} title={f.seo.title} text={shareText} />
@@ -615,6 +611,7 @@ const shareText = f.condition;
   }
 
   @media (min-width: 900px) {
+    .fw-more,
     .fw-share {
       margin-left: var(--margin);
     }

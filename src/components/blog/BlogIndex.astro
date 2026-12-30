@@ -8,6 +8,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { allPosts, indexPath, isoDay, ldJson, postPath, summary, PER_PAGE } from '@/lib/blog';
 import { SITE, abs, stampDate } from '@/lib/site';
+import { breadcrumbs, orgRef, siteRef } from '@/lib/schema';
 
 interface Props {
   page: number;
@@ -19,14 +20,21 @@ const lastPage = Math.max(1, Math.ceil(all.length / PER_PAGE));
 const posts = all.slice((page - 1) * PER_PAGE, page * PER_PAGE);
 const path = indexPath(page);
 
+const description =
+  page > 1
+    ? `Page ${page} of the ${SITE.name} guides to the compliance work SaaS companies get asked for, newest first.`
+    : 'Guides to single questions on SOC 2, ISO 27001, GDPR, HIPAA, PCI DSS, FedRAMP, DORA and the EU AI Act, written for SaaS companies. Each one cites its sources.';
+
 const jsonLd = [
   {
     '@context': 'https://schema.org',
     '@type': 'Blog',
+    '@id': `${abs('/blog')}#blog`,
     name: `${SITE.name} blog`,
     url: abs('/blog'),
     inLanguage: 'en',
-    isPartOf: { '@type': 'WebSite', name: SITE.name, url: SITE.url },
+    isPartOf: siteRef,
+    publisher: orgRef,
     blogPost: posts.map((p) => ({
       '@type': 'BlogPosting',
       headline: p.data.title,
@@ -34,23 +42,13 @@ const jsonLd = [
       datePublished: isoDay(p.data.publishDate),
     })),
   },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Index', item: SITE.url },
-      { '@type': 'ListItem', position: 2, name: 'Blog', item: abs('/blog') },
-      ...(page > 1 ? [{ '@type': 'ListItem', position: 3, name: `Page ${page}`, item: abs(path) }] : []),
-    ],
-  },
+  breadcrumbs(['Blog', '/blog'], ...(page > 1 ? [[`Page ${page}`, path] as [string, string]] : [])),
 ];
 ---
 
 <BaseLayout
-  title={page > 1 ? `Blog, page ${page} | ${SITE.name}` : `Blog | ${SITE.name}`}
-  description={page > 1
-    ? `Page ${page} of the ${SITE.name} blog: articles on the compliance work SaaS companies get asked for, newest first.`
-    : `Articles from ${SITE.name} on the compliance work SaaS companies get asked for: frameworks, audits, costs and deadlines.`}
+  title={page > 1 ? `Compliance guides for SaaS, page ${page} | ${SITE.name}` : `Compliance guides for SaaS companies | ${SITE.name}`}
+  description={description}
   path={path}
   ogImage="/og/blog.png"
   noindex={all.length === 0}
@@ -62,7 +60,7 @@ const jsonLd = [
   </Fragment>
   <div class="bl">
     <header class="bl-head">
-      <h1 class="t-display bl-h">Blog</h1>
+      <h1 class="t-display bl-h">Compliance guides</h1>
       {
         all.length > 0 && (
           <>
