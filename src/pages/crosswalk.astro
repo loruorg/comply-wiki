@@ -901,6 +901,8 @@ const jsonLd = [
 </style>
 
 <script>
+  import { readChoice, writeChoice } from '@/lib/address';
+
   const root = document.querySelector<HTMLElement>('[data-xw]');
   if (root) {
     const maps = JSON.parse(root.dataset.maps ?? '{}') as Record<string, string[]>;
@@ -935,8 +937,7 @@ const jsonLd = [
     };
 
     // Picks come from the URL, then from the index page's scope finder, then the default.
-    const params = new URLSearchParams(location.search);
-    const want = (params.get('f') ?? '').split(',').filter(Boolean);
+    const want = readChoice('f');
     if (want.length) for (const b of boxes) b.checked = want.includes(b.value);
 
     let prev = new Set<string>();
@@ -1022,12 +1023,7 @@ const jsonLd = [
         for (const el of mx.querySelectorAll<HTMLElement>('[data-f]')) el.classList.toggle('is-picked', on.has(el.dataset.f!));
       }
 
-      if (!first) {
-        const u = new URL(location.href);
-        if (on.size) u.searchParams.set('f', [...on].join(','));
-        else u.searchParams.delete('f');
-        history.replaceState(null, '', u);
-      }
+      if (!first) writeChoice({ f: [...on] });
       prev = on;
     };
 

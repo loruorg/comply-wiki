@@ -75,7 +75,7 @@ const more = {
   <section aria-labelledby="facts">
     <h2 id="facts">Side by side</h2>
     <p class="gd-sub">
-      Costs and times are ranges for a company of about twenty people that starts near zero. <a href={`/compare?a=${a.slug}&b=${b.slug}`}>Compare
+      Costs and times are ranges for a company of about twenty people that starts near zero. <a href={`/compare#a=${a.slug}&b=${b.slug}`}>Compare
       any two of the {frameworks.length}</a>.
     </p>
     <CompareTable
@@ -128,7 +128,7 @@ const more = {
   <section aria-labelledby="shared">
     <h2 id="shared">{capitalise(numberWord(both.length))} controls that count for both</h2>
     <p class="gd-sub">
-      The clause each one cites, from the <a href={`/crosswalk?f=${a.slug},${b.slug}`}>crosswalk of shared controls</a>.{' '}
+      The clause each one cites, from the <a href={`/crosswalk#f=${a.slug},${b.slug}`}>crosswalk of shared controls</a>.{' '}
       <span data-no-copy>A linked clause opens the checklist item.</span>
     </p>
     <CompareTable

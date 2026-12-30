@@ -10,7 +10,7 @@ import FrameworkIndex from '@/components/FrameworkIndex.astro';
 import MoreOn from '@/components/MoreOn.astro';
 import { inSection, SECTION_CODE } from '@/data/frameworks';
 import { SECTIONS, SECTION_ORDER, itemCount, type SectionKey } from '@/data/types';
-import { SITE, abs } from '@/lib/site';
+import { abs } from '@/lib/site';
 import { breadcrumbs, webPage } from '@/lib/schema';
 import { compareLinks, situationLinks } from '@/lib/clusters';
 
@@ -26,7 +26,6 @@ const step = SECTION_ORDER.indexOf(section);
 const primary = members.reduce((n, f) => n + f.sources.filter((x) => x.primary).length, 0);
 const hasFig = Astro.slots.has('figure');
 
-const title = `${s.title} for SaaS companies | ${SITE.name}`;
 
 const situations = [...new Map(members.flatMap((f) => situationLinks(f.slug)).map((l) => [l.href, l])).values()];
 const more = [
@@ -44,7 +43,7 @@ const jsonLd = [
 ];
 ---
 
-<BaseLayout title={title} description={s.metaDescription} path={s.slug} section={section} jsonLd={jsonLd} crumbs={[{ label: s.label, sec: section }]}>
+<BaseLayout title={s.seoTitle} description={s.metaDescription} path={s.slug} section={section} jsonLd={jsonLd} crumbs={[{ label: s.label, sec: section }]}>
   <section class:list={['hub-cover', hasFig && 'hub-cover--fig']} data-step={step} data-vt="hub" aria-labelledby="hub-h">
     <div class="hub-tabrow" aria-hidden="true">
       <p class="hub-tab" data-vt={`tab-${section}`}>

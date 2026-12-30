@@ -33,7 +33,7 @@ const pct = (n: number) => `${((n / mine.length) * 100).toFixed(1)}%`;
       <ol class="ov-list">
         {rows.map(({ g, n }, i) => (
           <li data-sec={g.section}>
-            <a href={`/crosswalk?f=${f.slug},${g.slug}`} class="ov-row">
+            <a href={`/crosswalk#f=${f.slug},${g.slug}`} class="ov-row">
               <span class="t-code ov-code">{codeOf(g)}</span>
               <span class="ov-des">{g.designation}</span>
               <svg class="ov-bar" width="100%" height="10" aria-hidden="true">
@@ -48,7 +48,7 @@ const pct = (n: number) => `${((n / mine.length) * 100).toFixed(1)}%`;
         ))}
       </ol>
       <p class="ov-foot">
-        <a href={`/crosswalk?f=${f.slug}`} class="link">Open the crosswalk</a> to see every control and the clause each
+        <a href={`/crosswalk#f=${f.slug}`} class="link">Open the crosswalk</a> to see every control and the clause each
         framework cites for it.
       </p>
     </section>

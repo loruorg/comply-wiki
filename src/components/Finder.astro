@@ -219,6 +219,8 @@ const cfg = {
 </style>
 
 <script>
+  import { readChoice, writeChoice } from '@/lib/address';
+
   type How = 'law' | 'cards' | 'buyers' | 'often' | 'organiser';
   interface Cfg {
     questions: { id: string; finds: { slug: string; how: How }[] }[];
@@ -300,22 +302,17 @@ const cfg = {
       if (!on.size) nodes.push(document.createTextNode('Nothing ticked. Every page is listed below.'));
       if (found.size > 1) {
         const link = document.createElement('a');
-        link.href = `/crosswalk?f=${[...found.keys()].join(',')}`;
+        link.href = `/crosswalk#f=${[...found.keys()].join(',')}`;
         link.className = 'link';
         link.textContent = 'See the work they share';
         nodes.push(link, document.createTextNode('.'));
       }
       sum.replaceChildren(...nodes);
 
-      if (write) {
-        const url = new URL(location.href);
-        if (on.size) url.searchParams.set('scope', [...on].join(','));
-        else url.searchParams.delete('scope');
-        history.replaceState(history.state, '', url);
-      }
+      if (write) writeChoice({ scope: [...on] });
     };
 
-    const fromUrl = new URLSearchParams(location.search).get('scope')?.split(',') ?? [];
+    const fromUrl = readChoice('scope');
     for (const i of inputs) i.checked = fromUrl.includes(i.value);
     for (const i of inputs) i.addEventListener('change', () => apply(true));
     clear.addEventListener('click', () => {

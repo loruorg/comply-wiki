@@ -23,6 +23,8 @@ export interface Section {
   gloss: string;
   /** Divider-page heading and intro. */
   title: string;
+  /** The <title>: the names people search for, 60 characters at most. */
+  seoTitle: string;
   blurb: string;
   /**
    * Authored, not sliced. Deriving this from blurb.slice(0, 150) cut three of
@@ -38,6 +40,7 @@ export const SECTIONS: Record<SectionKey, Section> = {
     label: 'Attestations',
     gloss: 'You hire an outside firm to examine you, then hand the report to a buyer.',
     title: 'Attestations and certifications',
+    seoTitle: 'Security certifications for SaaS: SOC 2, ISO 27001, more',
     blurb:
       'No law requires these, but customers do. You pay an accredited firm to examine your controls, and it issues a report or certificate you send to procurement teams.',
     metaDescription:
@@ -49,6 +52,7 @@ export const SECTIONS: Record<SectionKey, Section> = {
     label: 'Privacy law',
     gloss: 'Binds you by statute whether or not a customer ever asks.',
     title: 'Privacy law',
+    seoTitle: 'Privacy law for SaaS companies: GDPR and CCPA',
     blurb:
       'These bind you as soon as you meet their test. There is no report to buy and no certificate to hold, and a regulator can act whether or not a customer ever asked.',
     metaDescription:
@@ -60,6 +64,7 @@ export const SECTIONS: Record<SectionKey, Section> = {
     label: 'Sector regimes',
     gloss: 'Binds you because of the data you touch or the industry you sell into.',
     title: 'Sector regimes',
+    seoTitle: 'HIPAA, PCI DSS, EU AI Act and DORA for SaaS companies',
     blurb:
       'The data you handle or the customers you sell to trigger these. A SaaS company can go years without one, then sign a single deal that brings it into scope.',
     metaDescription:
@@ -71,6 +76,7 @@ export const SECTIONS: Record<SectionKey, Section> = {
     label: 'Frameworks',
     gloss: 'Nobody makes you adopt these. They organise the work the others demand.',
     title: 'Voluntary frameworks',
+    seoTitle: 'Voluntary security frameworks for SaaS: NIST CSF 2.0',
     blurb:
       'No auditor or regulator makes you use these. They give the work a structure, and let you map one set of controls onto every regime that demands them.',
     metaDescription:

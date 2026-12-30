@@ -9,7 +9,7 @@ import { FAQ } from '@/data/faq';
 import { faqPage } from '@/lib/schema';
 import { frameworks, inSection, codeOf } from '@/data/frameworks';
 import { SECTION_ORDER, SPEC_LABELS, itemCount } from '@/data/types';
-import { SITE, abs } from '@/lib/site';
+import { abs } from '@/lib/site';
 import { capitalise, numberWord, plural } from '@/lib/text';
 
 const totalItems = frameworks.reduce((n, f) => n + itemCount(f), 0);
@@ -49,7 +49,14 @@ const anatomy: [string, string][] = [
 ];
 ---
 
-<BaseLayout title={`${SITE.title} | ${SITE.name}`} description={SITE.description} path="/" tab="index" jsonLd={jsonLd} crumbs={[{ label: 'Index' }]}>
+<BaseLayout
+  title="SaaS compliance checklists: SOC 2, ISO 27001, GDPR, HIPAA"
+  description={`Free checklists for ${frameworks.length} frameworks, from SOC 2 and ISO 27001 to GDPR, HIPAA and the EU AI Act: whether each binds your SaaS company, all the work, and the cost.`}
+  path="/"
+  tab="index"
+  jsonLd={jsonLd}
+  crumbs={[{ label: 'Index' }]}
+>
   <div class="home">
     {/* ---- Cover --------------------------------------------------------- */}
     <section class="cover" aria-labelledby="cover-h">

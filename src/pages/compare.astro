@@ -568,14 +568,15 @@ const jsonLd = [
 </style>
 
 <script>
+  import { readChoice, writeChoice } from '@/lib/address';
+
   type Entry = { d: string; c: string; s: string; i: number; v: [string, string][] };
   const root = document.querySelector<HTMLElement>('[data-pair]');
   if (root) {
     const all = JSON.parse(root.dataset.all ?? '{}') as Record<string, Entry>;
     const pick = { a: root.dataset.a ?? '', b: root.dataset.b ?? '' };
-    const params = new URLSearchParams(location.search);
     for (const side of ['a', 'b'] as const) {
-      const want = params.get(side);
+      const [want] = readChoice(side);
       if (want && all[want]) pick[side] = want;
     }
 
@@ -633,8 +634,7 @@ const jsonLd = [
         mark();
         flash(side);
         // The pair is part of the address, so a comparison can be sent on.
-        const q = new URLSearchParams({ a: pick.a, b: pick.b });
-        history.replaceState(null, '', `${location.pathname}?${q}`);
+        writeChoice({ a: [pick.a], b: [pick.b] });
       });
     });
   }

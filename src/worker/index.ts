@@ -5,6 +5,7 @@
  * /mcp (mcp.ts).
  * `run_worker_first` in wrangler.jsonc names the paths that go through it.
  */
+import { withSearchHeaders } from './files.ts';
 import { serveMcp } from './mcp.ts';
 import { forReader } from './readers.ts';
 import { countAgent, countVisit } from './visits.ts';
@@ -37,7 +38,7 @@ export default {
     const waitUntil = context.waitUntil.bind(context);
     const counted = await countVisit(request, env.MICAFORGE_INGEST_KEY, waitUntil);
     if (counted) return counted;
-    const response = (await serveMcp(request, env.ASSETS)) ?? (await forReader(request, permanentMove(await env.ASSETS.fetch(request)), env.ASSETS));
+    const response = (await serveMcp(request, env.ASSETS)) ?? (await forReader(request, withSearchHeaders(request, permanentMove(await env.ASSETS.fetch(request))), env.ASSETS));
     countAgent(request, response, startedAt, env.MICAFORGE_INGEST_KEY, waitUntil);
     return response;
   },

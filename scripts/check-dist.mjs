@@ -117,6 +117,7 @@ for (const [route, src] of pages) {
 
   for (const m of src.matchAll(/\shref="([^"]+)"/g)) {
     const href = m[1].replace(/&amp;/g, '&');
+    if (/^\/[^?#]*\?/.test(href)) prose.push(`${route}: a link with a query string is one more page to crawl, ${href}`);
     if (/^(https?:|mailto:|tel:|webcal:)/.test(href)) continue;
     if (href.startsWith('#')) {
       if (href.length > 1 && !ids.get(route).has(decodeURIComponent(href.slice(1)))) fail.push(`${route}: missing anchor ${href}`);
@@ -130,7 +131,8 @@ for (const [route, src] of pages) {
     if (!target) prose.push(`${route}: broken link ${href}`);
     else if (href.includes('#') && pages.has(target)) {
       const anchor = decodeURIComponent(href.split('#')[1]);
-      if (anchor && !ids.get(target).has(anchor)) prose.push(`${route}: missing anchor ${href}`);
+      // "#f=soc-2,gdpr" is a choice on the page (src/lib/address.ts), not an anchor.
+      if (anchor && !/^\w+=/.test(anchor) && !ids.get(target).has(anchor)) prose.push(`${route}: missing anchor ${href}`);
     }
   }
 }

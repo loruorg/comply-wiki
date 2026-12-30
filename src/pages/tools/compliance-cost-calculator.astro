@@ -285,6 +285,8 @@ const more = {
 </style>
 
 <script>
+  import { readChoice, writeChoice } from '@/lib/address';
+
   interface Range {
     lo: number;
     hi: number;
@@ -314,7 +316,7 @@ const more = {
       open: ranges.some((r) => r.open),
     });
 
-    const want = (new URLSearchParams(location.search).get('f') ?? '').split(',').filter(Boolean);
+    const want = readChoice('f');
     if (want.length) for (const b of boxes) b.checked = want.includes(b.value);
 
     const render = (first = false) => {
@@ -353,12 +355,7 @@ const more = {
         set('[data-note]', notes.join(' ') || 'Pick a second framework to see how much work they share.');
       }
 
-      if (!first) {
-        const u = new URL(location.href);
-        if (on.length) u.searchParams.set('f', on.join(','));
-        else u.searchParams.delete('f');
-        history.replaceState(null, '', u);
-      }
+      if (!first) writeChoice({ f: on });
     };
 
     for (const b of boxes) b.addEventListener('change', () => render());

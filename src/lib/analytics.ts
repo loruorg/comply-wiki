@@ -4,7 +4,7 @@
  * still names no other host.
  *
  * The index, comparison and crosswalk keep the reader's choices in the address
- * (?scope=, ?f=), so the count has the path only. A copy of the site on another
+ * (#scope=, #f=), so the count has the path only. A copy of the site on another
  * host counts nothing.
  */
 import { init } from '@micaforge/sdk';

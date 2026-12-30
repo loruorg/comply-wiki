@@ -96,7 +96,7 @@ use `.fig-mono`, `.fig-cond` and `.fig-sans` for text drawn in the SVG.
 - **Home**: cover (title, thesis, record table) beside Fig. 1, the card file;
   then the scope finder (nine statements to tick; the index rows they pull in
   get a tag saying how they bind, the rest step back, the answer is kept in
-  `?scope=`); then the index as four dividers whose rows line up into a
+  `#scope=`); then the index as four dividers whose rows line up into a
   comparison of the facts readers decide on; then how a page reads, with a live
   specimen of three checklist items; then the key facts and the questions; then
   the close.
@@ -119,7 +119,7 @@ use `.fig-mono`, `.fig-cond` and `.fig-sans` for text drawn in the SVG.
   the URL), two range charts (time to first result, cash in year one on a log
   scale) in which the chosen pair stands out marked A and B, and the whole
   sheet as a scrolling table with a sticky first column.
-- **Crosswalk** (`/crosswalk`): pick the frameworks you need (kept in `?f=`).
+- **Crosswalk** (`/crosswalk`): pick the frameworks you need (kept in `#f=`).
   A tally counts builds done one framework at a time, controls built once, and
   the duplicates avoided. Fig. 1, the loom: frameworks on the left, controls on
   the right, one thread per citation; chosen threads draw in, in the tab
