@@ -37,6 +37,8 @@ const pages = new Map(html.map((f) => [routeOf(f), readFileSync(f, 'utf8')]));
 function resolveTarget(path) {
   const clean = path.split('#')[0].split('?')[0];
   if (clean === '/' || clean === '') return '/';
+  // The Worker answers the MCP server's address (src/worker/mcp.ts).
+  if (clean === '/mcp') return clean;
   if (pages.has(clean)) return clean;
   if (existsSync(join(DIST, clean)) && statSync(join(DIST, clean)).isFile()) return clean;
   return null;
