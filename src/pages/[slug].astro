@@ -228,12 +228,10 @@ const shareText = f.condition;
             <dl class="costs">
               {f.cost.lines.map((line) => (
                 <div class="cost-row">
-                  <div class="cost-line">
-                    <dt class="cost-k">{line.label}</dt>
-                    <span class="leader" aria-hidden="true" />
-                    <dd class="cost-v">{line.value}</dd>
-                  </div>
-                  {line.note && <p class="cost-note">{line.note}</p>}
+                  <dt class="cost-k">{line.label}</dt>
+                  <span class="leader" aria-hidden="true" />
+                  <dd class="cost-v">{line.value}</dd>
+                  {line.note && <dd class="cost-note">{line.note}</dd>}
                 </div>
               ))}
             </dl>
@@ -542,30 +540,25 @@ const shareText = f.condition;
   }
 
   .cost-row {
+    display: grid;
+    grid-template-columns: minmax(0, auto) minmax(1.25rem, 1fr) minmax(0, auto);
+    align-items: baseline;
     padding: 0.65rem 0 0.7rem;
     border-bottom: 1px solid var(--color-rule);
   }
 
-  .cost-line {
-    display: flex;
-    align-items: baseline;
-  }
-
   .cost-k {
-    flex-shrink: 1;
     min-width: 0;
     font-size: 0.9375rem;
     line-height: 1.4;
     color: var(--color-ink-2);
   }
 
-  .cost-line .leader {
+  .cost-row .leader {
     margin-inline: 0.5rem;
   }
 
   .cost-v {
-    flex-shrink: 0;
-    max-width: 55%;
     text-align: right;
     font-stretch: 84%;
     font-weight: 680;
@@ -575,6 +568,7 @@ const shareText = f.condition;
   }
 
   .cost-note {
+    grid-column: 1 / -1;
     margin-top: 0.25rem;
     max-width: 60ch;
     font-size: 0.8125rem;

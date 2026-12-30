@@ -12,6 +12,7 @@ import { frameworksOf, related } from '@/lib/clusters';
 import { frameworks } from '@/data/frameworks';
 import { itemCount } from '@/data/types';
 import { SITE, abs, longDate, stampDate } from '@/lib/site';
+import { pictureOf } from '@/lib/pictures';
 import { breadcrumbs, faqPage, orgRef } from '@/lib/schema';
 
 export async function getStaticPaths() {
@@ -148,7 +149,7 @@ const paragraphs = (s: string) => s.split(/\n\s*\n/).map((p) => p.trim()).filter
       {
         d.image && (
           <figure class="bp-hero">
-            <img src={d.image} alt={/^illustration for /i.test(d.image_alt ?? '') ? '' : (d.image_alt ?? '')} decoding="async" fetchpriority="high" />
+            <img src={d.image} alt={/^illustration for /i.test(d.image_alt ?? '') ? '' : (d.image_alt ?? '')} {...pictureOf(d.image)} decoding="async" fetchpriority="high" />
           </figure>
         )
       }

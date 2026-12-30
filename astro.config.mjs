@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { pictureOf } from './src/lib/pictures.ts';
 import { markdownCopies } from './scripts/markdown.mjs';
 
 const SITE = 'https://comply.wiki';
@@ -100,6 +101,35 @@ function integrationDates() {
   return pages;
 }
 
+const rowHeads = {
+  name: 'comply-row-heads',
+  element: [
+    {
+      // A table whose first column has no title is a list of facts: that column names the rows.
+      filter: ['table'],
+      visit: (node) => {
+        const find = (parent, name) => (parent?.children ?? []).filter((c) => c.tagName === name);
+        const [corner] = find(find(find(node, 'thead')[0], 'tr')[0], 'th');
+        const words = (n) => n.value ?? (n.children ?? []).map(words).join('');
+        if (!corner || words(corner).trim()) return undefined;
+        const first = (row, change) => {
+          const cell = row.children.findIndex((c) => c.tagName === 'td' || c.tagName === 'th');
+          return { ...row, children: row.children.map((c, i) => (i === cell ? change(c) : c)) };
+        };
+        const rows = (part, change) => ({ ...part, children: part.children.map((r) => (r.tagName === 'tr' ? first(r, change) : r)) });
+        return {
+          ...node,
+          children: node.children.map((part) => {
+            if (part.tagName === 'thead') return rows(part, (c) => ({ ...c, tagName: 'td' }));
+            if (part.tagName === 'tbody') return rows(part, (c) => ({ ...c, tagName: 'th', properties: { ...c.properties, scope: 'row' } }));
+            return part;
+          }),
+        };
+      },
+    },
+  ],
+};
+
 /**
  * Markdown is used by blog posts and integration pages. The page title is the post's one h1,
  * so a body h1 becomes an h2; wide tables scroll inside their own region;
@@ -150,6 +180,8 @@ const blogBody = {
         if (/^illustration for /i.test(String(node.properties?.alt ?? ''))) ctx.setProperty(node, 'alt', '');
         ctx.setProperty(node, 'loading', 'lazy');
         ctx.setProperty(node, 'decoding', 'async');
+        const { srcset, ...rest } = pictureOf(String(node.properties?.src ?? '')) ?? {};
+        for (const [name, value] of Object.entries({ srcSet: srcset, ...rest })) if (value !== undefined) ctx.setProperty(node, name, value);
       },
     },
   ],
@@ -264,7 +296,7 @@ export default defineConfig({
     syntaxHighlight: false,
     processor: satteri({
       features: { smartPunctuation: { dashes: false }, gfm: { footnotes: { label: 'Sources' } } },
-      hastPlugins: [blogBody],
+      hastPlugins: [rowHeads, blogBody],
     }),
   },
   vite: {
