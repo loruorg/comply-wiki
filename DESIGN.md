@@ -78,7 +78,8 @@ use `.fig-mono`, `.fig-cond` and `.fig-sans` for text drawn in the SVG.
   progress, share, and print. A 3px bar along its foot fills as the checklist is
   worked.
 - **Thumb index** (`ThumbIndex`): fixed on the fore-edge from 1100px: Index,
-  four section tabs, Compare. The current tab is pulled out. Below 1100px it
+  four section tabs, then the shorter tabs that cut across them (Crosswalk,
+  Dates, Compare, Guides). The current tab is pulled out. Below 1100px it
   becomes a row of divider tabs under the running head.
 - **Page codes**: every framework has one (ATT 1 to ATT 5, PRV 1 and 2, SEC 1
   to 4, FWK 1), derived from the filing order in `src/data/frameworks/index.ts`.
