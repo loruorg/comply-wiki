@@ -60,6 +60,8 @@ function guideDates(frameworkDates) {
   pages.set('/tools', latest(tools.map((t) => t[2])));
   pages.set('/glossary', /GLOSSARY_UPDATED = '([^']+)'/.exec(source('glossary'))?.[1]);
   pages.set('/research/shared-controls', /updated: '([^']+)'/.exec(source('research'))?.[1]);
+  const vendors = source('vendors');
+  pages.set('/alternatives/vanta', latest([...vendors.matchAll(/(?:updated|checked): '(\d{4}-\d{2}-\d{2})'/g)].map((m) => m[1])));
   return pages;
 }
 

@@ -55,6 +55,25 @@ and its `milestones` drive the key-dates ruler. If it should appear in the
 index page's scope finder, add a statement to `src/data/finder.ts`. To put it on the crosswalk, add its
 cites to the controls in `src/data/crosswalk.ts`.
 
+## Pages for one search
+
+Each group is a data file with a template. Figures come from the framework files, so write a number in the text only
+when no field has it. Each entry has an `updated` date for the sitemap: change it with the text.
+
+| Pages | Data | Rule |
+| --- | --- | --- |
+| `/compare/<a>-vs-<b>` | `src/data/comparisons.ts` | One page for each search. A pair that a post already answers gets no page |
+| `/situations/<slug>` | `src/data/situations.ts` | An event or market, and the frameworks in the order to do them |
+| `/templates/<slug>` and its `.xlsx`, `.csv` | `src/data/templates.ts` | The columns follow the cited clauses. Example rows are invented |
+| `/tools/<slug>` | `src/data/tools.ts`, `src/data/clocks.ts` | Works without script as a table |
+| `/glossary` | `src/data/glossary.ts` | One definition for each term, with its frameworks |
+| `/research/shared-controls` | `src/lib/overlap.ts` | Counted from the crosswalk |
+| `/alternatives/vanta` | `src/data/vendors.ts` | Each fact from the vendor's own page, with the day it was read |
+
+`src/data/guides.ts` lists them all for llms.txt and the share cards. `src/lib/clusters.ts` links framework pages, posts and
+these pages. A choice that a page keeps in its address goes after the # (`src/lib/address.ts`), because search engines
+crawl each query string as one more page. `check-dist` fails on a link with a query string.
+
 ## Blog
 
 One Markdown file per post: `src/content/blog/<slug>.md`, published at

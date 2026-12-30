@@ -133,6 +133,11 @@ use `.fig-mono`, `.fig-cond` and `.fig-sans` for text drawn in the SVG.
   date (a range input over the tracks) that says what was last in force and
   what comes next per framework. `/deadlines.ics` is the same dates as a
   calendar feed.
+- **Reference in running text** (`GuideLayout`): comparisons, situations, templates, tools, glossary, research and
+  alternatives. The title in the display face, the answer first at 17 to 19px, then sections with an h2 on an ink rule, the
+  questions, and ruled links to what comes next. Facts of two subjects stand in `CompareTable`, which becomes a heading over
+  two values on a phone. A hub lists its pages with `LinkRows`. Files are offered with `Downloads`, the first one filled.
+  A bar beside a name in a tab colour (3px) marks the framework it belongs to.
 - **About**: numbered sections, the corrections address, a List of Effective
   Pages and a Record of Revisions, as a handbook carries them.
 - **Privacy and Terms** (`PolicyLayout`): a title, the date of the last change and

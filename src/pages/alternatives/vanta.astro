@@ -1,0 +1,231 @@
+---
+import GuideLayout from '@/layouts/GuideLayout.astro';
+import { ALTERNATIVES as A, VANTA, VENDORS } from '@/data/vendors';
+import { frameworkOf } from '@/lib/clusters';
+import { article, breadcrumbs } from '@/lib/schema';
+
+const soc2 = frameworkOf('soc-2');
+const platform = soc2.cost.lines.find((l) => l.label === 'Compliance automation platform');
+const own = soc2.sources.find((s) => s.url.startsWith('https://tailscale.com/'));
+if (!platform || !own) throw new Error('alternatives: the SOC 2 page has no platform cost line or no account of an audit without a platform');
+
+const all = [...VENDORS, VANTA];
+const checked = all.map((v) => v.checked).sort()[0]!;
+const month = new Date(`${checked}T00:00:00Z`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+
+const faq = [
+  {
+    q: 'Is there a free alternative to Vanta?',
+    a: 'Yes. Probo is free to self-host under the MIT licence, CISO Assistant has a free Community edition under AGPLv3, Comp AI has a free Community Edition under AGPLv3, and eramba has a free edition for your own servers. You run the server and the updates yourself.',
+  },
+  {
+    q: 'What does Vanta cost?',
+    a: `Vanta publishes no price. ${platform.note}`,
+  },
+  {
+    q: 'Can you get SOC 2 without a compliance platform?',
+    a: 'Yes. The CPA firm tests your controls and your evidence, and no rule asks for a platform. Tailscale has described its first SOC 2 Type 2 without one. Expect more manual evidence work.',
+  },
+  {
+    q: 'Does a compliance platform make you compliant?',
+    a: 'No. It collects evidence and reminds you of tasks. You still set the scope, write the risk assessment, fix access and pay an independent auditor.',
+  },
+  {
+    q: 'Is the cloud version of an open source tool open source too?',
+    a: 'Not always. Comp AI says that its Cloud product is proprietary and has its own codebase. Read the licence of the edition you will use.',
+  },
+];
+
+const more = {
+  heading: 'Where to go next',
+  groups: [
+    {
+      label: 'Do it without a platform',
+      links: [
+        { href: '/templates', text: 'Checklists and records as Excel and CSV files' },
+        { href: '/integrations/github-actions', text: 'A checklist as GitHub issues' },
+        { href: '/tools/compliance-cost-calculator', text: 'Compliance cost calculator' },
+        { href: '/soc-2', text: 'SOC 2 checklist and requirements' },
+      ],
+    },
+    {
+      label: 'Before you buy',
+      links: [
+        { href: '/situations/first-enterprise-deal', text: 'Compliance for your first enterprise deal' },
+        { href: '/research/shared-controls', text: 'How much compliance frameworks overlap' },
+      ],
+    },
+  ],
+};
+---
+
+<GuideLayout
+  title={A.title}
+  description={A.description}
+  path={A.path}
+  h1={A.name}
+  crumbs={[{ label: 'Alternatives' }, { label: 'Vanta' }]}
+  jsonLd={[
+    article({ headline: A.name, description: A.description, path: A.path }),
+    {
+      '@context': 'https://schema.org',
+      '@type': 'ItemList',
+      name: 'Alternatives to Vanta',
+      itemListElement: VENDORS.map((v, i) => ({ '@type': 'ListItem', position: i + 1, name: v.name, url: v.sources[0]!.url })),
+    },
+    breadcrumbs(['Vanta alternatives', A.path]),
+  ]}
+  faq={faq}
+  more={more}
+>
+  <Fragment slot="lead">
+    <p>
+      There are three ways out. Run an open source tool yourself: Probo, CISO Assistant or Comp AI. Buy a hosted platform with a published
+      price: Secureframe starts at $7,500 a year. Or use no platform for the first audit, and keep the evidence in a spreadsheet and your
+      ticket system.
+    </p>
+    <p>
+      Choose by who does the evidence work. A platform collects it from your tools. It cannot set your scope, write your risk assessment or
+      fix who has production access. That work stays with you.
+    </p>
+  </Fragment>
+
+  <section aria-labelledby="table">
+    <h2 id="table">Licence, hosting and price</h2>
+    <p class="gd-sub">
+      From each vendor's own page, read in {month}. Prices exclude the audit fee. comply.wiki is not affiliated with any of them.
+    </p>
+    <div class="al">
+      {
+        all.map((v) => (
+          <div class="al-row">
+            <div>
+              <h3>{v.name}</h3>
+              <p class="al-kind">{v.kind}</p>
+            </div>
+            <dl>
+              <div>
+                <dt>Hosting and licence</dt>
+                <dd>{v.hosting}</dd>
+              </div>
+              <div>
+                <dt>Published price</dt>
+                <dd>{v.price}</dd>
+              </div>
+              <div>
+                <dt>Fits</dt>
+                <dd>{v.fit}</dd>
+              </div>
+              <div>
+                <dt>Know first</dt>
+                <dd>{v.note}</dd>
+              </div>
+              <div>
+                <dt>Source</dt>
+                <dd>
+                  {v.sources.map((s, i) => (
+                    <>
+                      {i > 0 && ', '}
+                      <a href={s.url} rel="noopener">
+                        {s.label}
+                      </a>
+                    </>
+                  ))}
+                </dd>
+              </div>
+            </dl>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <section aria-labelledby="none">
+    <h2 id="none">No platform at all</h2>
+    <p>
+      For one framework and about twenty people this works. The evidence is heavy at the start of a SOC 2 observation window and then takes a
+      couple of hours a week.{' '}
+      <a href={own.url} rel="noopener">Tailscale wrote down how its first SOC 2 Type 2 went without automation</a>.
+    </p>
+    <p>
+      You need four things: the <a href="/templates">checklist as a workbook</a> with an owner and a date on each row,
+      a <a href="/templates/risk-register">risk register</a>, a <a href="/templates/user-access-review">quarterly access review</a>, and tickets that show
+      when each thing was done. You save {platform.value} in the first year, and you spend it in hours.
+    </p>
+  </section>
+
+  <section aria-labelledby="self">
+    <h2 id="self">Running an open source tool</h2>
+    <p>
+      The software is free and the server is yours, with the backups, the updates and the access rules that come with it. The tool then
+      holds your risk register and your list of weaknesses, so it goes into your own audit scope.
+    </p>
+    <p>
+      Read the licence before you build on it. MIT lets you change the code and keep the changes. AGPLv3 asks you to publish your changes
+      when others use the tool over a network. eramba lets you read the code and not change it.
+    </p>
+  </section>
+
+  <section aria-labelledby="stay">
+    <h2 id="stay">When Vanta is the better choice</h2>
+    <p>
+      Stay with Vanta, or choose it, when your company has dozens of SaaS tools and nobody has time to export lists from them. The number of
+      integrations is what you pay for: more than 400 on its page, more than 300 at Secureframe. It is also the simpler answer when a buyer
+      or an auditor already works in it.
+    </p>
+    <p>
+      Ask any hosted vendor for three things in writing before you sign: the price in year two, what an added framework costs, and how you
+      export your evidence when you leave.
+    </p>
+  </section>
+</GuideLayout>
+
+<style>
+  .al {
+    border-top: 1.5px solid var(--color-ink);
+  }
+
+  .al-row {
+    display: grid;
+    gap: 0.75rem 2rem;
+    padding: 1.15rem 0 1.25rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  @media (min-width: 720px) {
+    .al-row {
+      grid-template-columns: 11rem minmax(0, 1fr);
+    }
+  }
+
+  .al-row .al-kind {
+    margin-top: 0.2rem;
+    font-size: 0.875rem;
+    color: var(--color-ink-3);
+  }
+
+  .al-row dl {
+    display: grid;
+    gap: 0.5rem;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  @media (min-width: 720px) {
+    .al-row dl > div {
+      display: grid;
+      grid-template-columns: 9.5rem minmax(0, 1fr);
+      gap: 1rem;
+    }
+  }
+
+  .al-row dt {
+    color: var(--color-ink-3);
+  }
+
+  .al-row dd a {
+    text-decoration: underline;
+    text-decoration-color: var(--color-ink-faint);
+    text-underline-offset: 0.2em;
+  }
+</style>
