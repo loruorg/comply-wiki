@@ -46,7 +46,7 @@ const hipaa: Framework = {
     {
       key: 'externalCost',
       value: '$30k to $120k',
-      note: 'Mostly the SOC 2 and penetration test customers demand. HIPAA requires neither.',
+      note: 'Mostly the SOC 2 and penetration test customers demand. HIPAA requires neither. If your SOC 2 budget already has them, add only $5k to $20k.',
     },
     {
       key: 'internalEffort',

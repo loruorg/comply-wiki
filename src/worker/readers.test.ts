@@ -97,6 +97,8 @@ test('an address without a page goes to the page that it means', async () => {
   assert.equal(await to('/agents.md'), '/llms.txt');
   assert.equal(await to('/feed.xml'), '/blog/rss.xml');
   assert.equal(await to('/checklists/soc2.csv'), '/soc-2-checklist.csv');
+  assert.equal(await to('/gdpr-checklist.pdf'), '/gdpr');
+  assert.equal(await to('/compare/hipaa-vs-soc-2'), '/compare.md');
 });
 
 test('an unknown address answers 404 with the closest pages, in the form of the client', async () => {
@@ -106,6 +108,12 @@ test('an unknown address answers 404 with the closest pages, in the form of the 
   const agent = await read('/hipaa-breach-fines', '*/*');
   assert.equal(agent.status, 404);
   assert.match(await agent.text(), /\(https:\/\/comply\.wiki\/blog\/hipaa-breach-notification-rule\.md\)/);
-  assert.match(await (await read('/missing.png', '*/*')).text(), /data-similar hidden/);
+  assert.match(await (await read('/missing.png', 'text/html')).text(), /data-similar hidden/);
+  assert.match(await (await read('/missing.png', '*/*')).text(), /^# Page not found/);
+  for (const path of ['/openapi.json', '/api/nis2']) {
+    const data = await read(path);
+    assert.equal(data.status, 404);
+    assert.equal(((await data.json()) as { error: string }).error, 'not_found');
+  }
   assert.equal((await read('/%E0%A4%A')).status, 404);
 });
