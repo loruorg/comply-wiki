@@ -4,6 +4,7 @@ import { FAQ } from '@/data/faq';
 import { HOW_TAG, QUESTIONS } from '@/data/finder';
 import { bySlug, frameworks, inSection } from '@/data/frameworks';
 import { GUIDE_GROUPS } from '@/data/guides';
+import { ASKED } from '@/data/questions';
 import { SECTIONS, SECTION_ORDER, SPEC_LABELS, itemCount, type Framework, type Procedure, type SectionKey, type SpecKey } from '@/data/types';
 import { copyPath } from '@/worker/similar';
 import { isoDay, postPath, summary, type Post } from './blog';
@@ -135,6 +136,9 @@ export function frameworkToMarkdown(f: Framework): string {
   for (const item of f.commonFailures) {
     l.push(`### ${item.title}`, '', htmlToMarkdown(item.body), '');
   }
+
+  l.push('## Questions', '');
+  for (const x of ASKED[f.slug] ?? []) l.push(`### ${x.q}`, '', x.a, '');
 
   l.push('## Sources', '');
   for (const s of f.sources) {

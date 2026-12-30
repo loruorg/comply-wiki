@@ -14,6 +14,7 @@ import AgentActions from '@/components/AgentActions.astro';
 import Overlap from '@/components/Overlap.astro';
 import Downloads from '@/components/Downloads.astro';
 import MoreOn from '@/components/MoreOn.astro';
+import Questions from '@/components/Questions.astro';
 import Share from '@/components/Share.astro';
 import Timer from '@/figures/timer/Timer.astro';
 import Recorder from '@/figures/recorder/Recorder.astro';
@@ -26,7 +27,8 @@ import { CYCLES } from '@/figures/cycle/presets';
 import { frameworks, codeOf } from '@/data/frameworks';
 import { SECTIONS, itemCount, type Framework } from '@/data/types';
 import { SITE, abs } from '@/lib/site';
-import { article, breadcrumbs } from '@/lib/schema';
+import { article, breadcrumbs, faqPage } from '@/lib/schema';
+import { ASKED } from '@/data/questions';
 import { compareLinks, guideLinks, integrationLinks, situationLinks, templateLinks } from '@/lib/clusters';
 import { filesOf } from '@/lib/export';
 
@@ -56,11 +58,14 @@ const timer = TIMERS[f.slug];
 const cycle = CYCLES[f.slug];
 const timerIn = (list: Framework['procedures']) => !!timer && list.some((p) => p.id === timer.procedure);
 
+const questions = ASKED[f.slug]!;
+
 const jsonLd = [
   article(
     { headline: f.seo.title, description: f.seo.description, path: `/${f.slug}` },
     { about: { '@type': 'Thing', name: f.fullName, alternateName: [f.designation, ...(f.aka ?? [])] }, articleSection: section.label },
   ),
+  faqPage(questions),
   breadcrumbs([section.title, section.slug], [f.designation, `/${f.slug}`]),
 ];
 
@@ -254,6 +259,11 @@ const shareText = f.condition;
           <PageSection id="sources" n={N.sources} heading="Where this comes from">
             <Sources sources={f.sources} />
           </PageSection>
+
+          <section class="fw-qa" aria-labelledby="questions">
+            <h2 id="questions" class="t-head fw-qa-h">Questions about {f.designation}</h2>
+            <Questions items={questions} />
+          </section>
 
           <div class="fw-more">
             <MoreOn heading={`More on ${f.designation}`} groups={more} />
@@ -606,6 +616,18 @@ const shareText = f.condition;
     max-width: 66ch;
   }
 
+  .fw-qa-h {
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--color-ink);
+    font-size: 1.5rem;
+  }
+
+  @media (min-width: 640px) {
+    .fw-qa-h {
+      font-size: 1.75rem;
+    }
+  }
+
   .fw-files {
     margin: 0 0 1.75rem;
   }
@@ -615,6 +637,7 @@ const shareText = f.condition;
   }
 
   @media (min-width: 900px) {
+    .fw-qa,
     .fw-more,
     .fw-share {
       margin-left: var(--margin);

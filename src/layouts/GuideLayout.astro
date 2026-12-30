@@ -7,6 +7,7 @@
  */
 import BaseLayout, { type Tab } from '@/layouts/BaseLayout.astro';
 import MoreOn, { type MoreGroup } from '@/components/MoreOn.astro';
+import Questions from '@/components/Questions.astro';
 import type { SectionKey } from '@/data/types';
 import type { Crumb } from '@/components/SiteHeader.astro';
 import { faqPage, type Ld } from '@/lib/schema';
@@ -45,12 +46,7 @@ const ld = faq.length > 0 ? [...jsonLd, faqPage(faq)] : jsonLd;
           faq.length > 0 && (
             <section aria-labelledby="questions">
               <h2 id="questions">Questions</h2>
-              {faq.map((q) => (
-                <div class="gd-q">
-                  <h3>{q.q}</h3>
-                  <p>{q.a}</p>
-                </div>
-              ))}
+              <Questions items={faq} />
             </section>
           )
         }
@@ -219,11 +215,6 @@ const ld = faq.length > 0 ? [...jsonLd, faqPage(faq)] : jsonLd;
     text-decoration-thickness: 1px;
     text-decoration-color: var(--color-ink-faint);
     text-underline-offset: 0.2em;
-  }
-
-  .gd-q {
-    padding: 1.1rem 0 1.2rem;
-    border-bottom: 1px solid var(--color-rule);
   }
 
   .gd-more {
