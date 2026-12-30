@@ -7,7 +7,7 @@
  * request carries its version in `_meta` and there is no handshake. Before that,
  * a client opens with `initialize`. Nothing is kept between requests.
  */
-import { HOW_TAG, ORGANISER, QUESTIONS } from '../data/finder.ts';
+import { HOW_TAG, ORGANISER, QUESTIONS, type How } from '../data/finder.ts';
 
 interface Assets {
   fetch(request: Request): Promise<Response>;
@@ -31,12 +31,14 @@ const INVALID_PARAMS = -32602;
 const HEADER_MISMATCH = -32020;
 const UNSUPPORTED_VERSION = -32022;
 
+const COVERAGE = 'comply.wiki covers only these 12 frameworks. No result here does not mean that no law applies: other laws, such as the privacy and health laws of US states, are not in it.';
 const SERVER = { name: 'comply.wiki', title: 'comply.wiki', version: '1.0.0', websiteUrl: 'https://comply.wiki' };
 const INSTRUCTIONS =
   'Reference to 12 compliance frameworks for SaaS companies: SOC 2, ISO 27001, ISO 27701, HITRUST, FedRAMP, GDPR, CCPA, HIPAA, PCI DSS, EU AI Act, DORA and NIST CSF 2.0. ' +
   'Start with find_frameworks when it is not clear which ones apply. get_checklist has the full work list of one framework, with the state each item must be in and its clause. ' +
   'search_items finds a topic, such as encryption or breach notice, in every checklist. shared_controls shows the work that several frameworks share. ' +
-  'Give the user the url of what you use. It is a reference, not legal advice: do not tell a user that they are compliant.';
+  'The notes of a section change how its items apply, so read them. Give the user the url of what you use. ' +
+  `${COVERAGE} It is a reference, not legal advice: do not tell a user that they are compliant.`;
 
 /** What the static JSON holds, as far as the tools read it. src/lib/export.ts writes it. */
 interface Summary extends Json {
@@ -162,18 +164,43 @@ const whole = (args: Json, name: string, fallback: number, max: number): number 
 /** Text for the search: "sub-processor" is "subprocessor". Hyphens in a clause stay: CC6-1, AC-2. */
 const searchable = (s: string): string => s.toLowerCase().replace(/([a-z])-(?=[a-z])/g, '$1');
 /** The part of a word that its other forms share: "notification" and "notified" have "notif". */
-const stem = (word: string): string => (/^[a-z]{6,}$/.test(word) ? word.replace(/(ications?|ations?|ions?|ing|ed|ies|es|s|y)$/, '') : word);
+const stem = (word: string): string => (/^[a-z]{6,}$/.test(word) ? word.replace(/(ications?|ations?|ions?|ing|ed|ies|es|e|s|y)$/, '') : word);
 /** Finds a word at its start, and a short one only whole: "sso" is not in "processor". */
 const atWordStart = (word: string): RegExp => new RegExp(`(?<![a-z0-9])${RegExp.escape(word)}${word.length <= 3 ? '(?![a-z0-9])' : ''}`);
-/** Short forms that a question has and a checklist writes out. */
-const LONG_FORM: Record<string, string> = { mfa: 'multifactor', '2fa': 'multifactor', sso: 'single signon', pentest: 'penetration test', baa: 'business associate', dpia: 'impact assessment' };
+/** Terms of several words, as the one word that SAME has. */
+const PHRASES: [RegExp, string][] = [
+  [/\b(multi|two) ?factor( auth(entication)?)?\b|\b2fa\b/g, 'mfa'],
+  [/\bsingle sign ?on\b/g, 'sso'],
+  [/\bpen(etration)? ?test(s|ing)?\b/g, 'pentest'],
+  [/\bbusiness associate (agreement|contract)s?\b/g, 'baa'],
+];
+/** Words that a question and a checklist use for the same thing. */
+const SAME = [
+  ['mfa', 'multifactor'],
+  ['sso', 'single signon'],
+  ['pentest', 'penetration test'],
+  ['baa', 'business associate'],
+  ['dpia', 'impact assessment'],
+  ['encryption', 'cryptography'],
+  ['laptop', 'device', 'workstation', 'endpoint'],
+  ['stolen', 'theft', 'lost', 'loss'],
+  ['vendor', 'supplier', 'third part'],
+].map((group) => group.map(stem));
+const wordsOf = (query: string): RegExp[][] =>
+  PHRASES.reduce((s, [phrase, word]) => s.replace(phrase, word), searchable(query))
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((word) => (SAME.find((group) => group.includes(stem(word))) ?? [stem(word)]).map(atWordStart));
+
+/** What binds a company by law comes first. */
+const STRENGTH: How[] = ['law', 'cards', 'buyers', 'often', 'organiser'];
 
 const fact = (f: Framework, key: string) => f.facts.find((x) => x.key === key)?.value;
 
 const TOOLS: Record<string, Tool> = {
   list_frameworks: {
     title: 'List the frameworks',
-    description: 'Every framework with the condition that says when it applies, the number of checklist items and the addresses of its page and files.',
+    description: 'Every framework with the condition that says when it applies, the number of checklist items (incidentItemCount of them are steps for an incident) and the addresses of its page and files.',
     properties: {},
     async run(book) {
       return { frameworks: await book.index() };
@@ -185,23 +212,30 @@ const TOOLS: Record<string, Tool> = {
     properties: { statements: { type: 'array', items: { type: 'string', enum: QUESTIONS.map((q) => q.id) }, description: 'The ids of the true statements.' } },
     required: ['statements'],
     async run(book, args) {
-      const ids = need(texts(args, 'statements'), 'statements', 'find_frameworks');
+      const ids = Array.isArray(args.statements) && args.statements.length === 0 ? [] : (texts(args, 'statements') ?? []);
       const unknown = ids.filter((id) => !QUESTIONS.some((q) => q.id === id));
-      if (unknown.length) throw new ToolError(`There is no statement "${unknown.join('", "')}". Use the ids: ${QUESTIONS.map((q) => q.id).join(', ')}.`);
+      if (ids.length === 0 || unknown.length > 0) {
+        throw new ToolError(`${unknown.length > 0 ? `There is no statement "${unknown.join('", "')}".` : 'find_frameworks needs one or more statements.'} Send the ids that are true for the company, for example {"statements":["eu"]}. ${QUESTIONS.map((q) => `${q.id} = ${q.text}`).join('; ')}.`);
+      }
       const index = await book.index();
-      const found = new Map<string, { how: string; because: string[] }>();
+      const found = new Map<string, { how: How; because: string[] }>();
       for (const q of QUESTIONS.filter((x) => ids.includes(x.id))) {
         for (const { slug, how } of q.finds) {
-          const entry = found.get(slug) ?? { how: HOW_TAG[how], because: [] };
+          const entry = found.get(slug) ?? { how, because: [] };
+          if (STRENGTH.indexOf(how) < STRENGTH.indexOf(entry.how)) entry.how = how;
           entry.because.push(q.text);
           found.set(slug, entry);
         }
       }
-      if (found.size > 1 && !found.has(ORGANISER)) found.set(ORGANISER, { how: HOW_TAG.organiser, because: ['One control set can be mapped to all of the others'] });
-      return {
-        frameworks: index.filter((f) => found.has(f.slug)).map((f) => ({ slug: f.slug, designation: f.designation, ...found.get(f.slug), condition: f.condition, url: f.url })),
-        next: 'Call get_framework for the cost, time and dates of one, or shared_controls for the work they have in common.',
-      };
+      if (found.size > 1 && !found.has(ORGANISER)) found.set(ORGANISER, { how: 'organiser', because: ['One control set can be mapped to all of the others'] });
+      const frameworks = index
+        .flatMap((f) => {
+          const entry = found.get(f.slug);
+          return entry ? [{ entry, f }] : [];
+        })
+        .sort((a, b) => STRENGTH.indexOf(a.entry.how) - STRENGTH.indexOf(b.entry.how))
+        .map(({ entry, f }) => ({ slug: f.slug, designation: f.designation, how: HOW_TAG[entry.how], because: entry.because, condition: f.condition, url: f.url }));
+      return { frameworks, coverage: COVERAGE, next: 'Call get_framework for the cost, time and dates of one, or shared_controls for the work they have in common.' };
     },
   },
   get_framework: {
@@ -216,7 +250,7 @@ const TOOLS: Record<string, Tool> = {
   },
   get_checklist: {
     title: 'Get a checklist',
-    description: 'The checklist of a framework. Each item has the state it must be in, its clause, a short explanation and its address. By default the standing work; kind "incident" has the steps for when something went wrong, such as a breach.',
+    description: 'The checklist of a framework. Each item has the state it must be in, its clause, a short explanation and its address. The notes of a section are warnings and exceptions that change how its items apply. By default the standing work; kind "incident" has the steps for when something went wrong, such as a breach.',
     properties: {
       framework,
       kind: { type: 'string', enum: ['checklist', 'incident', 'all'], description: 'Default: checklist.' },
@@ -230,12 +264,23 @@ const TOOLS: Record<string, Tool> = {
       const section = text(args, 'section');
       const sections = f.procedures.filter((p) => (section ? p.id === section : kind === 'all' || p.kind === kind));
       if (sections.length === 0) throw new ToolError(`${f.designation} has no ${section ? `section "${section}"` : 'such sections'}. Its sections are: ${f.procedures.map((p) => p.id).join(', ')}.`);
-      return { slug: f.slug, designation: f.designation, url: f.url, notice: f.notice, timeToFirst: fact(f, 'timeToFirst'), externalCost: fact(f, 'externalCost'), sections };
+      const rest = f.procedures.filter((p) => !sections.includes(p));
+      const left = rest.reduce((n, p) => n + p.items.length, 0);
+      return {
+        slug: f.slug,
+        designation: f.designation,
+        url: f.url,
+        notice: f.notice,
+        timeToFirst: fact(f, 'timeToFirst'),
+        externalCost: fact(f, 'externalCost'),
+        sections,
+        ...(left > 0 ? { notShown: `${left} of ${f.itemCount} items are not in this answer: ${rest.map((p) => `${p.id} (${p.kind})`).join(', ')}. Use kind "all" for everything.` } : {}),
+      };
     },
   },
   search_items: {
     title: 'Search the checklists',
-    description: 'Checklist items about a topic, over every framework or the ones you name. All words must be in the item, for example "encryption", "access review", "subprocessor" or a clause such as "164.312".',
+    description: 'Checklist items about a topic, over every framework or the ones you name. Items with all of the words come back; when none has them all, those with some come under "partial". For example "encryption", "access review", "subprocessor" or a clause such as "164.312".',
     properties: {
       query: { type: 'string', description: 'One to five words.' },
       frameworks: frameworksArg('Only these frameworks. Default: all.'),
@@ -247,42 +292,44 @@ const TOOLS: Record<string, Tool> = {
       const limit = whole(args, 'limit', 20, 50);
       const names = texts(args, 'frameworks');
       const slugs = names ? await book.slugs(names) : (await book.index()).map((f) => f.slug);
-      const words = searchable(query)
-        .split(/\s+/)
-        .map((w) => [stem(w), ...(Object.hasOwn(LONG_FORM, w) ? [String(LONG_FORM[w])] : [])].map(atWordStart));
+      const words = wordsOf(query);
       const has = (where: string) => (forms: RegExp[]) => forms.some((form) => form.test(where));
       const books = await Promise.all([...new Set(slugs)].map((slug) => book.read<Framework>(slug)));
-      const hits = books.flatMap((f) =>
-        f.procedures.flatMap((p) =>
-          p.items.flatMap((i) => {
-            const head = searchable(`${i.item} ${i.response} ${i.cite ?? ''}`);
-            const all = `${head} ${searchable(`${p.title} ${i.detail ?? ''}`)}`;
-            if (!words.every(has(all))) return [];
-            return [{ rank: words.filter(has(head)).length, framework: f.slug, section: p.title, kind: p.kind, ...i }];
-          }),
-        ),
-      );
-      hits.sort((a, b) => b.rank - a.rank);
+      const found = books
+        .flatMap((f) =>
+          f.procedures.flatMap((p) =>
+            p.items.map((i) => {
+              const head = searchable(`${i.item} ${i.response} ${i.cite ?? ''}`);
+              const all = `${head} ${searchable(`${p.title} ${i.detail ?? ''}`)}`;
+              return { words: words.filter(has(all)).length, inHead: words.filter(has(head)).length, hit: { framework: f.slug, section: p.title, kind: p.kind, ...i } };
+            }),
+          ),
+        )
+        .filter((x) => x.words > 0)
+        .sort((a, b) => b.words - a.words || b.inHead - a.inHead);
+      const complete = found.filter((x) => x.words === words.length);
+      const items = (list: typeof found) => list.slice(0, limit).map((x) => x.hit);
+      if (complete.length > 0) return { total: complete.length, items: items(complete) };
       return {
-        total: hits.length,
-        items: hits.slice(0, limit).map(({ rank: _, ...hit }) => hit),
-        ...(hits.length === 0 ? { next: 'Nothing has all of these words. Try one word, or call shared_controls for the common topics.' } : {}),
+        total: 0,
+        ...(found.length > 0 ? { partial: items(found) } : {}),
+        next: `No item has all of these words${found.length > 0 ? '. The items under "partial" have some of them' : ''}. Try one other word, or read the whole list with get_checklist. ${COVERAGE}`,
       };
     },
   },
   shared_controls: {
     title: 'Compare the work of several frameworks',
-    description: 'Controls that a company builds once for several frameworks, such as MFA, access reviews or a risk assessment, with the clause of each framework. The most shared come first.',
+    description: 'Controls that a company builds once for several frameworks, such as MFA, access reviews or a risk assessment, with the clause of each framework. The most shared come first. A framework that is not listed can still cover the work.',
     properties: { frameworks: frameworksArg('The frameworks that the company needs. Default: all twelve.') },
     async run(book, args) {
       const names = texts(args, 'frameworks');
       const slugs = names ? new Set(await book.slugs(names)) : null;
-      const { controls } = await book.read<{ controls: Control[] }>('crosswalk');
+      const { controls, about } = await book.read<{ controls: Control[]; about: string }>('crosswalk');
       const mapped = controls
         .map((c) => ({ ...c, frameworks: c.frameworks.filter((m) => !slugs || slugs.has(m.slug)) }))
         .filter((c) => c.frameworks.length > 0)
         .sort((a, b) => b.frameworks.length - a.frameworks.length);
-      return { controls: mapped, shared: mapped.filter((c) => c.frameworks.length > 1).length, url: 'https://comply.wiki/crosswalk' };
+      return { about, controls: mapped, shared: mapped.filter((c) => c.frameworks.length > 1).length, url: 'https://comply.wiki/crosswalk' };
     },
   },
   upcoming_dates: {
@@ -364,7 +411,11 @@ async function handle(book: Book, message: unknown, headers: Headers): Promise<A
   if (id === undefined || (method === undefined && ('result' in message || 'error' in message))) return null;
   if (typeof method !== 'string') return failed(id, INVALID_REQUEST, 'Send a JSON-RPC 2.0 object with a method, for example tools/list.', 400);
   const params = isObject(message.params) ? message.params : {};
-  const stateless = headers.get('MCP-Protocol-Version') === STATELESS_VERSION || (isObject(params._meta) && `${META}/protocolVersion` in params._meta);
+  const spoken = headers.get('MCP-Protocol-Version');
+  if (spoken && !VERSIONS.includes(spoken) && method !== 'initialize') {
+    return failed(id, UNSUPPORTED_VERSION, `Unsupported protocol version in the MCP-Protocol-Version header. Use one of: ${VERSIONS.join(', ')}.`, 400, { supported: VERSIONS, requested: spoken });
+  }
+  const stateless = spoken === STATELESS_VERSION || (isObject(params._meta) && `${META}/protocolVersion` in params._meta);
   if (stateless) {
     const problem = statelessProblem(method, params, headers);
     if (problem) return failed(id, problem.code, problem.message, 400, problem.data);

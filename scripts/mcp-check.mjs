@@ -73,12 +73,21 @@ const checks = {
     const facts = await data('get_framework', { framework: 'ISO 27001' });
     assert.ok(facts.facts.length === 9 && facts.sources.length && !facts.procedures);
     const need = await data('find_frameworks', { statements: ['us-sec', 'eu'] });
-    assert.deepEqual(need.frameworks.map((f) => f.slug), ['soc-2', 'gdpr', 'nist-csf']);
+    assert.deepEqual(need.frameworks.map((f) => f.slug), ['gdpr', 'soc-2', 'nist-csf'], 'the law comes first');
+    assert.match(work.notShown, /9 of 39 items .*kind "all"/);
+    const scripts = (await data('get_checklist', { framework: 'pci-dss' })).sections.flatMap((s) => s.notes);
+    assert.ok(scripts.some((n) => /6\.4\.3 and 11\.6\.1 left SAQ A/.test(n.title)), 'the notes of a section come with it');
+    assert.ok((await data('get_framework', { framework: 'pci-dss' })).scopeNotes.length > 0);
     const hits = await data('search_items', { query: 'access reviews', frameworks: ['soc-2'] });
     assert.ok(hits.total > 0 && hits.items.every((i) => i.framework === 'soc-2' && i.url));
     for (const [one, other] of [['encryption', 'encrypted'], ['subprocessor', 'sub-processors'], ['notification', 'notify']]) {
       assert.equal((await data('search_items', { query: one })).total, (await data('search_items', { query: other })).total, one);
     }
+    const slugs = async (query) => (await data('search_items', { query, limit: 50 })).items?.map((i) => i.framework) ?? [];
+    assert.ok((await slugs('encryption')).includes('pci-dss'), 'cryptography is encryption');
+    assert.ok((await slugs('multi-factor authentication')).includes('soc-2'), 'MFA is multi-factor authentication');
+    const none = await data('search_items', { query: 'stolen laptop' });
+    assert.ok(none.total === 0 && none.partial.some((i) => i.framework === 'hipaa') && /only these 12/.test(none.next));
     assert.ok((await data('search_items', { query: 'SSO' })).items.every((i) => /single sign-on|sso/i.test(JSON.stringify(i))));
     assert.ok((await data('search_items', { query: '164.312' })).items.every((i) => i.framework === 'hipaa'));
     const shared = await data('shared_controls', { frameworks: ['soc-2', 'iso-27001'] });
@@ -91,7 +100,9 @@ const checks = {
     await refuses('get_checklist', {}, /needs framework/);
     await refuses('get_checklist', { framework: 'soc-2', format: 'md' }, /no argument "format"\. It takes: framework, kind, section/);
     await refuses('get_checklist', { framework: 'soc-2', section: 'nope' }, /Its sections are:/);
-    await refuses('find_frameworks', { statements: ['mars'] }, /Use the ids: eu/);
+    for (const args of [{ statements: ['mars'] }, { statements: [] }, {}]) await refuses('find_frameworks', args, /for example \{"statements":\["eu"\]\}\. eu = .*fed = /);
+    const future = await send('tools/list', undefined, { 'mcp-protocol-version': '2031-01-01' });
+    assert.deepEqual([future.status, future.body.error.code], [400, -32022]);
     await refuses('search_items', { query: 'mfa', limit: 500 }, /from 1 to 50/);
     const tool = await send('tools/call', { name: 'get_controls', arguments: {} });
     assert.match(tool.body.error.message, /The tools are: list_frameworks/);
