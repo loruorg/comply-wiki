@@ -3,6 +3,7 @@ import { Resvg } from '@resvg/resvg-js';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { HEX, SECTION_HEX } from './colors';
+import { SITE } from './site';
 import type { SectionKey } from '@/data/types';
 
 /**
@@ -172,7 +173,7 @@ function sectionCard(c: Extract<OgCard, { kind: 'section' }>): Node {
 
 function pageCard(c: Extract<OgCard, { kind: 'page' }>): Node {
   const children: Node[] = [
-    runningHead('Rev 2026-08', HEX.ink3),
+    runningHead(`Rev ${SITE.revision}`, HEX.ink3),
     el('div', { fontFamily: 'Display', fontSize: c.title.length > 24 ? 96 : 128, lineHeight: 0.88, color: HEX.ink, marginTop: 34, maxWidth: 1040 }, c.title.toUpperCase()),
     el('div', { fontFamily: 'Body', fontSize: 28, lineHeight: 1.35, color: HEX.ink2, marginTop: 20, maxWidth: 960 }, clamp(c.subtitle, 120)),
   ];

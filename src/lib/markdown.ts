@@ -3,6 +3,7 @@ import { KEY_FACTS } from '@/data/facts';
 import { FAQ } from '@/data/faq';
 import { HOW_TAG, QUESTIONS } from '@/data/finder';
 import { bySlug, frameworks, inSection } from '@/data/frameworks';
+import { GUIDE_GROUPS } from '@/data/guides';
 import { SECTIONS, SECTION_ORDER, SPEC_LABELS, itemCount, type Framework, type Procedure, type SectionKey, type SpecKey } from '@/data/types';
 import { copyPath } from '@/worker/similar';
 import { isoDay, postPath, summary, type Post } from './blog';
@@ -211,6 +212,10 @@ export function compareToMarkdown(): string {
     '/compare',
     'Costs and times are ranges for about twenty people starting near zero. A second framework costs less, because the evidence you already collect counts toward both. The notes on each fact are on the page of the framework.',
     ...SECTION_ORDER.flatMap((key) => [`## ${SECTIONS[key].label}`, factsTable(inSection(key))]),
+    ...GUIDE_GROUPS.filter((g) => g.hub.path === '/compare').flatMap((g) => [
+      '## Two at a time',
+      g.pages.map((p) => `- [${p.name}](${copyUrl(p.path)}): ${p.description}`).join('\n'),
+    ]),
   );
 }
 

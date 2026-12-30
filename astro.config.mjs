@@ -32,7 +32,25 @@ function reviewDates() {
   const newest = [...pages.values()].sort().at(-1);
   const sectionPath = { attest: '/attestations', privacy: '/privacy-law', sector: '/sector-regimes', framework: '/frameworks' };
   for (const [k, v] of bySection) pages.set(sectionPath[k], v);
-  for (const p of ['/', '/compare', '/about']) pages.set(p, newest);
+  for (const p of ['/', '/compare', '/crosswalk', '/deadlines', '/about']) pages.set(p, newest);
+  return pages;
+}
+
+/**
+ * Dates of the pages written in src/data: each entry of these files has a slug
+ * and the date its text last changed. A comparison also shows the facts of its
+ * two frameworks, so it is as current as the newest of the three.
+ */
+function guideDates(frameworkDates) {
+  const FILES = { comparisons: '/compare' };
+  const pages = new Map();
+  for (const [file, prefix] of Object.entries(FILES)) {
+    const src = readFileSync(fileURLToPath(new URL(`./src/data/${file}.ts`, import.meta.url)), 'utf8');
+    for (const [, slug, updated] of src.matchAll(/^ {4}slug: '([^']+)',\n {4}updated: '(\d{4}-\d{2}-\d{2})',/gm)) {
+      const shown = file === 'comparisons' ? slug.split('-vs-').map((s) => frameworkDates.get(`/${s}`)) : [];
+      pages.set(`${prefix}/${slug}`, [updated, ...shown].filter(Boolean).sort().at(-1));
+    }
+  }
   return pages;
 }
 
@@ -105,9 +123,14 @@ const blogBody = {
     },
     {
       // A whole paragraph in bold is plain text. A short bold line is a label and stays.
+      // The "Facts checked on" line goes: pages do not show the date of a review.
       filter: ['p'],
-      visit: (node) => {
+      visit: (node, ctx) => {
         const [only, ...rest] = node.children;
+        if (rest.length === 0 && /^Facts checked on .+ against \d+ sources?\.$/.test(only?.value ?? '')) {
+          ctx.removeNode(node);
+          return undefined;
+        }
         const length = (n) => n.value?.length ?? (n.children ?? []).reduce((sum, c) => sum + length(c), 0);
         return rest.length === 0 && only?.tagName === 'strong' && length(only) > 80 ? { ...node, children: only.children } : undefined;
       },
@@ -210,7 +233,7 @@ function securityHeaders() {
 
 const dates = reviewDates();
 const blog = blogDates();
-for (const [path, day] of [...blog.pages, ...integrationDates()]) dates.set(path, day);
+for (const [path, day] of [...guideDates(dates), ...blog.pages, ...integrationDates()]) dates.set(path, day);
 
 // https://astro.build/config
 export default defineConfig({

@@ -63,8 +63,9 @@ One Markdown file per post: `src/content/blog/<slug>.md`, published at
 (JSON-LD, printed as written in place of the generated BlogPosting and FAQPage).
 Other keys are ignored. The body starts at h2. The build prints a wholly bold
 paragraph as plain text, treats a picture whose alt text starts with
-"Illustration for" as decoration, and leaves out the front matter questions when
-the body has a "Frequently asked questions" section. Put a post's pictures in
+"Illustration for" as decoration, leaves out the front matter questions when
+the body has a "Frequently asked questions" section, and drops the line "Facts
+checked on ...", because pages show no review date. Put a post's pictures in
 `public/blog/<slug>/` and reference them as `/blog/<slug>/<file>`. With no posts,
 `/blog` is noindex and out of the sitemap. `check-dist` only warns about the
 text of posts, because they are written outside this repo.

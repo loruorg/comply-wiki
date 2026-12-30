@@ -1,0 +1,228 @@
+---
+/**
+ * A reference page in running text: comparisons, situations, templates, the
+ * glossary, research. The title in the display face, the answer first, then
+ * sections with an h2 on an ink rule, then the questions, then where to go
+ * next. Tools and tables sit in the same column.
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import MoreOn, { type MoreGroup } from '@/components/MoreOn.astro';
+import type { SectionKey } from '@/data/types';
+import type { Crumb } from '@/components/SiteHeader.astro';
+import { faqPage, type Ld } from '@/lib/schema';
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  h1: string;
+  crumbs: Crumb[];
+  jsonLd: Ld[];
+  section?: SectionKey;
+  tab?: SectionKey | 'index' | 'compare' | 'crosswalk' | 'deadlines' | 'about';
+  faq?: { q: string; a: string }[];
+  more?: { heading: string; groups: MoreGroup[] };
+}
+
+const { title, description, path, h1, crumbs, jsonLd, section, tab, faq = [], more } = Astro.props;
+const ld = faq.length > 0 ? [...jsonLd, faqPage(faq)] : jsonLd;
+---
+
+<BaseLayout title={title} description={description} path={path} section={section} tab={tab} ogType="article" jsonLd={ld} crumbs={crumbs}>
+  <div class="gd">
+    <article class="gd-art">
+      <header class="gd-head">
+        <h1 class="t-display gd-h1">{h1}</h1>
+        <div class="gd-lead">
+          <slot name="lead" />
+        </div>
+      </header>
+
+      <div class="gd-body">
+        <slot />
+
+        {
+          faq.length > 0 && (
+            <section aria-labelledby="questions">
+              <h2 id="questions">Questions</h2>
+              {faq.map((q) => (
+                <div class="gd-q">
+                  <h3>{q.q}</h3>
+                  <p>{q.a}</p>
+                </div>
+              ))}
+            </section>
+          )
+        }
+      </div>
+
+      {
+        more && (
+          <div class="gd-more">
+            <MoreOn heading={more.heading} groups={more.groups} />
+          </div>
+        )
+      }
+    </article>
+  </div>
+</BaseLayout>
+
+<style>
+  .gd {
+    max-width: 82rem;
+    margin-inline: auto;
+    padding: 2.25rem 1rem 0;
+    --margin: 5.5rem;
+  }
+
+  @media (min-width: 640px) {
+    .gd {
+      padding: 3rem 1.5rem 0;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .gd {
+      padding-left: calc(1.5rem + var(--margin));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .gd {
+      padding-right: 2.5rem;
+      padding-left: calc(2.5rem + var(--margin));
+    }
+  }
+
+  .gd-art {
+    max-width: 52.5rem;
+  }
+
+  .gd-h1 {
+    font-size: clamp(2.75rem, 10vw, 5rem);
+    color: var(--color-ink);
+    margin-left: -0.03em;
+    max-width: 16ch;
+  }
+
+  .gd-lead {
+    margin-top: 1.5rem;
+    max-width: 62ch;
+    font-stretch: 96%;
+    font-size: clamp(1.0625rem, 2vw, 1.1875rem);
+    line-height: 1.55;
+    color: var(--color-ink);
+  }
+
+  .gd-lead :global(p + p) {
+    margin-top: 0.8em;
+  }
+
+  .gd-body {
+    display: grid;
+    gap: 3.25rem;
+    margin-top: 3rem;
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    color: var(--color-ink-2);
+  }
+
+  .gd-body > :global(*) {
+    min-width: 0;
+  }
+
+  .gd-body :global(h2) {
+    padding-top: 0.8rem;
+    border-top: 1px solid var(--color-ink);
+    font-stretch: 86%;
+    font-weight: 680;
+    font-size: 1.5rem;
+    letter-spacing: -0.018em;
+    line-height: 1.15;
+    color: var(--color-ink);
+    scroll-margin-top: 5rem;
+  }
+
+  @media (min-width: 640px) {
+    .gd-body :global(h2) {
+      font-size: 1.75rem;
+    }
+  }
+
+  .gd-body :global(h3) {
+    font-stretch: 92%;
+    font-weight: 650;
+    font-size: 1.125rem;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+    color: var(--color-ink);
+    scroll-margin-top: 5rem;
+  }
+
+  .gd-body :global(h2 + *) {
+    margin-top: 1rem;
+  }
+
+  .gd-body :global(p) {
+    max-width: 66ch;
+  }
+
+  .gd-body :global(p + p),
+  .gd-body :global(h3 + p) {
+    margin-top: 0.7em;
+  }
+
+  .gd-body :global(.gd-list) {
+    display: grid;
+    gap: 0.45rem;
+    margin-top: 0.8rem;
+    max-width: 66ch;
+    padding-left: 1.3rem;
+    list-style: square;
+  }
+
+  .gd-body :global(ol.gd-list) {
+    list-style: decimal;
+  }
+
+  .gd-body :global(.gd-list li::marker) {
+    color: var(--color-ink-3);
+    font-size: 0.875em;
+  }
+
+  .gd-body :global(.gd-two) {
+    display: grid;
+    gap: 1.75rem 2.5rem;
+  }
+
+  @media (min-width: 720px) {
+    .gd-body :global(.gd-two) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .gd-body :global(.gd-sub) {
+    margin-bottom: 1.1rem;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--color-ink-3);
+  }
+
+  .gd-body :global(p a:not([class])),
+  .gd-body :global(li a:not([class])),
+  .gd-lead :global(a) {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: var(--color-ink-faint);
+    text-underline-offset: 0.2em;
+  }
+
+  .gd-q {
+    padding: 1.1rem 0 1.2rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .gd-more {
+    margin-top: 4rem;
+  }
+</style>

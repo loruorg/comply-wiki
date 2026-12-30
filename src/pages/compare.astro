@@ -1,11 +1,13 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import RangeChart from '@/components/RangeChart.astro';
+import MoreOn from '@/components/MoreOn.astro';
 import Share from '@/components/Share.astro';
 import { frameworks, inSection, codeOf } from '@/data/frameworks';
 import { SECTIONS, SECTION_ORDER, SPEC_LABELS, itemCount, type SpecKey, type Framework } from '@/data/types';
 import { SITE, abs } from '@/lib/site';
 import { breadcrumbs, webPage } from '@/lib/schema';
+import { compareLinks } from '@/lib/clusters';
 import { numberWord } from '@/lib/text';
 import { costRange, monthsRange, specValue } from '@/lib/ranges';
 
@@ -107,6 +109,10 @@ const jsonLd = [
         }
       </div>
     </section>
+
+    <div class="heads">
+      <MoreOn id="heads" heading="Head to head" groups={[{ label: 'Comparisons', links: await compareLinks([]) }]} />
+    </div>
 
     {/* ---- Time and money at a glance --------------------------------- */}
     <section class="charts" aria-labelledby="charts-h">
@@ -241,6 +247,10 @@ const jsonLd = [
     font-size: 1.0625rem;
     line-height: 1.6;
     color: var(--color-ink-2);
+  }
+
+  .heads {
+    margin-top: 4rem;
   }
 
   /* ---- Pair ------------------------------------------------------------ */

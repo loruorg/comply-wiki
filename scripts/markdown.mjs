@@ -56,6 +56,9 @@ function joined(nodes, read) {
 const plain = (node) => (isText(node) ? decode(node.value) : dropped(node) ? '' : joined(node.children ?? [], plain));
 const words = (node) => squash(plain(node)).trim();
 
+/** Texts that stand on their own lines on the page become sentences on one line. */
+const sentences = (texts) => texts.filter(Boolean).reduce((all, text) => (all ? `${all}${/[.:;,!?]$/.test(all) ? '' : '.'} ${text}` : text), '');
+
 /** Links are absolute, and go to the copy of a page that has one. */
 function address(href, page, copies) {
   if (href.startsWith('#')) return undefined;
@@ -96,7 +99,7 @@ function converter(page, copies) {
 
   const cell = (node) => {
     const parts = visible(node);
-    const text = parts.length > 1 && parts.every(isElement) ? parts.map((part) => lineOf([part])).filter(Boolean).join(' ') : lineOf(parts);
+    const text = parts.length > 1 && parts.every(isElement) ? sentences(parts.map((part) => lineOf([part]))) : lineOf(parts);
     return text.replaceAll('|', '\\|');
   };
   const table = (node) => {
@@ -134,7 +137,7 @@ function converter(page, copies) {
       }
     };
     visit(node);
-    return rows.map(([term, values]) => `- ${term}: ${values.join(' ')}`).join('\n');
+    return rows.map(([term, values]) => `- ${term}: ${sentences(values)}`).join('\n');
   };
   const code = (node) => {
     const raw = (child) => (isText(child) ? decode(child.value) : (child.children ?? []).map(raw).join(''));
@@ -151,7 +154,7 @@ function converter(page, copies) {
     if (isCard(node)) {
       const [title, ...rest] = visible(node).map(words).filter(Boolean);
       const href = address(attribute(node, 'href') ?? '', page, copies);
-      return [`- ${href ? `[${title}](${href})` : title}${rest.length ? `: ${rest.join(' ')}` : ''}`];
+      return [`- ${href ? `[${title}](${href})` : title}${rest.length ? `: ${sentences(rest)}` : ''}`];
     }
     switch (node.name) {
       case 'hr':

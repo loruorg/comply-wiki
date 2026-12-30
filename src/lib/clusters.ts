@@ -1,6 +1,12 @@
 import { frameworks, bySlug } from '@/data/frameworks';
 import type { Framework } from '@/data/types';
-import type { Post } from '@/lib/blog';
+import { COMPARISONS, comparisonPath } from '@/data/comparisons';
+import { allPosts, postPath, type Post } from '@/lib/blog';
+
+export interface Link {
+  href: string;
+  text: string;
+}
 
 /**
  * Which framework pages a post belongs to, read from its slug and title. Posts
@@ -29,8 +35,6 @@ export function frameworksOf(post: Post): Framework[] {
   return frameworks.filter((f) => NAMES[f.slug]!.test(text));
 }
 
-export const postsOn = (slug: string, all: Post[]): Post[] => all.filter((p) => frameworksOf(p).some((f) => f.slug === slug));
-
 /** Up to n other posts: shared frameworks count most, then shared tags, then the newest. */
 export function related(post: Post, all: Post[], n = 4): Post[] {
   const mine = new Set(frameworksOf(post).map((f) => f.slug));
@@ -52,3 +56,24 @@ export const frameworkOf = (slug: string): Framework => {
   if (!f) throw new Error(`no framework ${slug}`);
   return f;
 };
+
+/** Posts that compare two or more frameworks. */
+const isComparison = (p: Post) => frameworksOf(p).length > 1;
+
+const touches = (slugs: string[], mine: string[]) => slugs.length === 0 || mine.some((s) => slugs.includes(s));
+
+/** Every comparison on the site that involves one of the given frameworks (all of them for an empty list). */
+export async function compareLinks(slugs: string[]): Promise<Link[]> {
+  const pages = COMPARISONS.filter((c) => touches(slugs, [c.a, c.b])).map((c) => ({ href: comparisonPath(c), text: c.h1 }));
+  const posts = (await allPosts())
+    .filter((p) => isComparison(p) && touches(slugs, frameworksOf(p).map((f) => f.slug)))
+    .map((p) => ({ href: postPath(p.id), text: p.data.title }));
+  return [...pages, ...posts];
+}
+
+/** Every other post on one of the given frameworks, newest first. */
+export async function guideLinks(slugs: string[]): Promise<Link[]> {
+  return (await allPosts())
+    .filter((p) => !isComparison(p) && frameworksOf(p).some((f) => slugs.includes(f.slug)))
+    .map((p) => ({ href: postPath(p.id), text: p.data.title }));
+}

@@ -6,6 +6,7 @@ import CardFile from '@/figures/cabinet/CardFile.astro';
 import Finder from '@/components/Finder.astro';
 import KeyFacts from '@/components/KeyFacts.astro';
 import { FAQ } from '@/data/faq';
+import { faqPage } from '@/lib/schema';
 import { frameworks, inSection, codeOf } from '@/data/frameworks';
 import { SECTION_ORDER, SPEC_LABELS, itemCount } from '@/data/types';
 import { SITE, abs } from '@/lib/site';
@@ -31,6 +32,7 @@ const jsonLd = [
       url: abs(`/${f.slug}`),
     })),
   },
+  faqPage(FAQ.map((x) => ({ q: x.question, a: x.answer }))),
 ];
 
 const anatomy: [string, string][] = [

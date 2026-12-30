@@ -1,0 +1,140 @@
+---
+import GuideLayout from '@/layouts/GuideLayout.astro';
+import CompareTable from '@/components/CompareTable.astro';
+import { COMPARISONS, comparisonPath, sharedControls, type Comparison } from '@/data/comparisons';
+import { frameworks } from '@/data/frameworks';
+import { SPEC_LABELS, itemCount, type Framework, type SpecKey } from '@/data/types';
+import { article, breadcrumbs } from '@/lib/schema';
+import { compareLinks, frameworkOf, guideLinks } from '@/lib/clusters';
+import { numberWord, capitalise } from '@/lib/text';
+
+export function getStaticPaths() {
+  return COMPARISONS.map((c) => ({ params: { pair: c.slug }, props: { c } }));
+}
+
+interface Props {
+  c: Comparison;
+}
+
+const { c } = Astro.props;
+const a = frameworkOf(c.a);
+const b = frameworkOf(c.b);
+const path = comparisonPath(c);
+
+const keys = Object.keys(SPEC_LABELS) as SpecKey[];
+const cell = (f: Framework, k: SpecKey) => {
+  const row = f.spec.find((r) => r.key === k);
+  return { value: row?.value ?? '', note: row?.note };
+};
+const facts = [
+  ...keys.map((k) => ({ label: SPEC_LABELS[k], a: cell(a, k), b: cell(b, k) })),
+  { label: 'Items on our checklist', a: { value: String(itemCount(a)), href: `/${a.slug}#checklist` }, b: { value: String(itemCount(b)), href: `/${b.slug}#checklist` } },
+];
+
+const cite = (f: Framework, maps: { slug: string; cite: string; item?: string }[]) => {
+  const m = maps.find((x) => x.slug === f.slug)!;
+  return { value: m.cite, href: m.item ? `/${f.slug}#${f.slug}--${m.item}` : undefined };
+};
+const both = sharedControls(c.a, c.b);
+const bothRows = both.map((x) => ({ label: x.label, a: cite(a, x.maps), b: cite(b, x.maps) }));
+
+const more = {
+  heading: 'Where to go next',
+  groups: [
+    {
+      label: 'The full pages',
+      links: [a, b].map((f) => ({ href: `/${f.slug}`, text: `${f.designation} checklist and requirements` })),
+    },
+    { label: 'Other comparisons', links: (await compareLinks([c.a, c.b])).filter((l) => l.href !== path) },
+    { label: 'Guides', links: (await guideLinks([c.a, c.b])).slice(0, 6) },
+  ],
+};
+---
+
+<GuideLayout
+  title={c.seo.title}
+  description={c.seo.description}
+  path={path}
+  h1={c.h1}
+  tab="compare"
+  crumbs={[{ label: 'Compare', href: '/compare' }, { label: c.h1 }]}
+  jsonLd={[
+    article(
+      { headline: c.h1, description: c.seo.description, path },
+      { about: [a, b].map((f) => ({ '@type': 'Thing', name: f.designation, alternateName: f.fullName })) },
+    ),
+    breadcrumbs(['Compare', '/compare'], [c.h1, path]),
+  ]}
+  faq={c.faq}
+  more={more}
+>
+  <Fragment slot="lead">
+    {c.answer.map((p) => <p set:html={p} />)}
+  </Fragment>
+
+  <section aria-labelledby="facts">
+    <h2 id="facts">Side by side</h2>
+    <p class="gd-sub">
+      Costs and times are ranges for a company of about twenty people that starts near zero. <a href={`/compare?a=${a.slug}&b=${b.slug}`}>Compare
+      any two of the {frameworks.length}</a>.
+    </p>
+    <CompareTable
+      caption={`${a.designation} and ${b.designation} compared`}
+      head={['Fact', a.designation, b.designation]}
+      links={[`/${a.slug}`, `/${b.slug}`]}
+      rows={facts}
+    />
+  </section>
+
+  {
+    c.parts.map((p) => (
+      <section>
+        <h2>{p.heading}</h2>
+        {p.body.map((x) => (
+          <p set:html={x} />
+        ))}
+      </section>
+    ))
+  }
+
+  <section aria-labelledby="which">
+    <h2 id="which">Which one first</h2>
+    <div class="gd-two">
+      {
+        (
+          [
+            [a, c.pickA],
+            [b, c.pickB],
+          ] as [Framework, string[]][]
+        ).map(([f, list]) => (
+          <div>
+            <h3>{f.designation}, when</h3>
+            <ul class="gd-list">
+              {list.map((x) => (
+                <li>{x}</li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <section aria-labelledby="both">
+    <h2 id="both">Doing both</h2>
+    {c.both.map((p) => <p set:html={p} />)}
+  </section>
+
+  <section aria-labelledby="shared">
+    <h2 id="shared">{capitalise(numberWord(both.length))} controls that count for both</h2>
+    <p class="gd-sub">
+      The clause each one cites, from the <a href={`/crosswalk?f=${a.slug},${b.slug}`}>crosswalk of shared controls</a>. A linked clause
+      opens the checklist item.
+    </p>
+    <CompareTable
+      caption={`Controls cited by both ${a.designation} and ${b.designation}`}
+      head={['Control', a.designation, b.designation]}
+      rows={bothRows}
+    />
+  </section>
+</GuideLayout>

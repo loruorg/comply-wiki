@@ -7,6 +7,7 @@ import { capitalise, numberWord, plural } from '@/lib/text';
 import { specValue } from '@/lib/ranges';
 import { CONTROLS } from '@/data/crosswalk';
 import { BOOK_DATES } from '@/lib/timeline';
+import { GUIDES } from '@/data/guides';
 
 export const getStaticPaths: GetStaticPaths = () => {
   const total = frameworks.reduce((n, f) => n + itemCount(f), 0);
@@ -88,6 +89,13 @@ export const getStaticPaths: GetStaticPaths = () => {
       },
     },
   ];
+
+  for (const g of GUIDES) {
+    cards.push({
+      path: g.path.slice(1),
+      card: { kind: 'page', title: g.name, subtitle: g.description, foot: 'Free · ungated · sourced', url: `${host}${g.path}` },
+    });
+  }
 
   for (const key of SECTION_ORDER) {
     const s = SECTIONS[key];
