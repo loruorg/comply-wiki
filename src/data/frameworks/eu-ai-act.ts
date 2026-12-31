@@ -46,7 +46,7 @@ const euAiAct: Framework = {
     },
     {
       key: 'internalEffort',
-      value: '20 to 80 hours',
+      value: '25 to 85 hours',
       note: 'Outside Annex III. High-risk providers should expect ten times more.',
     },
     {
