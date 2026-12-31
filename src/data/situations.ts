@@ -531,7 +531,7 @@ export const SITUATIONS: Situation[] = [
   },
   {
     slug: 'us-consumer-traffic',
-    updated: '2026-12-30',
+    updated: '2026-12-31',
     name: 'High traffic from US consumers',
     h1: 'Privacy law for US consumer traffic',
     seo: {
@@ -595,7 +595,7 @@ export const SITUATIONS: Situation[] = [
       },
       {
         q: 'What are the CCPA thresholds?',
-        a: 'Over $26,625,000 in annual revenue, or buying, selling or sharing data of 100,000 or more consumers or households a year, or half of annual revenue from selling or sharing personal information.',
+        a: 'Over $28,488,750 in annual revenue, or buying, selling or sharing data of 100,000 or more consumers or households a year, or half of annual revenue from selling or sharing personal information.',
       },
     ],
   },

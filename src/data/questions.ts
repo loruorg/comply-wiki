@@ -81,10 +81,10 @@ export const ASKED: Record<string, Asked[]> = {
     { q: 'How long does GDPR compliance take?', a: `${gdpr('timeToFirst')} to a defensible baseline, with ${gdpr('externalCost')} for counsel and a representative and ${gdpr('internalEffort')} of your own time. Mapping the data takes the longest.` },
   ],
   ccpa: [
-    { q: 'Who has to comply with the CCPA?', a: 'For-profit companies that do business in California and pass one threshold: over $26,625,000 in annual revenue, data of 100,000 or more consumers or households a year bought, sold or shared, or half of revenue from selling or sharing data.' },
+    { q: 'Who has to comply with the CCPA?', a: 'For-profit companies that do business in California and pass one threshold: over $28,488,750 in annual revenue, data of 100,000 or more consumers or households a year bought, sold or shared, or half of revenue from selling or sharing data.' },
     { q: 'Does the CCPA apply to employee data?', a: 'Yes. The exemptions for staff and business contacts ended on 1 January 2023. Employees, applicants and contractors have the same rights, and they need a notice at collection.' },
     { q: 'Does the CCPA require a cookie banner?', a: 'No. It requires a notice and an opt-out that works, not consent before cookies. A "Do Not Sell or Share" link and Global Privacy Control have to stop the ad tags.' },
-    { q: 'What is the fine for a CCPA violation?', a: `${ccpa('exposure')}, or $7,988 if it is intentional or involves a minor you know is under 16. The count is per violation, so it grows with the number of people.` },
+    { q: 'What is the fine for a CCPA violation?', a: `${ccpa('exposure')}, or $8,547 if it is intentional or involves a minor you know is under 16. The count is per violation, so it grows with the number of people.` },
     { q: 'Is the CPRA a separate law?', a: 'No. It amended the CCPA from 1 January 2023, and the two are read as one law.' },
     { q: 'Does the CCPA apply to nonprofits?', a: 'No. Nonprofits and government agencies are not businesses under the Act.' },
   ],

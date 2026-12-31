@@ -29,7 +29,7 @@ export const VANTA: Vendor = {
   fit: 'Teams that use many SaaS tools and want evidence collected from all of them.',
   note: 'Its page names integrations with more than 400 tools, and it has a directory of auditors.',
   sources: [{ label: 'Vanta, plans and pricing', url: 'https://www.vanta.com/pricing' }],
-  checked: '2026-12-30',
+  checked: '2026-12-31',
 };
 
 export const VENDORS: Vendor[] = [
@@ -45,7 +45,7 @@ export const VENDORS: Vendor[] = [
       { label: 'Probo, pricing', url: 'https://www.probo.com/pricing' },
       { label: 'Probo, source repository', url: 'https://github.com/getprobo/probo' },
     ],
-    checked: '2026-12-30',
+    checked: '2026-12-31',
   },
   {
     id: 'ciso-assistant',
@@ -59,7 +59,7 @@ export const VENDORS: Vendor[] = [
       { label: 'intuitem, CISO Assistant pricing', url: 'https://intuitem.com/pricing/' },
       { label: 'CISO Assistant, source repository', url: 'https://github.com/intuitem/ciso-assistant-community' },
     ],
-    checked: '2026-12-30',
+    checked: '2026-12-31',
   },
   {
     id: 'comp-ai',
@@ -73,7 +73,7 @@ export const VENDORS: Vendor[] = [
       { label: 'Comp AI, pricing', url: 'https://www.trycomp.ai/pricing' },
       { label: 'Comp AI Community Edition, source repository', url: 'https://github.com/trycompai/comp' },
     ],
-    checked: '2026-12-30',
+    checked: '2026-12-31',
   },
   {
     id: 'eramba',
@@ -87,7 +87,7 @@ export const VENDORS: Vendor[] = [
       { label: 'eramba, editions and prices', url: 'https://www.eramba.org/' },
       { label: 'eramba, questions on licence and billing', url: 'https://www.eramba.org/faqs' },
     ],
-    checked: '2026-12-30',
+    checked: '2026-12-31',
   },
   {
     id: 'secureframe',
@@ -98,7 +98,7 @@ export const VENDORS: Vendor[] = [
     fit: 'Teams that want the same kind of product as Vanta with a published starting price.',
     note: 'Its page names more than 300 integrations. Single sign-on is in the higher plan.',
     sources: [{ label: 'Secureframe, packages', url: 'https://secureframe.com/pricing' }],
-    checked: '2026-12-30',
+    checked: '2026-12-31',
   },
 ];
 

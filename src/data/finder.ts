@@ -29,7 +29,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'ca',
-    text: 'You do business in California with over $26.625M revenue, buy, sell or share data on 100,000+ Californians, or earn half your revenue from selling or sharing it',
+    text: 'You do business in California with over $28,488,750 in revenue, buy, sell or share data on 100,000+ Californians, or earn half your revenue from selling or sharing it',
     finds: [{ slug: 'ccpa', how: 'law' }],
   },
   {

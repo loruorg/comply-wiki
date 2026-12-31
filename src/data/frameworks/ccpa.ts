@@ -8,7 +8,7 @@ const ccpa: Framework = {
   aka: ['CPRA', 'CCPA/CPRA', 'California privacy law'],
 
   condition:
-    'You do business in California and have over $26,625,000 in annual revenue, buy, sell or share data on 100,000+ consumers or households a year, or earn half your revenue from selling or sharing it.',
+    'You do business in California and have over $28,488,750 in annual revenue, buy, sell or share data on 100,000+ consumers or households a year, or earn half your revenue from selling or sharing it.',
   notFor:
     'Companies under all three thresholds. The 100,000 test counts consumers and households, not customers: ad pixels on a busy site can cross it.',
 
@@ -51,8 +51,8 @@ const ccpa: Framework = {
     },
     {
       key: 'exposure',
-      value: '$2,663 per violation',
-      note: '$7,988 if intentional or involving a known minor under 16.',
+      value: '$2,849 per violation',
+      note: '$8,547 if intentional or involving a known minor under 16. Rates from 1 January 2027.',
     },
   ],
 
@@ -67,7 +67,7 @@ const ccpa: Framework = {
     { date: '2023-01-01', label: 'CPRA amendments apply; HR and B2B exemptions end' },
     { date: '2025-01-01', label: 'Thresholds and fines adjusted for inflation' },
     { date: '2026-01-01', label: 'Risk assessment, audit and ADMT rules take effect' },
-    { date: '2027-01-01', label: 'ADMT duties and wider deletion right apply' },
+    { date: '2027-01-01', label: 'New thresholds and fines; ADMT, wider deletion apply' },
     { date: '2028-04-01', label: 'First assessment filings and $100m+ audits due' },
     { date: '2030-04-01', label: 'Audits due for companies under $50m' },
   ],
@@ -86,10 +86,10 @@ const ccpa: Framework = {
   applicability: {
     body: [
       'You are a business if you are for-profit, do business in California, decide why and how personal information is processed, and meet one threshold. There is no employee count or small-business exemption.',
-      'Ignore the $25 million in the statute and the Attorney General FAQ. The adjusted figure is $26,625,000; the next adjustment takes effect 1 January 2027.',
+      'Ignore the $25 million in the statute and the Attorney General FAQ. The adjusted figure is $28,488,750 from 1 January 2027. It was $26,625,000 in 2025 and 2026. The next adjustment takes effect in January 2029.',
     ],
     triggers: [
-      'Over $26,625,000 gross revenue in the preceding calendar year.',
+      'Over $28,488,750 gross revenue in the preceding calendar year.',
       'Buying, selling or sharing personal information of 100,000+ consumers or households a year.',
       'Half or more of annual revenue from selling or sharing personal information.',
       'Common control and branding with a business that meets a threshold.',
@@ -337,7 +337,7 @@ const ccpa: Framework = {
           response: 'Calculated',
           severity: 'warning',
           detail:
-            '$107 to $799 per consumer per incident, or actual damages if greater. Across a breached user table, this usually exceeds any fine.',
+            '$114 to $855 per consumer per incident, or actual damages if greater. Across a breached user table, this usually exceeds any fine.',
         },
         {
           id: 'pra-notify',
@@ -415,8 +415,8 @@ const ccpa: Framework = {
       primary: true,
     },
     {
-      label: 'CPPA, inflation adjustment to the thresholds and penalties effective 1 January 2025',
-      url: 'https://cppa.ca.gov/announcements/2024/20241217.html',
+      label: 'CPPA, monetary thresholds and penalties effective 1 January 2027, with the earlier amounts',
+      url: 'https://cppa.ca.gov/regulations/cpi_adjustment.html',
       primary: true,
     },
     {
@@ -436,7 +436,7 @@ const ccpa: Framework = {
     },
     {
       label: 'CalPrivacy, data broker registration and DROP',
-      url: 'https://privacy.ca.gov/data-brokers',
+      url: 'https://privacy.ca.gov/drop-for-data-brokers/',
       primary: true,
     },
     {
@@ -501,7 +501,7 @@ const ccpa: Framework = {
     },
   ],
 
-  reviewed: '2026-10-18',
+  reviewed: '2026-12-31',
 
   seo: {
     title: 'CCPA and CPRA checklist for SaaS: free Excel and CSV',
