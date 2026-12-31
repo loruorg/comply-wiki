@@ -38,6 +38,7 @@ export const ASKED: Record<string, Asked[]> = {
     { q: 'How long is a SOC 2 report valid?', a: 'A report has no expiry date. It covers a stated period, and buyers expect a new one every year with no gap. A bridge letter from your management covers the months since the period ended, three at most.' },
     { q: 'Can you fail a SOC 2 audit?', a: 'There is no pass mark. The opinion can be clean, qualified or adverse. A report with some exceptions can still have a clean opinion, and in one 2024 benchmark 55% of reports had at least one exception.' },
     { q: 'Does SOC 2 require penetration testing?', a: 'No. A test is one of several examples in a point of focus, and points of focus are not mandatory. Customers often ask for one, so most companies buy it.' },
+    { q: 'Are the SOC 2 criteria changing in 2027?', a: 'A draft of new Trust Services Criteria is open for comment until 15 January 2027. If the AICPA approves it, it applies to engagements that begin on or after 31 December 2027, and a CPA firm may use it earlier. Until then, reports use the 2017 criteria.' },
     { q: 'Who needs SOC 2?', a: 'Companies that sell to US businesses with a vendor security review. No law requires it. If your buyers have never asked, wait.' },
   ],
   'iso-27001': [

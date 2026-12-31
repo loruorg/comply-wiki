@@ -67,6 +67,8 @@ const soc2: Framework = {
     { date: '2018-12-15', label: '2017 Trust Services Criteria required' },
     { date: '2022-10-15', label: 'SOC 2 guide updated for 2022 points of focus' },
     { date: '2026-05-14', label: 'AICPA tells peer reviewers to flag template SOC 2 work' },
+    { date: '2027-01-15', label: 'Comments close on the draft 2027 criteria' },
+    { date: '2027-12-31', label: 'Draft 2027 criteria would take effect', tentative: true },
   ],
 
   schedule: {
@@ -94,6 +96,13 @@ const soc2: Framework = {
       'You sell only to small businesses that run no vendor security review.',
       'You are pre-product. Buyers give no weight to a report on a system that nobody uses.',
       'Your buyers accept ISO 27001 instead, which is common outside the United States.',
+    ],
+    callouts: [
+      {
+        kind: 'note',
+        title: 'New criteria are a draft, not yet in force',
+        body: 'The AICPA published draft 2027 Trust Services Criteria in October 2026 and takes comments until 15 January 2027. If approved, they apply to engagements that begin on or after 31 December 2027, and a firm may adopt them earlier. EY counts 20 Common Criteria in the draft against 33 now, so controls would need a new mapping. Plan a first report on the 2017 criteria, and ask your CPA firm when it will switch.',
+      },
     ],
   },
 
@@ -553,6 +562,16 @@ const soc2: Framework = {
       primary: true,
     },
     {
+      label: 'AICPA, proposed 2027 Trust Services Criteria: comment period and effective date (28 October 2026)',
+      url: 'https://www.aicpa-cima.com/news/article/aicpa-proposes-update-of-soc-2-r-trust-services-criteria-to-enhance-the-relevance-usability-and-value-of-cpas-reports',
+      primary: true,
+    },
+    {
+      label: 'AICPA, exposure drafts of the 2027 Trust Services Criteria and Description Criteria',
+      url: 'https://www.aicpa-cima.com/resources/download/aicpa-exposure-drafts-proposed-2027-soc-2-trust-services-criteria-and-description-criteria',
+      primary: true,
+    },
+    {
       label: 'AICPA, SOC 2 guide, updated as of 15 October 2022',
       url: 'https://www.aicpa-cima.com/cpe-learning/publication/soc-2-reporting-on-an-examination-of-controls-at-a-service-organization-relevant-to-security-availability-processing-integrity-confidentiality-or-privacy-OPL',
       primary: true,
@@ -575,6 +594,11 @@ const soc2: Framework = {
     {
       label: 'ISACA, 2017 Trust Services Criteria required for periods ending on or after 15 December 2018',
       url: 'https://www.isaca.org/resources/news-and-trends/isaca-now-blog/2019/the-next-challenge-in-it-compliance-reporting-soc2-2017-trust-services-criteria',
+      primary: false,
+    },
+    {
+      label: 'EY, SOC 2 Trust Services Criteria 2027 updates, count of criteria in the draft',
+      url: 'https://www.ey.com/en_us/insights/technology-risk/soc-2-trust-services-criteria-2027-updates',
       primary: false,
     },
     {
@@ -609,7 +633,7 @@ const soc2: Framework = {
     },
   ],
 
-  reviewed: '2026-10-18',
+  reviewed: '2026-12-31',
 
   seo: {
     title: 'SOC 2 checklist for SaaS companies: free Excel and CSV',
