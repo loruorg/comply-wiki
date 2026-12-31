@@ -30,7 +30,7 @@ const fedramp: Framework = {
   whatItIs: [
     'FedRAMP lets one security review serve every federal agency. Under the Consolidated Rules for 2026 it issues a FedRAMP Certification, formerly an authorization, in Classes A to D. Class A is for entry and non-sensitive use; B, C and D loosely match Low, Moderate and High. Most agency deals need Class C.',
     'FedRAMP 20x is certified by FedRAMP directly, without an agency sponsor, and checks Key Security Indicators (KSIs) by automation. Rev5, the legacy type, needs an agency to authorize you against the NIST SP 800-53 Rev 5 baseline and sponsor you.',
-    '20x Classes A, B and C are open. A Class D (High) pilot is proposed for December 2026 to March 2027; its draft requirements, RFC-0036, are open for comment until 19 November 2026. The 2026 rules bind every provider from 1 January 2027. In October 2026 the Marketplace lists 544 certified services, 32 of them 20x.',
+    '20x Classes A, B and C are open. A Class D (High) pilot is planned for January to June 2027, for 10 services that have already applied for Class C. FedRAMP plans the final Class D rules by the end of July 2027. The 2026 rules bind every provider from 1 January 2027. In December 2026 the Marketplace lists 581 certified services, 51 of them 20x.',
   ],
 
   milestones: [
@@ -38,8 +38,8 @@ const fedramp: Framework = {
     { date: '2024-07-25', label: 'OMB M-24-15 sets the modernisation policy' },
     { date: '2026-06-24', label: 'Consolidated Rules for 2026 published' },
     { date: '2026-08-31', label: '20x Classes B and C open to all providers' },
-    { date: '2026-12-01', label: 'Class D (High) pilot applications open', tentative: true },
     { date: '2027-01-01', label: '2026 rules mandatory for all providers' },
+    { date: '2027-01-07', label: 'Class D (High) pilot applications close', tentative: true },
     { date: '2027-06-11', label: 'New Rev5 applications no longer accepted' },
   ],
 
@@ -107,14 +107,14 @@ const fedramp: Framework = {
           item: 'Class',
           response: 'Lowest the buyer accepts',
           detail:
-            'A: non-sensitive use, on an existing assessment plus 7 KSIs. B: most Low use. C: most Low and Moderate use. D: not yet open on 20x.',
+            'A: non-sensitive use, on an existing assessment plus 8 KSIs, 3 of them fixed and 5 of your choice. B: most Low use. C: most Low and Moderate use. D: not yet open on 20x.',
         },
         {
           id: 'fr-sponsor',
           item: 'Agency sponsor',
           response: 'Rev5 only',
           detail:
-            'The Lost Sponsor and Ready Conversion pipelines take only providers that qualified between January 2025 and March 2026.',
+            'Lost Sponsor and Ready Conversion certify without one, but only providers that qualified between January 2025 and December 2026. Apply by 26 March 2027. Lost Sponsor also needs a pre-application by 26 January.',
         },
         {
           id: 'fr-3pao',
@@ -254,7 +254,7 @@ const fedramp: Framework = {
           item: 'Report recipients',
           response: 'All notified',
           detail:
-            'Email fedramp_security@fedramp.gov, use each agency customer’s own procedure, and update your Trust Center. FedRAMP no longer expects direct CISA reports; some contracts still do. Rev5 providers on legacy rules: 1 hour, CISA included.',
+            'Email fedramp_security@fedramp.gov and use each agency customer’s own procedure. A Trust Center update is optional. FedRAMP no longer expects direct CISA reports; some contracts still do. Rev5 providers on legacy rules: 1 hour, CISA included.',
         },
         {
           id: 'fr-inc-conmon',
@@ -289,7 +289,7 @@ const fedramp: Framework = {
 
   cost: {
     body: [
-      'No 20x price has a track record yet. The 20x figures are vendor estimates from a SOC 2 baseline, and they disagree; get quotes. The Rev5 Moderate figure is the ceiling.',
+      'FedRAMP puts Class A at under $10,000 and under two months once you hold a SOC 2 Type II, Class B at about $100,000 and Class C at about $200,000. The 20x figures below are vendor estimates from a SOC 2 baseline, and they disagree, so get quotes. The Rev5 Moderate figure is the ceiling.',
     ],
     lines: [
       { label: 'SOC 2 Type II, the usual Class A entry', value: '$21.5k to $77k', note: 'Year one from near zero. See the SOC 2 page.' },
@@ -318,14 +318,14 @@ const fedramp: Framework = {
 
   sources: [
     { label: 'FedRAMP, programme home and Marketplace counts', url: 'https://www.fedramp.gov/', primary: true },
-    { label: 'FedRAMP 20x, phases and classes', url: 'https://www.fedramp.gov/20x/', primary: true },
+    { label: 'FedRAMP 20x, phases, classes and cost estimates', url: 'https://www.fedramp.gov/20x/', primary: true },
     { label: 'Consolidated Rules for 2026, important dates', url: 'https://www.fedramp.gov/2026/timeline/', primary: true },
     { label: 'Consolidated Rules for 2026, what is changing', url: 'https://www.fedramp.gov/2026/providers/updating/changes/', primary: true },
     { label: 'Consolidated Rules for 2026, certification paths and sponsors', url: 'https://www.fedramp.gov/2026/providers/start/path/', primary: true },
     { label: 'Consolidated Rules for 2026, choosing a class', url: 'https://www.fedramp.gov/2026/providers/start/class/', primary: true },
     {
       label: 'Consolidated Rules for 2026, Class A certification rules',
-      url: 'https://www.fedramp.gov/2026/reference/20x/a/fedramp-certification/',
+      url: 'https://www.fedramp.gov/2026/providers/20x/a/fedramp-certification/',
       primary: true,
     },
     {
@@ -335,23 +335,23 @@ const fedramp: Framework = {
     },
     {
       label: 'Consolidated Rules for 2026, incident evaluation and communication (Class C)',
-      url: 'https://www.fedramp.gov/2026/reference/20x/c/incident-evaluation-and-communication/',
+      url: 'https://www.fedramp.gov/2026/providers/20x/c/incident-evaluation-and-communication/',
       primary: true,
     },
     { label: 'FedRAMP notice NTC-0012, incident rules and CISA reporting (3 June 2026)', url: 'https://www.fedramp.gov/notices/0012/', primary: true },
     {
       label: 'Consolidated Rules for 2026, significant change notification',
-      url: 'https://www.fedramp.gov/2026/providers/20x/rules/significant-change-notification/',
+      url: 'https://www.fedramp.gov/2026/reference/significant-change-notification/',
       primary: true,
     },
     {
       label: 'Consolidated Rules for 2026, collaborative continuous monitoring',
-      url: 'https://www.fedramp.gov/2026/providers/20x/rules/collaborative-continuous-monitoring/',
+      url: 'https://www.fedramp.gov/2026/reference/collaborative-continuous-monitoring/',
       primary: true,
     },
     {
       label: 'Consolidated Rules for 2026, annual independent assessment',
-      url: 'https://www.fedramp.gov/2026/providers/20x/rules/independent-verification-and-validation/',
+      url: 'https://www.fedramp.gov/2026/reference/independent-verification-and-validation/',
       primary: true,
     },
     {
@@ -364,8 +364,9 @@ const fedramp: Framework = {
       url: 'https://www.fedramp.gov/2026-07-30-fedramp-certification-paths-are-heating-up/',
       primary: true,
     },
-    { label: 'FedRAMP RFC-0033, proposed Class D pilot', url: 'https://www.fedramp.gov/rfcs/0033/', primary: true },
-    { label: 'FedRAMP RFC-0036, Class D cloud-hosted pilot requirements (15 October 2026)', url: 'https://www.fedramp.gov/rfcs/0036/', primary: true },
+    { label: 'FedRAMP notice NTC-0023, the Class D pilot (8 December 2026)', url: 'https://www.fedramp.gov/notices/0023/', primary: true },
+    { label: 'FedRAMP 20x Phase 4, Class D pilot schedule', url: 'https://www.fedramp.gov/20x/phase4/d/schedule/', primary: true },
+    { label: 'FedRAMP notice NTC-0020, Rev5 closeout routes and deadlines (1 December 2026)', url: 'https://www.fedramp.gov/notices/0020/', primary: true },
     { label: 'FedRAMP Authorization Act, Public Law 117-263', url: 'https://www.fedramp.gov/2026/authority/law/', primary: true },
     {
       label: 'OMB Memorandum M-24-15, modernising FedRAMP (July 2024)',
@@ -388,7 +389,7 @@ const fedramp: Framework = {
     { label: 'Paramify, FedRAMP certification cost estimates (2026)', url: 'https://www.paramify.com/blog/fedramp-cost', primary: false },
   ],
 
-  reviewed: '2026-10-18',
+  reviewed: '2026-12-31',
 
   seo: {
     title: 'FedRAMP checklist and costs for SaaS: 20x Classes A to D',

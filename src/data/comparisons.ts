@@ -119,7 +119,7 @@ export const COMPARISONS: Comparison[] = [
     a: 'gdpr',
     b: 'ccpa',
     slug: 'gdpr-vs-ccpa',
-    updated: '2026-12-30',
+    updated: '2026-12-31',
     h1: 'GDPR vs CCPA',
     seo: {
       title: 'GDPR vs CCPA: who each binds and what differs',
@@ -135,7 +135,7 @@ export const COMPARISONS: Comparison[] = [
         heading: 'Who is bound',
         body: [
           'GDPR has three routes in: an establishment in the EU, offering goods or services to people there (a free tier counts), or monitoring their behaviour. Analytics, ad pixels and retargeting on a marketing site are monitoring, which is how most US SaaS companies are caught.',
-          'CCPA has three thresholds, and one is enough. The first is over $26,625,000 in annual revenue. The second is buying, selling or sharing the data of 100,000 or more consumers or households a year. The third is half of revenue from selling or sharing. Visitors tracked by ad pixels count toward the 100,000, so a busy site can cross it with few customers.',
+          'CCPA has three thresholds, and one is enough. The first is over $28,488,750 in annual revenue. The second is buying, selling or sharing the data of 100,000 or more consumers or households a year. The third is half of revenue from selling or sharing. Visitors tracked by ad pixels count toward the 100,000, so a busy site can cross it with few customers.',
         ],
       },
       {
@@ -155,7 +155,7 @@ export const COMPARISONS: Comparison[] = [
       {
         heading: 'What it costs to get wrong',
         body: [
-          'GDPR fines reach 20 million euro or 4% of worldwide group turnover, whichever is higher. CCPA fines are counted per violation: $2,663, or $7,988 if intentional or involving a known minor. Californians can also sue after a breach of certain unencrypted data, for $107 to $799 each per incident.',
+          'GDPR fines reach 20 million euro or 4% of worldwide group turnover, whichever is higher. CCPA fines are counted per violation: $2,849, or $8,547 if intentional or involving a known minor. Californians can also sue after a breach of certain unencrypted data, for $114 to $855 each per incident.',
         ],
       },
     ],
@@ -602,7 +602,7 @@ export const COMPARISONS: Comparison[] = [
     a: 'soc-2',
     b: 'fedramp',
     slug: 'soc-2-vs-fedramp',
-    updated: '2026-12-30',
+    updated: '2026-12-31',
     h1: 'SOC 2 vs FedRAMP',
     seo: {
       title: 'SOC 2 vs FedRAMP: what changes for federal buyers',
@@ -623,7 +623,7 @@ export const COMPARISONS: Comparison[] = [
       {
         heading: 'Classes, and where SOC 2 fits',
         body: [
-          'FedRAMP certifies in Classes A to D. Class A is for entry and non-sensitive use, and needs an existing assessment plus 7 Key Security Indicators. Classes B, C and D loosely match Low, Moderate and High. Most agency deals need Class C.',
+          'FedRAMP certifies in Classes A to D. Class A is for entry and non-sensitive use, and needs an existing assessment plus 8 Key Security Indicators. Classes B, C and D loosely match Low, Moderate and High. Most agency deals need Class C.',
           'Once an agency uses your Class A service you have 12 months to begin the move to Class B or higher, so budget for the second step before you take the first. New Rev5 applications close on 11 June 2027.',
         ],
       },
