@@ -36,5 +36,5 @@ export function pictureOf(src: string): { width: number; height: number; srcset?
   const size = webpSize(file);
   if (!size) return undefined;
   if (size.width <= SMALL) return size;
-  return { ...size, srcset: `${smallPath(src)} ${SMALL}w, ${src} ${size.width}w`, sizes: '(min-width: 768px) 704px, 100vw' };
+  return { ...size, srcset: `${smallPath(src)} ${SMALL}w, ${src} ${size.width}w`, sizes: '(min-width: 768px) 704px, calc(100vw - 2rem)' };
 }
