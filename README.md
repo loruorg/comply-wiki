@@ -90,6 +90,9 @@ checked on ...", because pages show no review date. Put a post's pictures in
 `/blog` is noindex and out of the sitemap. `check-dist` only warns about the
 text of posts, because they are written outside this repo.
 
+The service that writes the posts publishes two a week, on Tuesday and Friday.
+Keep that rate until Google has `/soc-2`, `/gdpr` and `/hipaa` in its index.
+
 ## Markdown copies
 
 Each page has a Markdown copy at its address plus `.md`, and the index at `/index.md`.
