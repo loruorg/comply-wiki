@@ -25,7 +25,7 @@ const nistCsf: Framework = {
     { key: 'externalCost', value: '$0 to $50k', note: 'The framework is free. Consulting is optional.' },
     {
       key: 'internalEffort',
-      value: '40 to 120 hours',
+      value: '50 to 140 hours',
       note: 'One person who knows the estate, plus interviews. Less if your SOC 2 evidence is current.',
     },
     { key: 'exposure', value: 'None', note: 'No regulator and no fine. Skipping it costs duplicated work.' },

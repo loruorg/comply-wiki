@@ -474,7 +474,7 @@ const hipaa: Framework = {
       { label: 'Policies and procedures across 22 standards', value: '60 to 120 hrs' },
       { label: 'Technical controls', value: '80 to 200 hrs', note: 'Unique IDs, audit logging and review, encryption, automatic logoff, emergency access.' },
       { label: 'BAA programme, both directions', value: '30 to 60 hrs' },
-      { label: 'SOC 2 Type 2', value: '$15k to $50k', note: 'Not required by HIPAA. Required by your customers.' },
+      { label: 'SOC 2 Type 2', value: '$15k to $50k', note: 'Not required by HIPAA. Required by your customers. The SOC 2 page has its cost line by line.' },
       { label: 'Penetration test', value: '$10k to $30k', note: 'Not required today. The 2025 proposal would make it annual.' },
       { label: 'Counsel for the BAA template', value: '$5k to $20k' },
       { label: 'HITRUST, only if contractually required', value: '$20k to $250k+', note: 'An e1 at the bottom, an r2 at the top. Disproportionate at this size unless a large payer or health system mandates it.' },
