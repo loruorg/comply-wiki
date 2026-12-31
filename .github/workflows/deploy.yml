@@ -12,9 +12,10 @@ on:
 permissions:
   contents: read
 
-# One deploy at a time. A newer push waits, then deploys the newest commit.
+# One deploy at a time, in push order. A newer push waits, and it cancels no deploy.
 concurrency:
   group: deploy
+  queue: max
   cancel-in-progress: false
 
 env:
