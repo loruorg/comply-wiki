@@ -1,5 +1,7 @@
 # comply.wiki
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-loruorg-comply-wiki-0feb5e5a/badge.svg)](https://www.tensorblock.co/mcp/servers/github-loruorg-comply-wiki-0feb5e5a)
+
 [comply.wiki](https://comply.wiki) is a free, ungated reference to the compliance frameworks SaaS companies get asked
 for. Every framework follows one structure, so a reader who works through one
 page knows where to look on every other, and any two can be compared directly.
