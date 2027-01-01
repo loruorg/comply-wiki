@@ -295,9 +295,9 @@ const fedramp: Framework = {
           item: 'Significant change notification',
           response: 'Sent on time',
           severity: 'caution',
-          cite: 'SCN-TRF-NIP, SCN-TRF-NFP, SCN-TRF-NAF, SCN-ADP-NTF',
+          cite: 'SCN-TRF-NIP, SCN-TRF-NFP, SCN-TRF-NAF, SCN-TRF-NAV, SCN-ADP-NTF',
           detail:
-            'Transformative: notify 30 business days before you start, again 10 before, and within 5 after you finish. Adaptive: within 10 business days after. Routine patching: no notice.',
+            'Transformative: notify 30 business days before you start, again 10 before, within 5 after you finish, and within 5 after you verify the result. Adaptive: within 10 business days after. Routine patching: no notice.',
         },
         {
           id: 'fr-boundary-drift',

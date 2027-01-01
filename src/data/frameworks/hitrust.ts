@@ -196,6 +196,14 @@ const hitrust: Framework = {
             'Your assessor tests within a 90-day fieldwork window. Submission needs a quality review reservation, bookable a year ahead.',
         },
         {
+          id: 'ht-capa',
+          item: 'Corrective action plans',
+          response: 'Recorded and on track',
+          cite: 'Assessment Handbook v1.2, 13.9, 15.4.9, 15.4.21',
+          detail:
+            'HITRUST requires one for each control that scores below its thresholds: the action, an owner and a date, entered in MyCSF before you submit. On an r2, the interim checks your progress. A fixed control needs 90 days again before retesting.',
+        },
+        {
           id: 'ht-qa',
           item: 'HITRUST quality review',
           response: 'Passed',
@@ -285,13 +293,6 @@ const hitrust: Framework = {
           cite: 'Assessment Handbook v1.2, 15.3.1',
           detail:
             'Any in-scope security event, including a breach, once confirmed or after 60 days of investigation. HITRUST may suspend or revoke. HIPAA breach duties run separately.',
-        },
-        {
-          id: 'ht-capa',
-          item: 'Corrective action plan',
-          response: 'Recorded',
-          cite: 'Assessment Handbook v1.2, 13.9.5, 15.4.21',
-          detail: 'Track gaps as corrective action plans in MyCSF. Fixed controls again need 90 days before retesting.',
         },
         {
           id: 'ht-interim-impact',

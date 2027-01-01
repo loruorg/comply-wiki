@@ -267,7 +267,7 @@ const euAiAct: Framework = {
           response: 'Retained',
           cite: 'Arts. 19(1), 26(6)',
           detail:
-            'The automatic logs are your evidence of what the system did. Provider and deployer each keep the logs they control for at least six months.',
+            'The automatic logs are your evidence of what the system did. Provider and deployer each keep the logs they control for at least six months, unless another law, such as data protection law, sets a different period.',
         },
       ],
     },
