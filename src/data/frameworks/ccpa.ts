@@ -224,7 +224,7 @@ const ccpa: Framework = {
           response: 'Within 45 days',
           cite: '1798.130(a)(1), (2); CCR 7021',
           detail:
-            'Verification time counts; you may extend once by 45 days with notice. From 1 January 2027, deletion covers data about the consumer from any source, and online-only businesses must offer a web form.',
+            'Verification time counts; you may extend once by 45 days with notice. From 1 January 2027, deletion covers data about the consumer from any source, and online-only businesses must offer an online method, such as a web form, as well as an email address.',
         },
         {
           id: 'limit-sensitive',
