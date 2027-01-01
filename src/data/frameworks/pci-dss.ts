@@ -129,6 +129,7 @@ const pciDss: Framework = {
           id: 'roles',
           item: 'Merchant and service provider roles',
           response: 'Separated',
+          cite: 'Appendix G, FAQ 1602',
           severity: 'warning',
           detail:
             'Decide which you are for each payment flow. Many SaaS companies are both, and each role validates on a different form to a different party.',
@@ -137,6 +138,7 @@ const pciDss: Framework = {
           id: 'cde',
           item: 'Cardholder data environment',
           response: 'Mapped',
+          cite: 'Req 1.2.4, 12.5.2',
           detail:
             'Every system that stores, processes, or transmits account data, plus every system connected to it or able to affect its security. Draw a data flow for each payment channel.',
         },
@@ -153,6 +155,7 @@ const pciDss: Framework = {
           id: 'level',
           item: 'Merchant or service provider level',
           response: 'Confirmed with acquirer',
+          cite: 'FAQ 1436',
           detail:
             'Each card brand sets levels by annual transaction volume, with its own thresholds. Ask your acquirer which level and evidence apply.',
         },
@@ -160,8 +163,9 @@ const pciDss: Framework = {
           id: 'saq-type',
           item: 'Validation instrument',
           response: 'Agreed',
+          cite: 'SAQ eligibility, FAQ 1602',
           detail:
-            'SAQ A, SAQ A-EP, SAQ D for Service Providers, or a Report on Compliance by a QSA. Agree it with your acquirer or card brand before you start.',
+            'SAQ A, SAQ A-EP, SAQ D for Merchants, SAQ D for Service Providers, or a Report on Compliance by a QSA. Agree it with your acquirer or card brand before you start.',
         },
         {
           id: 'tpsp',
@@ -273,19 +277,19 @@ const pciDss: Framework = {
           id: 'script-inventory',
           item: 'Payment page script inventory',
           response: 'Maintained and justified',
-          cite: '6.4.3',
+          cite: '6.4.3, FAQ 1588',
           severity: 'warning',
           detail:
-            'Every script on a payment page must be authorised, integrity-checked, and listed with a written justification. This covers scripts on your page that hosts a provider iframe. Scripts inside the iframe are the provider’s job.',
+            'Every script on a payment page must be authorised, integrity-checked, and listed with a written justification. This covers scripts on your page that hosts a provider iframe. Scripts inside the iframe are the provider’s job. An SAQ A merchant with an iframe can instead get its provider’s confirmation that the solution, set up as instructed, protects the page from script attacks.',
         },
         {
           id: 'tamper-detection',
           item: 'Change and tamper detection',
           response: 'Deployed',
-          cite: '11.6.1',
+          cite: '11.6.1, FAQ 1588',
           severity: 'warning',
           detail:
-            'Alerts on unauthorised changes to the HTTP headers and content of payment pages as the browser receives them. Run it at least weekly, or as often as a targeted risk analysis sets.',
+            'Alerts on unauthorised changes to the HTTP headers and content of payment pages as the browser receives them. Run it at least weekly, or as often as a targeted risk analysis sets. The same provider confirmation can replace it for an SAQ A merchant with an iframe.',
         },
         {
           id: 'asv-saq-a',
@@ -321,6 +325,7 @@ const pciDss: Framework = {
           id: 'defined',
           item: 'Defined approach',
           response: 'Default',
+          cite: 'Section 8, Appendix B',
           detail:
             'Implement each requirement as written. Compensating controls remain available where a documented legitimate constraint exists.',
         },
@@ -345,7 +350,7 @@ const pciDss: Framework = {
           id: 'breach-acquirer',
           item: 'Acquirer and card brands notified',
           response: 'Within 3 days',
-          cite: 'Visa WTDIC',
+          cite: 'Visa WTDIC, A.1 to A.3',
           severity: 'warning',
           detail:
             'Visa requires a report within 3 calendar days of evidence that raises a reasonable suspicion, then an incident report within 3 more. Tell your acquirer at once. Your merchant agreement may be stricter.',
@@ -354,6 +359,7 @@ const pciDss: Framework = {
           id: 'breach-preserve',
           item: 'Evidence preserved',
           response: 'Intact',
+          cite: 'Visa WTDIC, A.7',
           severity: 'warning',
           detail:
             'Isolate compromised systems from the network. Do not power them off, reboot them, log in, or change passwords on them, and keep every log.',
@@ -362,6 +368,7 @@ const pciDss: Framework = {
           id: 'breach-pfi',
           item: 'PCI Forensic Investigator',
           response: 'Engaged if required',
+          cite: 'Visa WTDIC, A.5',
           detail:
             'If Visa requires a PCI Forensic Investigator, you have 5 business days to contract one from the Council list. The investigator reports directly to Visa.',
         },
@@ -369,6 +376,7 @@ const pciDss: Framework = {
           id: 'breach-compliance-state',
           item: 'Compliance at time of breach',
           response: 'Evidenced',
+          cite: 'Visa Core Rules, ID 0001054',
           detail:
             'Visa may waive assessments if the forensic investigation finds no evidence of non-compliance before and at the time of the breach. Only continuous evidence makes that case.',
         },
@@ -382,6 +390,7 @@ const pciDss: Framework = {
           id: 'change-reassess',
           item: 'Eligibility re-checked',
           response: 'Before launch',
+          cite: 'Req 6.5.2, 12.5.2',
           detail:
             'A new integration can change your questionnaire. Review payment page changes before they ship.',
         },
@@ -527,7 +536,7 @@ const pciDss: Framework = {
     },
   ],
 
-  reviewed: '2026-10-18',
+  reviewed: '2027-01-01',
 
   seo: {
     title: 'PCI DSS 4.0.1 checklist for SaaS: free Excel and CSV',

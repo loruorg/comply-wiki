@@ -130,12 +130,13 @@ const ccpa: Framework = {
           response: 'Complete',
           severity: 'warning',
           detail:
-            'Every property: marketing site, docs, blog, status page, microsites, apps. Tractor Supply must now scan for trackers at least quarterly.',
+            'Every property: marketing site, docs, blog, status page, microsites, apps. Scan them again at least quarterly, the interval that the CPPA set in its order against Tractor Supply.',
         },
         {
           id: 'sale-share-determination',
           item: 'Sale and share determination',
           response: 'Documented per recipient',
+          cite: '1798.140(j), (ad), (ag) to (ai)',
           detail:
             'Per recipient: service provider, contractor or third party; and sale, share or neither.',
         },
@@ -143,6 +144,7 @@ const ccpa: Framework = {
           id: 'sensitive-data',
           item: 'Sensitive personal information identified',
           response: 'Mapped',
+          cite: '1798.140(ae)',
           detail:
             'Precise geolocation, government IDs, account credentials, racial or ethnic origin, religion, union membership, message contents, genetic, biometric, neural and health data, sex life and sexual orientation.',
         },
@@ -150,6 +152,7 @@ const ccpa: Framework = {
           id: 'minors',
           item: 'Under-16 handling',
           response: 'Determined',
+          cite: '1798.120(c), (d); CCR 7070, 7071',
           detail:
             'Selling or sharing data of a consumer you know is under 16 needs opt-in: from the consumer at 13 to 15, from a parent under 13. Wilful disregard of age counts as knowing.',
         },
@@ -163,6 +166,7 @@ const ccpa: Framework = {
           id: 'notice-at-collection',
           item: 'Notice at collection',
           response: 'Displayed at or before collection',
+          cite: '1798.100(a); CCR 7012',
           detail:
             'Separate from the privacy policy: categories, purposes, whether sold or shared, retention. Applicants and employees need one too.',
         },
@@ -170,12 +174,14 @@ const ccpa: Framework = {
           id: 'privacy-policy',
           item: 'Privacy policy',
           response: 'Updated in last 12 months',
+          cite: '1798.130(a)(5); CCR 7011',
           detail: 'Full disclosures, and how to exercise each right.',
         },
         {
           id: 'dnss-link',
           item: 'Do Not Sell or Share link',
           response: 'On the homepage',
+          cite: '1798.135(a); CCR 7013 to 7015',
           severity: 'warning',
           detail:
             '"Do Not Sell or Share My Personal Information", plus "Limit the Use of My Sensitive Personal Information" if needed, or one "Your Privacy Choices" link with the prescribed icon.',
@@ -184,6 +190,7 @@ const ccpa: Framework = {
           id: 'admt-notice',
           item: 'ADMT pre-use notice',
           response: 'Prepared if in scope',
+          cite: 'CCR 7220',
           detail:
             'Required before using automated decisionmaking technology (ADMT) for a significant decision. It may sit in the notice at collection.',
         },
@@ -197,6 +204,7 @@ const ccpa: Framework = {
           id: 'gpc',
           item: 'Global Privacy Control honoured',
           response: 'Automatically',
+          cite: '1798.135(e); CCR 7025(c)',
           severity: 'warning',
           detail:
             'Treat it as an opt-out of sale and sharing for that browser or device, any linked profile, and the consumer if known. It overrides a conflicting account setting. Since 2026, show on your site that you honoured it.',
@@ -205,6 +213,7 @@ const ccpa: Framework = {
           id: 'optout-no-verification',
           item: 'Opt-out without identity verification',
           response: 'Enforced',
+          cite: 'CCR 7026(d), 7026(f)',
           severity: 'warning',
           detail:
             'Not a verifiable consumer request: never ask for identity proof. Act as soon as feasible, within 15 business days.',
@@ -213,6 +222,7 @@ const ccpa: Framework = {
           id: 'know-delete-correct',
           item: 'Know, delete, and correct requests',
           response: 'Within 45 days',
+          cite: '1798.130(a)(1), (2); CCR 7021',
           detail:
             'Verification time counts; you may extend once by 45 days with notice. From 1 January 2027, deletion covers data about the consumer from any source, and online-only businesses must offer a web form.',
         },
@@ -220,18 +230,21 @@ const ccpa: Framework = {
           id: 'limit-sensitive',
           item: 'Limit use of sensitive information',
           response: 'Within 15 business days',
+          cite: '1798.121; CCR 7027(g)',
           detail: 'Tell your service providers and contractors to stop the non-permitted uses too.',
         },
         {
           id: 'agents',
           item: 'Authorized agent requests',
           response: 'Accepted',
+          cite: '1798.135(e); CCR 7063',
           detail: 'Do not obstruct agents acting for consumers.',
         },
         {
           id: 'symmetry',
           item: 'Symmetrical choices',
           response: 'Verified',
+          cite: 'CCR 7004(a)(2)',
           detail: 'Opting out must be no harder than opting in.',
         },
       ],
@@ -246,6 +259,7 @@ const ccpa: Framework = {
           id: 'sp-contracts',
           item: 'Service provider contracts',
           response: 'Compliant',
+          cite: '1798.100(d); CCR 7051(a)',
           detail:
             'Bar selling or sharing, use outside the direct relationship, and combining your data with other data. Name the specific business purposes.',
         },
@@ -253,6 +267,7 @@ const ccpa: Framework = {
           id: 'third-party-contracts',
           item: 'Third-party contracts',
           response: 'In place',
+          cite: '1798.100(d); CCR 7053(a)',
           detail:
             'Required whenever you sell or share: limited purposes, equal protection, your right to stop misuse, and notice if the recipient can no longer comply.',
         },
@@ -260,6 +275,7 @@ const ccpa: Framework = {
           id: 'diligence',
           item: 'Due diligence performed',
           response: 'Evidenced',
+          cite: 'CCR 7051(c), 7053(b)',
           detail:
             'Never checking compliance can cost you the defence that you had no reason to suspect misuse.',
         },
@@ -273,6 +289,7 @@ const ccpa: Framework = {
           id: 'risk-assessments',
           item: 'Risk assessments',
           response: 'Before processing begins',
+          cite: 'CCR 7150, 7155(a)',
           severity: 'caution',
           detail:
             'Required before selling or sharing, processing sensitive data, using ADMT for a significant decision, profiling workers or students, or training certain AI. Review every three years; update within 45 days of a material change.',
@@ -281,12 +298,14 @@ const ccpa: Framework = {
           id: 'legacy-assessments',
           item: 'Assessments for pre-existing processing',
           response: 'By 31 Dec 2027',
+          cite: 'CCR 7155(b)',
           detail: 'Processing begun before 2026 that continues needs an assessment by this date.',
         },
         {
           id: 'assessment-submission',
           item: 'Submission to the Agency',
           response: 'By 1 Apr 2028',
+          cite: 'CCR 7157',
           detail:
             'Summary information and an executive attestation under penalty of perjury, not the assessments. 2026 and 2027 assessments are due together; later years by 1 April. Full reports on demand within 30 days.',
         },
@@ -294,6 +313,7 @@ const ccpa: Framework = {
           id: 'cyber-audit',
           item: 'Independent cybersecurity audit',
           response: 'On the revenue schedule',
+          cite: 'CCR 7120, 7121',
           detail:
             'Due if half your revenue is from selling or sharing, or you pass the revenue threshold and process data of 250,000+ consumers or sensitive data of 50,000+. First report by 1 April 2028, 2029 or 2030 for revenue over $100m, $50m to $100m, or less.',
         },
@@ -301,6 +321,7 @@ const ccpa: Framework = {
           id: 'admt',
           item: 'ADMT obligations',
           response: 'By 1 Jan 2027',
+          cite: 'CCR 7200',
           detail:
             'Only where ADMT makes a significant decision on lending, housing, education, employment or pay, or healthcare. HR tech, fintech, proptech, edtech and health tech are exposed; most B2B SaaS is not.',
         },
@@ -335,9 +356,10 @@ const ccpa: Framework = {
           id: 'pra-damages',
           item: 'Statutory damages exposure',
           response: 'Calculated',
+          cite: '1798.150(a)(1)(A)',
           severity: 'warning',
           detail:
-            '$114 to $855 per consumer per incident, or actual damages if greater. Across a breached user table, this usually exceeds any fine.',
+            '$114 to $855 per consumer per incident, or actual damages if greater. For 2025 and 2026 the range is $107 to $799. Across a breached user table, this usually exceeds any fine.',
         },
         {
           id: 'pra-notify',
@@ -357,6 +379,7 @@ const ccpa: Framework = {
           id: 'ccpa-no-cure',
           item: 'Cure expectations',
           response: 'Understood',
+          cite: '1798.199.45(a), 1798.199.100',
           severity: 'caution',
           detail:
             'The CPRA removed the 30-day cure period. Good-faith cooperation can reduce a fine, but you have no right to fix the violation first.',
@@ -365,6 +388,7 @@ const ccpa: Framework = {
           id: 'ccpa-evidence',
           item: 'Evidence of working mechanisms',
           response: 'Produced',
+          cite: 'CCR 7101, 7304',
           detail:
             'Screenshots and logs proving opt-outs worked, signals were honoured and requests were answered on time.',
         },
@@ -372,6 +396,7 @@ const ccpa: Framework = {
           id: 'ccpa-contracts',
           item: 'Third-party contracts produced',
           response: 'On request',
+          cite: '1798.100(d); CCR 7304',
           detail: 'Have every recipient contract ready, with the required terms.',
         },
       ],
@@ -417,6 +442,11 @@ const ccpa: Framework = {
     {
       label: 'CPPA, monetary thresholds and penalties effective 1 January 2027, with the earlier amounts',
       url: 'https://cppa.ca.gov/regulations/cpi_adjustment.html',
+      primary: true,
+    },
+    {
+      label: 'CPPA, text of the CCPA regulations in effect since 29 October 2026',
+      url: 'https://cppa.ca.gov/regulations/pdf/ccpa_regs_coic.pdf',
       primary: true,
     },
     {
@@ -501,7 +531,7 @@ const ccpa: Framework = {
     },
   ],
 
-  reviewed: '2026-12-31',
+  reviewed: '2027-01-01',
 
   seo: {
     title: 'CCPA and CPRA checklist for SaaS: free Excel and CSV',

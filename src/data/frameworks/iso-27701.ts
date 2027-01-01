@@ -122,6 +122,7 @@ const iso27701: Framework = {
           id: 'pims-scope',
           item: 'PIMS scope',
           response: 'Documented',
+          cite: '4.3',
           detail:
             'Which processing, which personal data, which parts of the organisation. It goes on the certificate, and buyers read it first.',
         },
@@ -129,6 +130,7 @@ const iso27701: Framework = {
           id: 'pims-role',
           item: 'Controller or processor role',
           response: 'Determined per activity',
+          cite: '4.1',
           severity: 'warning',
           detail:
             'Most SaaS companies are both: processor for tenant data, controller for account, billing and marketing data. The standard sets separate controls for each role.',
@@ -137,12 +139,14 @@ const iso27701: Framework = {
           id: 'pims-risk',
           item: 'Privacy risk assessment',
           response: 'Performed',
+          cite: '6.1.2, 8.2',
           detail: 'Assess risk to individuals, not only to the company. Auditors catch a security risk register reused unchanged.',
         },
         {
           id: 'pims-soa',
           item: 'Statement of applicability',
           response: 'Produced',
+          cite: '6.1.3',
           detail:
             'Justify inclusions and exclusions across Annex A. The 2025 edition restructured and renumbered the controls, so a 2019 statement needs rework.',
         },
@@ -165,30 +169,35 @@ const iso27701: Framework = {
           id: 'pims-basis',
           item: 'Lawful basis identified and recorded',
           response: 'Per purpose',
+          cite: 'A.1.2.3',
           detail: 'For controller processing: the basis, the reasoning, and where you tell individuals.',
         },
         {
           id: 'pims-notice',
           item: 'Notices to individuals',
           response: 'Published and accurate',
+          cite: 'A.1.3.3, A.1.3.4',
           detail: 'Purposes, recipients, retention, and how to exercise rights.',
         },
         {
           id: 'pims-rights',
           item: 'Individual rights process',
           response: 'Operating with records',
+          cite: 'A.1.3.2, A.1.3.6 to A.1.3.10',
           detail: 'Access, correction, erasure, objection and portability, with evidence you met your own deadlines.',
         },
         {
           id: 'pims-minimisation',
           item: 'Collection limitation and minimisation',
           response: 'Enforced',
+          cite: 'A.1.4.2, A.1.4.5',
           detail: 'Documented decisions on what you collect and why, not a policy line saying you minimise.',
         },
         {
           id: 'pims-retention',
           item: 'Retention and disposal',
           response: 'Scheduled and executed',
+          cite: 'A.1.4.8, A.1.4.9',
           detail:
             'A schedule you run. Auditors compare the oldest record of a type against it.',
         },
@@ -196,6 +205,7 @@ const iso27701: Framework = {
           id: 'pims-processors',
           item: 'Processor and subprocessor obligations',
           response: 'Contracted',
+          cite: 'A.1.2.7, A.2.2.2, A.2.4.3, A.2.5.8',
           detail:
             'Instructions, confidentiality, subprocessor approval, rights assistance, and return or deletion at the end. Your GDPR DPAs usually cover this.',
         },
@@ -203,12 +213,14 @@ const iso27701: Framework = {
           id: 'pims-transfers',
           item: 'International transfers',
           response: 'Documented with safeguards',
+          cite: 'A.1.5.2, A.1.5.3, A.2.5.2, A.2.5.3',
           detail: 'The mechanism, the assessment behind it, and the countries involved.',
         },
         {
           id: 'pims-pia',
           item: 'Privacy impact assessments',
           response: 'Performed where required',
+          cite: 'A.1.2.6',
           detail: 'Current GDPR DPIAs that cover the processing in scope usually satisfy this.',
         },
       ],
@@ -229,6 +241,7 @@ const iso27701: Framework = {
           id: 'pims-stage1',
           item: 'Stage 1 audit',
           response: 'Passed',
+          cite: 'ISO/IEC 17021-1, 9.3.1.2',
           detail:
             'Documentation review: scope, statement of applicability, and evidence that internal audit and management review have happened.',
         },
@@ -236,12 +249,14 @@ const iso27701: Framework = {
           id: 'pims-stage2',
           item: 'Stage 2 audit',
           response: 'Passed',
+          cite: 'ISO/IEC 17021-1, 9.3.1.3',
           detail: 'Full conformity audit. ISO/IEC 27706 sets the audit time.',
         },
         {
           id: 'pims-surveillance',
           item: 'Surveillance and recertification',
           response: 'Scheduled',
+          cite: 'ISO/IEC 17021-1, 9.1.3.3, 9.6.3',
           detail: 'Surveillance in years one and two, recertification before the three-year certificate lapses.',
         },
       ],
@@ -266,12 +281,14 @@ const iso27701: Framework = {
           id: 'pims-inc-record',
           item: 'Incident recorded in the PIMS',
           response: 'Documented',
+          cite: '10.2, A.3.12',
           detail: 'The next surveillance audit tests the record and the corrective action.',
         },
         {
           id: 'pims-inc-cb',
           item: 'Certification body informed if required',
           response: 'Per your agreement',
+          cite: 'ISO/IEC 17021-1, 8.5.3',
           detail: 'Check your certification agreement for a duty to report incidents or changes that affect the scope.',
         },
       ],
@@ -340,6 +357,11 @@ const iso27701: Framework = {
       primary: true,
     },
     {
+      label: 'ISO/IEC 17021-1:2015, requirements for bodies certifying management systems',
+      url: 'https://www.iso.org/standard/61651.html',
+      primary: true,
+    },
+    {
       label: 'ISO/IEC 29100, privacy framework, the sole normative reference of ISO 27701:2025',
       url: 'https://www.iso.org/standard/85938.html',
       primary: true,
@@ -361,7 +383,7 @@ const iso27701: Framework = {
     },
   ],
 
-  reviewed: '2026-10-18',
+  reviewed: '2027-01-01',
 
   seo: {
     title: 'ISO 27701 checklist and costs: free Excel and CSV',

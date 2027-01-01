@@ -6,7 +6,7 @@ description: "Free CISO Assistant libraries with the SOC 2, ISO 27001, GDPR and 
 lead: CISO Assistant is an open source GRC platform and has the official text of many frameworks. These libraries add the work list for a small SaaS company, one for each of our frameworks.
 summary: Libraries for the open source GRC platform, with a work list for each framework and mappings between them.
 order: 6
-updated: 2026-12-30
+updated: 2027-01-01
 repo: https://github.com/loruorg/comply-wiki-ciso-assistant
 image:
   src: /integrations/ciso-assistant.png
@@ -21,7 +21,7 @@ image:
 2. As an administrator, open Catalog, then Libraries. Choose the button with the plus sign and upload the file.
 3. Open Compliance, then Audits, and add an audit. Choose the framework, for example "SOC 2 checklist for SaaS".
 
-Each item is a requirement that you can assess, with the state it must be in, its clause, an explanation and a link. The audit starts with the standing work. The steps for a breach or another incident are in their own group, "When something goes wrong".
+Each item is a requirement that you can assess, with the state it must be in, its clause, an explanation and a link. An item without a clause says that it is advice. The audit starts with the standing work. The steps for an incident, a failed audit or a significant change are in their own group, "Incidents and changes".
 
 ## Use one audit for the next framework
 

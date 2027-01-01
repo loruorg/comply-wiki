@@ -337,6 +337,7 @@ const iso27001: Framework = {
           id: 'stage-1',
           item: 'Stage 1 audit',
           response: 'Passed',
+          cite: 'ISO/IEC 17021-1, 9.3.1.2',
           detail:
             'A documentation and readiness review: scope, SoA, risk assessment, internal audit and management review records. Ends with a gap list and a Stage 2 date.',
         },
@@ -344,6 +345,7 @@ const iso27001: Framework = {
           id: 'stage-2',
           item: 'Stage 2 audit',
           response: 'Passed',
+          cite: 'ISO/IEC 17021-1, 9.3.1.3',
           detail:
             'A full audit of clauses 4 to 10 and your SoA controls. Findings are major or minor. No certificate until every major is closed.',
         },
@@ -376,6 +378,7 @@ const iso27001: Framework = {
           id: 'mnc-understand',
           item: 'The clause that failed',
           response: 'Identified',
+          cite: 'ISO/IEC 17021-1, 9.4.5.3',
           detail:
             'A major affects the ISMS\'s ability to achieve its intended results; one missing record is usually minor. Find the clause, and whether design or operation failed.',
         },
@@ -383,6 +386,7 @@ const iso27001: Framework = {
           id: 'mnc-root-cause',
           item: 'Root cause analysis',
           response: 'Documented',
+          cite: '10.2; ISO/IEC 17021-1, 9.4.9',
           severity: 'warning',
           detail:
             'Certification bodies will not accept a correction without a root cause. Fixing the instance but not the cause brings the same finding at surveillance.',
@@ -420,6 +424,7 @@ const iso27001: Framework = {
           id: 'change-notify',
           item: 'Certification body notified',
           response: 'Informed',
+          cite: 'ISO/IEC 17021-1, 8.5.3',
           detail:
             'A scope change may need a special audit. Do not sell under a certificate whose scope no longer matches what you do.',
         },
@@ -545,7 +550,7 @@ const iso27001: Framework = {
     },
   ],
 
-  reviewed: '2026-10-18',
+  reviewed: '2027-01-01',
 
   seo: {
     title: 'ISO 27001 checklist for SaaS: free Excel and CSV',

@@ -85,12 +85,14 @@ const nistCsf: Framework = {
           id: 'csf-scope-set',
           item: 'Scope of the profile',
           response: 'Defined',
+          cite: 'CSWP 29, 3.1, step 1',
           detail: 'Which systems, products and business units. One profile for the whole company is normal at small scale.',
         },
         {
           id: 'csf-current',
           item: 'Current Organizational Profile',
           response: 'Documented',
+          cite: 'CSWP 29, 3.1, step 3',
           detail:
             'What you do today against each relevant subcategory, rated honestly. NIST’s draft AI Quick-Start Guide (SP 1353) offers prompts for a first draft; review every AI mapping by hand.',
         },
@@ -98,6 +100,7 @@ const nistCsf: Framework = {
           id: 'csf-evidence-reuse',
           item: 'Existing evidence mapped in',
           response: 'Reused',
+          cite: 'CSWP 29, 3.1, step 2',
           detail: 'If you hold SOC 2 or ISO 27001, build most of the current profile from evidence you already keep.',
         },
       ],
@@ -160,6 +163,7 @@ const nistCsf: Framework = {
           id: 'csf-target',
           item: 'Target Organizational Profile',
           response: 'Agreed',
+          cite: 'CSWP 29, 3.1, step 3',
           severity: 'warning',
           detail:
             'Where you intend to be, set by risk appetite and commercial obligations. Do not set every subcategory to the maximum.',
@@ -168,18 +172,21 @@ const nistCsf: Framework = {
           id: 'csf-gap',
           item: 'Gap analysis and prioritised action plan',
           response: 'Produced',
+          cite: 'CSWP 29, 3.1, step 4',
           detail: 'The prioritised difference between the current and target profiles.',
         },
         {
           id: 'csf-tiers',
           item: 'Tiers applied to the profile',
           response: 'If useful',
+          cite: 'CSWP 29, 3.2',
           detail: 'Optional. Tiers 1 to 4 (Partial, Risk Informed, Repeatable, Adaptive) rate the rigour of your risk governance and management.',
         },
         {
           id: 'csf-crosswalk',
           item: 'Crosswalk to your other frameworks',
           response: 'Built',
+          cite: 'CSWP 29, 4',
           severity: 'caution',
           detail:
             'Map each control to its subcategory, then to the SOC 2, ISO 27001 and HIPAA requirements that rely on it. NIST hosts mappings to SP 800-53, ISO/IEC 27001:2022 and others, but does not test the correctness of ones it did not write.',
@@ -188,12 +195,14 @@ const nistCsf: Framework = {
           id: 'csf-supply-chain',
           item: 'Supply chain risk under GV.SC',
           response: 'Addressed',
+          cite: 'GV.SC',
           detail: 'Vendor risk is a governance outcome in 2.0. The same work covers vendor management in SOC 2, ISO 27001 and DORA contract terms.',
         },
         {
           id: 'csf-review',
           item: 'Profile reviewed on change',
           response: 'Scheduled',
+          cite: 'CSWP 29, 3.1, step 5',
           detail: 'No mandated cycle. Revisit when the business, the estate or the threats change, and at least yearly.',
         },
       ],
@@ -223,12 +232,14 @@ const nistCsf: Framework = {
           id: 'csf-inc-profile',
           item: 'Current profile corrected',
           response: 'Updated from evidence',
+          cite: 'ID.IM-03; CSWP 29, 3.1, step 5',
           detail: 'Change every rating the incident disproved.',
         },
         {
           id: 'csf-inc-crosswalk',
           item: 'Downstream frameworks notified',
           response: 'Checked',
+          cite: 'GV.OC-03, RS.CO-02',
           detail:
             'Use the crosswalk in reverse: find the SOC 2, ISO 27001 and HIPAA obligations tied to the failed control. Each has its own reporting or evidence consequence.',
         },
@@ -249,6 +260,7 @@ const nistCsf: Framework = {
           id: 'csf-fail-fix-once',
           item: 'Fixed once, at the control',
           response: 'Remediated',
+          cite: 'ID.IM-01',
           detail: 'Repair the control once instead of patching each framework.',
         },
       ],
@@ -335,7 +347,7 @@ const nistCsf: Framework = {
     },
   ],
 
-  reviewed: '2026-10-18',
+  reviewed: '2027-01-01',
 
   seo: {
     title: 'NIST CSF 2.0 checklist for SaaS: free Excel and CSV',

@@ -234,7 +234,7 @@ const euAiAct: Framework = {
     {
       id: 'ai-serious-incident',
       title: 'A serious incident or malfunction',
-      intro: 'For high-risk providers, once high-risk rules apply.',
+      intro: 'For providers and deployers of high-risk systems, once high-risk rules apply.',
       items: [
         {
           id: 'ai-incident-assess',
@@ -246,25 +246,28 @@ const euAiAct: Framework = {
         },
         {
           id: 'ai-incident-report',
-          item: 'Market surveillance authority notified',
-          response: 'Within 15 days',
-          cite: 'Art. 73',
+          item: 'Serious incident reported',
+          response: 'Immediately, 15 days at most',
+          cite: 'Arts. 26(5), 73',
           severity: 'warning',
           detail:
-            'Report once a causal link is established or reasonably likely, and within 15 days of awareness. Two days for a widespread infringement or critical infrastructure disruption; ten days after a death. An incomplete first report is allowed.',
+            'As provider, tell the market surveillance authority as soon as a causal link is established or reasonably likely, and within 15 days of awareness. Two days for a widespread infringement or critical infrastructure disruption; ten days after a death. An incomplete first report is allowed. As deployer, immediately tell the provider first, then the importer or distributor and the authority. If you cannot reach the provider, its deadlines apply to you.',
         },
         {
           id: 'ai-incident-corrective',
           item: 'Corrective action',
           response: 'Taken',
+          cite: 'Arts. 20(1), 73(6)',
           detail:
-            'Do not alter the system before telling the authority. Withdraw, disable or recall a non-conforming system and inform deployers.',
+            'Tell the authority before you change the system in a way that could affect finding the cause. Withdraw, disable or recall a non-conforming system and inform deployers.',
         },
         {
           id: 'ai-incident-record',
           item: 'Logs preserved',
           response: 'Retained',
-          detail: 'The automatic logs are your evidence of what the system did.',
+          cite: 'Arts. 19(1), 26(6)',
+          detail:
+            'The automatic logs are your evidence of what the system did. Provider and deployer each keep the logs they control for at least six months.',
         },
       ],
     },
@@ -350,7 +353,7 @@ const euAiAct: Framework = {
     },
   ],
 
-  reviewed: '2026-10-18',
+  reviewed: '2027-01-01',
 
   seo: {
     title: 'EU AI Act checklist for SaaS: free Excel and CSV',

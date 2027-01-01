@@ -93,19 +93,23 @@ const fedramp: Framework = {
           id: 'fr-pipeline',
           item: 'Real federal demand',
           response: 'Confirmed',
+          cite: 'MKT-IIP-AGU',
           severity: 'warning',
-          detail: 'A named agency with budget and intent.',
+          detail:
+            'A named agency with budget and intent. FedRAMP itself asks you to show an agency use, direct or inside another cloud service.',
         },
         {
           id: 'fr-path',
           item: 'Certification type',
           response: 'Chosen',
+          cite: 'FRC-CSO-FCP, FRC-CSO-POP',
           detail: '20x, unless your Rev5 effort is well under way with a guaranteed sponsor.',
         },
         {
           id: 'fr-class',
           item: 'Class',
           response: 'Lowest the buyer accepts',
+          cite: 'FRC-CSO-FCP, FRC-CLA-KSI',
           detail:
             'A: non-sensitive use, on an existing assessment plus 8 KSIs, 3 of them fixed and 5 of your choice. B: most Low use. C: most Low and Moderate use. D: not yet open on 20x.',
         },
@@ -113,6 +117,7 @@ const fedramp: Framework = {
           id: 'fr-sponsor',
           item: 'Agency sponsor',
           response: 'Rev5 only',
+          cite: 'FRC-APS-ATO, NTC-0020',
           detail:
             'Lost Sponsor and Ready Conversion certify without one, but only providers that qualified between January 2025 and December 2026. Apply by 26 March 2027. Lost Sponsor also needs a pre-application by 26 January.',
         },
@@ -120,6 +125,7 @@ const fedramp: Framework = {
           id: 'fr-3pao',
           item: 'Independent assessor',
           response: 'Under contract',
+          cite: 'REC-FRP-RAO, REC-IAS-ACC',
           detail: 'FedRAMP Recognized and accredited through A2LA; the 2026 name for a 3PAO. Required for Class B and up.',
         },
       ],
@@ -140,37 +146,46 @@ const fedramp: Framework = {
           id: 'fr-boundary',
           item: 'Boundary',
           response: 'Defined',
+          cite: 'MAS-CSO-IIR, MAS-CSO-FLO',
           severity: 'caution',
-          detail: 'Every component, data flow and external connection. It drives cost more than any other decision.',
+          detail:
+            'Every component, data flow and external connection that handles federal customer data or can affect it. It drives cost more than any other decision.',
         },
         {
           id: 'fr-ssp',
           item: 'Security Decision Record',
           response: 'Written',
-          detail: 'Replaces the system security plan: your security decisions as JSON or OSCAL, not Word templates.',
+          cite: 'SDR-CSO-FRR, FRC-CSO-JSN',
+          detail:
+            'Replaces the system security plan. Supply your security decisions twice: as readable text, and as JSON that validates against the FedRAMP schema.',
         },
         {
           id: 'fr-controls',
           item: 'Baseline controls',
           response: 'Operating, on Rev5',
+          cite: 'FRC-CSF-BSL, FRC-CSF-ACP',
           detail: 'The SP 800-53 Rev 5 baseline for your class. The 2026 rules dropped most FedRAMP-set requirements; you define your own.',
         },
         {
           id: 'fr-ksi',
           item: 'Key Security Indicators',
           response: 'Automated, on 20x',
+          cite: 'FRC-CSX-VVK',
           detail: 'Outcome checks in 10 themes. Class B should validate each by at least 1 automated method; Class C must use 2, Class D 4.',
         },
         {
           id: 'fr-inheritance',
           item: 'Inherited controls',
           response: 'Mapped',
-          detail: 'From a certified infrastructure provider. The largest legitimate scope reduction available.',
+          cite: 'MAS-CSO-TPR',
+          detail:
+            'From a certified infrastructure provider. The largest legitimate scope reduction available. Document each third-party service that can affect federal customer data.',
         },
         {
           id: 'fr-personnel',
           item: 'Personnel screening',
           response: 'Completed',
+          cite: 'PS-3',
           detail: 'Agency contracts can restrict who may access the system.',
         },
       ],
@@ -190,18 +205,21 @@ const fedramp: Framework = {
           id: 'fr-poam',
           item: 'Accepted weaknesses',
           response: 'Listed',
+          cite: 'VER-RPT-AVI, CCM-OCR-AVL',
           detail: 'They replace the POA&M. Report them in each Ongoing Certification Report.',
         },
         {
           id: 'fr-ato',
           item: 'FedRAMP Certification',
           response: 'Granted',
+          cite: 'FRC-APP-AFC, AGU-USE-ABU',
           detail: 'FedRAMP lists you in the Marketplace. Agencies then grant their own authority to operate.',
         },
         {
           id: 'fr-conmon',
           item: 'Ongoing certification',
           response: 'Operating',
+          cite: 'CCM-OCR-AVL, CCM-QTR-MTG, IVV-CSO-FIA, VER-TFR-MHR',
           severity: 'warning',
           detail:
             'An Ongoing Certification Report every 3 months, a quarterly review (required at Class C and D), an annual independent assessment and vulnerability reporting. Lapses cost the certification.',
@@ -223,6 +241,7 @@ const fedramp: Framework = {
           id: 'fr-reciprocity',
           item: 'Reciprocity considered',
           response: 'Assessed',
+          cite: 'FRC-CLA-ASF',
           detail: 'Since July 2026 a GovRAMP assessment under 12 months old qualifies you for 20x Class A.',
         },
         {
@@ -253,6 +272,7 @@ const fedramp: Framework = {
           id: 'fr-inc-uscert',
           item: 'Report recipients',
           response: 'All notified',
+          cite: 'IEC-CSO-IIR',
           detail:
             'Email fedramp_security@fedramp.gov and use each agency customer’s own procedure. A Trust Center update is optional. FedRAMP no longer expects direct CISA reports; some contracts still do. Rev5 providers on legacy rules: 1 hour, CISA included.',
         },
@@ -260,7 +280,9 @@ const fedramp: Framework = {
           id: 'fr-inc-conmon',
           item: 'Ongoing and final reports',
           response: 'On the class clock',
-          detail: 'Same class table. List the incident in the next Ongoing Certification Report.',
+          cite: 'IEC-CSO-OIR, IEC-CSO-FIR, CCM-OCR-AVL',
+          detail:
+            'Each has its own clock. Updates during the incident: every business day at Class B, every 6 hours at C, every 3 at D. Final report once you have recovered: 3 business days at B, 6 hours at C, 3 at D. At C and D, incidents rated PAIN-1 or PAIN-2 get longer. List the incident in the next Ongoing Certification Report.',
         },
       ],
     },
@@ -273,14 +295,15 @@ const fedramp: Framework = {
           item: 'Significant change notification',
           response: 'Sent on time',
           severity: 'caution',
-          cite: 'SCN-TRF-NIP',
+          cite: 'SCN-TRF-NIP, SCN-TRF-NFP, SCN-TRF-NAF, SCN-ADP-NTF',
           detail:
-            'Transformative: notify 30 business days before you start and again 10 before. Adaptive: within 10 business days after. Routine patching: no notice.',
+            'Transformative: notify 30 business days before you start, again 10 before, and within 5 after you finish. Adaptive: within 10 business days after. Routine patching: no notice.',
         },
         {
           id: 'fr-boundary-drift',
           item: 'Boundary drift checked',
           response: 'Reviewed',
+          cite: 'SCN-CSO-EVA',
           detail: 'New subprocessors, regions and integrations move the boundary quietly.',
         },
       ],
@@ -323,6 +346,16 @@ const fedramp: Framework = {
     { label: 'Consolidated Rules for 2026, what is changing', url: 'https://www.fedramp.gov/2026/providers/updating/changes/', primary: true },
     { label: 'Consolidated Rules for 2026, certification paths and sponsors', url: 'https://www.fedramp.gov/2026/providers/start/path/', primary: true },
     { label: 'Consolidated Rules for 2026, choosing a class', url: 'https://www.fedramp.gov/2026/providers/start/class/', primary: true },
+    {
+      label: 'Consolidated Rules for 2026, every ruleset with its rule IDs',
+      url: 'https://www.fedramp.gov/2026/reference/',
+      primary: true,
+    },
+    {
+      label: 'Consolidated Rules for 2026, Security Decision Record',
+      url: 'https://www.fedramp.gov/2026/reference/security-decision-record/',
+      primary: true,
+    },
     {
       label: 'Consolidated Rules for 2026, Class A certification rules',
       url: 'https://www.fedramp.gov/2026/providers/20x/a/fedramp-certification/',
@@ -389,7 +422,7 @@ const fedramp: Framework = {
     { label: 'Paramify, FedRAMP certification cost estimates (2026)', url: 'https://www.paramify.com/blog/fedramp-cost', primary: false },
   ],
 
-  reviewed: '2026-12-31',
+  reviewed: '2027-01-01',
 
   seo: {
     title: 'FedRAMP checklist and costs for SaaS: 20x Classes A to D',

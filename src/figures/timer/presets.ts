@@ -74,7 +74,7 @@ export const TIMERS: Record<string, TimerPreset> = {
     title: 'The 60-day ceiling',
     label: 'Business associate breach clock, 0 to 80 days. The regulation allows at most 60 calendar days to notify the covered entity.',
     caption:
-      'The clock starts on discovery, which includes what any employee knew or should have known. The red radial is the regulation’s 60-calendar-day ceiling for telling the covered entity; the amber arc is the 1 to 15 days a BAA commonly sets instead, which is the deadline you will actually be held to.',
+      'The clock starts on discovery, which includes what any employee knew or should have known. You must tell the covered entity without unreasonable delay, and the red radial is the regulation’s 60-calendar-day ceiling; the amber arc is the 1 to 15 days a BAA commonly sets instead, which is the deadline you will actually be held to.',
     step: 1,
     big: 5,
     rest: 12,
@@ -163,7 +163,7 @@ export const TIMERS: Record<string, TimerPreset> = {
     title: 'The 15-day incident report',
     label: 'Serious incident clock, 0 to 20 days. A provider of a high-risk system must report within 15 days of awareness.',
     caption:
-      'For providers of high-risk systems; Annex III systems from 2 December 2027. The clock starts on awareness. The red radial is the 15-day limit; the amber arc runs from 2 days, the limit for a widespread infringement or critical infrastructure disruption, to 10 days, the limit after a death.',
+      'For providers of high-risk systems; Annex III systems from 2 December 2027. The clock starts on awareness. The red radial is the 15-day limit; the amber arc runs from 2 days, the limit for a widespread infringement or critical infrastructure disruption, to 10 days, the limit after a death. A deployer has no such period: it tells the provider immediately.',
     step: 1,
     big: 5,
     rest: 4,
@@ -190,7 +190,7 @@ export const TIMERS: Record<string, TimerPreset> = {
     title: 'Your customer’s 24-hour clock',
     label: 'Major ICT incident clock, 0 to 36 hours. The financial entity must send its initial notification no later than 24 hours after becoming aware.',
     caption:
-      'This clock binds your customer, not you, and starts when it becomes aware of the incident. The red radial is the latest its initial notification can go: 24 hours, or 4 hours after it classifies the incident as major if that comes first. Your contract sets your own, earlier deadline.',
+      'This clock binds your customer, not you, and starts when it becomes aware of the incident. The red radial is the latest its initial notification can go: 24 hours, or 4 hours after it classifies the incident as major if that comes first. If it classifies the incident after those 24 hours, it has 4 hours from then. Your contract sets your own, earlier deadline.',
     step: 1,
     big: 6,
     rest: 6,

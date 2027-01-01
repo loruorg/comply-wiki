@@ -348,6 +348,7 @@ const soc2: Framework = {
           id: 'subservice',
           item: 'Subservice organisations identified',
           response: 'Disclosed',
+          cite: 'DC 7',
           detail:
             'Name your cloud provider and other carved-out services in the report, with the controls you assume they operate.',
         },
@@ -355,6 +356,7 @@ const soc2: Framework = {
           id: 'complementary-controls',
           item: 'Complementary user entity controls',
           response: 'Stated',
+          cite: 'DC 6',
           detail:
             'What your customers must do for your controls to work, such as managing their own users. Write them down before fieldwork.',
         },
@@ -369,6 +371,7 @@ const soc2: Framework = {
           id: 'window-length',
           item: 'Window length',
           response: 'Chosen',
+          cite: 'SOC 2 guide, 2.54',
           detail:
             'Three months is the shortest most firms accept and the usual first choice. Six months catches quarterly controls a short window can miss. Later reports usually cover twelve. Pick three only if a deal waits on it.',
         },
@@ -383,6 +386,7 @@ const soc2: Framework = {
           id: 'controls-operating',
           item: 'Every control operating',
           response: 'Throughout period',
+          cite: 'SOC 2 guide, 3.150',
           detail:
             'A control that starts in month two of a three-month window is tested on two months of evidence. A thin sample produces exceptions.',
         },
@@ -408,6 +412,7 @@ const soc2: Framework = {
           id: 'ir-follow-plan',
           item: 'Your documented plan',
           response: 'Followed',
+          cite: 'CC7.4',
           severity: 'warning',
           detail:
             'Follow your written plan, including the inconvenient parts. Departing from it is a bigger finding than the incident.',
@@ -416,6 +421,7 @@ const soc2: Framework = {
           id: 'ir-record',
           item: 'Timeline and decisions',
           response: 'Recorded',
+          cite: 'CC7.3, CC7.4',
           detail:
             'Detection time, who was told, decisions, actions and close time. This record is the evidence that the control operated.',
         },
@@ -423,13 +429,15 @@ const soc2: Framework = {
           id: 'ir-notify-auditor',
           item: 'Auditor informed',
           response: 'Promptly',
+          cite: 'DC 4',
           detail:
-            'Tell them during the window. A handled incident disclosed early is a working control; one found in fieldwork is a credibility problem.',
+            'Tell them during the window. A handled incident disclosed early is a working control; one found in fieldwork is a credibility problem. If a failed control caused it, or it broke a commitment to customers, it also goes in the system description.',
         },
         {
           id: 'ir-customer-obligations',
           item: 'Customer notification obligations',
           response: 'Checked',
+          cite: 'CC2.3, CC7.4',
           detail:
             'Your contracts likely set notification deadlines shorter than anything SOC 2 asks for, and privacy law adds its own if personal data is involved. Those clocks run regardless of the audit.',
         },
@@ -437,6 +445,7 @@ const soc2: Framework = {
           id: 'ir-post-mortem',
           item: 'Post-incident review',
           response: 'Completed',
+          cite: 'CC7.5',
           detail:
             'A written review with corrective actions and owners. This turns the incident into evidence that CC7.4 and CC7.5 work.',
         },
@@ -452,6 +461,7 @@ const soc2: Framework = {
           id: 'exc-understand',
           item: 'Scope of the exception',
           response: 'Understood',
+          cite: 'SOC 2 guide, 4.20',
           detail:
             'How many instances failed out of how many tested, and over what part of the period. One missed quarterly review differs from a control that never ran.',
         },
@@ -459,6 +469,7 @@ const soc2: Framework = {
           id: 'exc-response',
           item: 'Management response',
           response: 'Drafted',
+          cite: 'SOC 2 guide, 4.21, 4.103',
           detail:
             'You can include a management response in the report. State what happened, why, what you fixed and when. Buyers read these.',
         },
@@ -466,6 +477,7 @@ const soc2: Framework = {
           id: 'exc-remediate',
           item: 'Remediation',
           response: 'Evidenced before next period',
+          cite: 'CC4.2',
           detail:
             'Fix it and keep the proof, so the next period tests a working control. Repeat exceptions across reports are what hurt in procurement.',
         },
@@ -473,6 +485,7 @@ const soc2: Framework = {
           id: 'exc-qualified',
           item: 'Opinion type',
           response: 'Confirmed',
+          cite: 'SOC 2 guide, 4.50',
           severity: 'caution',
           detail:
             'Ask whether the exception changes the opinion. A clean opinion with disclosed exceptions sells. A qualified one needs explaining; know which you have before a customer reads it.',
@@ -633,7 +646,7 @@ const soc2: Framework = {
     },
   ],
 
-  reviewed: '2026-12-31',
+  reviewed: '2027-01-01',
 
   seo: {
     title: 'SOC 2 checklist for SaaS companies: free Excel and CSV',

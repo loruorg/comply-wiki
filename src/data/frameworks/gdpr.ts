@@ -213,15 +213,17 @@ const gdpr: Framework = {
           id: 'tia',
           item: 'Transfer impact assessment',
           response: 'Documented',
+          cite: 'SCC Clause 14',
           detail:
             'Required by SCC Clause 14. Record data categories, the importing country\'s surveillance laws and whether they reach the importer, supplementary measures, and your conclusion. Update it when law or data flows change.',
         },
         {
           id: 'uk',
           item: 'UK transfers',
-          response: 'Addendum in place',
+          response: 'Mechanism in place',
+          cite: 'UK GDPR Arts. 45A, 46',
           detail:
-            'EU SCCs alone do not cover UK transfers: use the UK IDTA, or the SCCs with the UK Addendum, plus a transfer risk assessment. The Data (Use and Access) Act 2025 changed the UK test on 5 February 2026.',
+            'EU SCCs alone do not cover UK transfers. First check UK adequacy: a country the UK has approved, or a US company with an active certification under the UK Extension to the Data Privacy Framework, needs no further safeguard. Otherwise use the UK IDTA, or the SCCs with the UK Addendum, plus a transfer risk assessment. The Data (Use and Access) Act 2025 changed the UK test on 5 February 2026.',
         },
         {
           id: 'representative',
@@ -403,12 +405,14 @@ const gdpr: Framework = {
           id: 'reg-deadline',
           item: 'Response deadline',
           response: 'Diarised',
+          cite: 'Arts. 31, 58(1)(a), 83(5)(e)',
           detail: 'Authorities set short deadlines. Missing one is a separate problem.',
         },
         {
           id: 'reg-scope',
           item: 'Scope of the enquiry',
           response: 'Established',
+          cite: 'Reg. (EU) 2025/2518 Arts. 19, 24',
           detail:
             'A single complaint, a sweep and a breach follow-up need different responses. In cross-border cases opened after 2 April 2027, Regulation (EU) 2025/2518 gives you preliminary findings, file access and a right to be heard.',
         },
@@ -482,6 +486,11 @@ const gdpr: Framework = {
       primary: true,
     },
     {
+      label: 'ICO, the UK Extension to the EU-US Data Privacy Framework',
+      url: 'https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/international-transfers/adequacy-regulations/how-does-the-uk-extension-to-the-eu-us-data-privacy-framework-work/',
+      primary: true,
+    },
+    {
       label: 'ICO, the UK IDTA and the Addendum to the EU SCCs',
       url: 'https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/international-transfers/appropriate-safeguards/what-are-standard-data-protection-clauses-the-uk-idta-and-the-addendum/',
       primary: true,
@@ -523,7 +532,7 @@ const gdpr: Framework = {
     },
   ],
 
-  reviewed: '2026-10-18',
+  reviewed: '2027-01-01',
 
   seo: {
     title: 'GDPR checklist for SaaS companies: free Excel and CSV',

@@ -180,7 +180,7 @@ export const SITUATIONS: Situation[] = [
   },
   {
     slug: 'eu-customers',
-    updated: '2026-12-30',
+    updated: '2027-01-01',
     name: 'Selling to customers in the EU',
     h1: 'Selling SaaS to EU customers',
     seo: {
@@ -229,7 +229,7 @@ export const SITUATIONS: Situation[] = [
       },
       {
         heading: 'Forgetting the UK',
-        body: 'EU clauses alone do not cover transfers from the UK. Add the UK Addendum, a transfer risk assessment and a UK representative if you target the UK.',
+        body: 'EU clauses alone do not cover transfers from the UK. Unless UK adequacy covers the recipient, add the UK Addendum and a transfer risk assessment. If you target the UK, you also need a UK representative.',
       },
       {
         heading: 'Buying a GDPR certificate',
@@ -253,7 +253,7 @@ export const SITUATIONS: Situation[] = [
   },
   {
     slug: 'eu-banks',
-    updated: '2026-12-30',
+    updated: '2027-01-01',
     name: 'Selling to EU banks and insurers',
     h1: 'Selling software to EU banks',
     seo: {
@@ -287,7 +287,7 @@ export const SITUATIONS: Situation[] = [
       },
       {
         heading: 'Choose an incident window you can hold',
-        body: 'The customer must notify its regulator within 4 hours of classifying an incident as major and within 24 hours of becoming aware. It wants your notice well inside that. Test the process outside office hours, then sign the number.',
+        body: 'The customer must notify its regulator within 4 hours of classifying an incident as major, and within 24 hours of becoming aware unless it classifies the incident later. It wants your notice well inside that. Test the process outside office hours, then sign the number.',
       },
       {
         heading: 'Put the evidence in one folder',

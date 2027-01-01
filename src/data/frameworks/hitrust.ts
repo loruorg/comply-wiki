@@ -131,12 +131,14 @@ const hitrust: Framework = {
           id: 'ht-tier',
           item: 'Tier selected',
           response: 'e1, i1 or r2',
+          cite: 'Assessment Handbook v1.2, 4',
           detail: 'The lowest tier the contract accepts. A higher tier later reuses this work.',
         },
         {
           id: 'ht-assessor',
           item: 'Authorized External Assessor engaged',
           response: 'Under contract',
+          cite: 'Assessment Handbook v1.2, 3.2.2',
           detail:
             'Only HITRUST-authorised firms may do a validated assessment. Ask about their queue and their rework rate at quality review.',
         },
@@ -144,6 +146,7 @@ const hitrust: Framework = {
           id: 'ht-mycsf',
           item: 'MyCSF access and report credit',
           response: 'Purchased',
+          cite: 'Assessment Handbook v1.2, 13.1.2',
           detail:
             'Assessments run in the HITRUST MyCSF platform; submitting needs a report credit from HITRUST. Both are extra to the assessor fee.',
         },
@@ -151,6 +154,7 @@ const hitrust: Framework = {
           id: 'ht-scope',
           item: 'Scope and scoping factors',
           response: 'Set',
+          cite: 'Assessment Handbook v1.2, 6.7, 7.2',
           severity: 'caution',
           detail: 'On r2 these decide how many requirements you face. They are set at the start.',
         },
@@ -164,6 +168,7 @@ const hitrust: Framework = {
           id: 'ht-readiness',
           item: 'Readiness assessment',
           response: 'Completed',
+          cite: 'Assessment Handbook v1.2, 4.1',
           detail: 'A self-assessment in MyCSF to find gaps while they are cheap to fix.',
         },
         {
@@ -178,6 +183,7 @@ const hitrust: Framework = {
           id: 'ht-maturity',
           item: 'Maturity levels scored',
           response: 'Understood',
+          cite: 'Assessment Handbook v1.2, 9.1 to 9.3, 15.1.2',
           detail:
             'e1 and i1 score implementation only; each domain must average 83. r2 also scores policy and procedure, so undocumented controls score poorly; each domain must average 62.',
         },
@@ -185,6 +191,7 @@ const hitrust: Framework = {
           id: 'ht-validated',
           item: 'Validated assessment performed',
           response: 'Submitted',
+          cite: 'Assessment Handbook v1.2, 11.2.5, 13.1',
           detail:
             'Your assessor tests within a 90-day fieldwork window. Submission needs a quality review reservation, bookable a year ahead.',
         },
@@ -192,6 +199,7 @@ const hitrust: Framework = {
           id: 'ht-qa',
           item: 'HITRUST quality review',
           response: 'Passed',
+          cite: 'Assessment Handbook v1.2, 14.1',
           severity: 'caution',
           detail:
             'HITRUST reviews and certifies. Rework here is the usual cause of slips. Share the report through HITRUST Report Center.',
@@ -200,8 +208,9 @@ const hitrust: Framework = {
           id: 'ht-interim',
           item: 'Interim assessment scheduled',
           response: 'Year one, r2 only',
+          cite: 'Assessment Handbook v1.2, 15.4.8 to 15.4.10, 15.4.24',
           detail:
-            'Submit in the 90 days before the first anniversary, or face suspension. An e1 or i1 on the same scope can replace it if nothing significant changed.',
+            'Submit in the 90 days before the first anniversary, or face suspension. By then, at least half of the corrective action plans that your report requires must be started or done. An e1 or i1 on the same scope can replace the interim if it is certified in those 90 days and there was no significant change or security event. Ask HITRUST Support to confirm that first.',
         },
       ],
     },
@@ -214,6 +223,7 @@ const hitrust: Framework = {
           id: 'ht-ai-security',
           item: 'AI Security Assessment',
           response: 'If required',
+          cite: 'Assessment Handbook v1.2, 15.1.12, 15.1.13',
           detail:
             'For deployed AI systems: up to 44 AI-specific requirements, now with an agentic AI factor. Valid as long as the e1, i1 or r2 it joins.',
         },
@@ -221,12 +231,14 @@ const hitrust: Framework = {
           id: 'ht-ai-risk',
           item: 'AI Risk Management Assessment',
           response: 'If required',
+          cite: 'Assessment Handbook v1.2, 4',
           detail: '51 controls aligned to ISO/IEC 23894 and the NIST AI RMF.',
         },
         {
           id: 'ht-nist-csf',
           item: 'NIST CSF 2.0 certification',
           response: 'If required',
+          cite: 'Assessment Handbook v1.2, 15.1.9 to 15.1.11',
           detail: 'An r2 add-on that yields a NIST CSF 2.0 certification report.',
         },
       ],
@@ -242,12 +254,14 @@ const hitrust: Framework = {
           id: 'ht-qa-scope',
           item: 'Nature of the findings',
           response: 'Established',
+          cite: 'Assessment Handbook v1.2, 14.2',
           detail: 'Separate evidence gaps, usually quick to fix, from control failures, which are not.',
         },
         {
           id: 'ht-qa-rework',
           item: 'Rework with the assessor',
           response: 'Completed',
+          cite: 'Assessment Handbook v1.2, 14.1.1 to 14.1.3',
           detail: 'It goes back through the assessor and the queue, costing time and fees.',
         },
         {
@@ -276,14 +290,16 @@ const hitrust: Framework = {
           id: 'ht-capa',
           item: 'Corrective action plan',
           response: 'Recorded',
+          cite: 'Assessment Handbook v1.2, 13.9.5, 15.4.21',
           detail: 'Track gaps as corrective action plans in MyCSF. Fixed controls again need 90 days before retesting.',
         },
         {
           id: 'ht-interim-impact',
           item: 'Impact on the interim assessment',
           response: 'Assessed',
+          cite: 'Assessment Handbook v1.2, 15.4.5, 15.4.6',
           detail:
-            'By the r2 interim, at least half of required corrective action plans must be started or done, or HITRUST may suspend or revoke.',
+            'If the interim finds a control worse than at certification, your assessor must contact HITRUST, which may suspend the certificate until you fix it, or revoke it.',
         },
       ],
     },
@@ -379,7 +395,7 @@ const hitrust: Framework = {
     },
   ],
 
-  reviewed: '2026-10-18',
+  reviewed: '2027-01-01',
 
   seo: {
     title: 'HITRUST checklist and costs for SaaS: e1, i1 and r2',

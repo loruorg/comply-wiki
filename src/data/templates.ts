@@ -258,7 +258,7 @@ export const TEMPLATES: Template[] = [
   },
   {
     slug: 'breach-notification-table',
-    updated: '2026-12-30',
+    updated: '2027-01-01',
     name: 'Breach notification table',
     h1: 'Breach notification table template',
     seo: {

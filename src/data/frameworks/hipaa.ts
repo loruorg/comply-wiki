@@ -142,6 +142,7 @@ const hipaa: Framework = {
           id: 'phi-map',
           item: 'Everywhere PHI can land',
           response: 'Mapped',
+          cite: '164.308(a)(1)(ii)(A)',
           severity: 'warning',
           detail:
             'Not just the primary datastore: logs, backups, error tracking, analytics, warehouses, support tickets, and staging copied from production.',
@@ -158,6 +159,7 @@ const hipaa: Framework = {
           id: 'clearinghouse',
           item: 'Clearinghouse check',
           response: 'Ruled out',
+          cite: '160.103',
           detail:
             'If you convert non-standard data to standard transactions or back, as claims-scrubbing, eligibility and EDI vendors do, you may be a clearinghouse and so a covered entity.',
         },
@@ -411,11 +413,11 @@ const hipaa: Framework = {
         {
           id: 'breach-notify-ce',
           item: 'Covered entity notified',
-          response: 'Per your BAA',
+          response: 'Without unreasonable delay',
           cite: '164.410(b)',
           severity: 'warning',
           detail:
-            'The rule allows up to 60 calendar days from discovery. BAAs commonly set 24 hours to 15 days. If you act as agent of the customer, your discovery is its discovery, so taking your full 60 days leaves it none.',
+            '60 calendar days from discovery is the outer limit, and a delay without a reason breaks the rule before that. BAAs commonly set 24 hours to 15 days, and then that is your deadline. If you act as agent of the customer, your discovery is its discovery, so each day you take comes off its own 60.',
         },
         {
           id: 'breach-identify',
@@ -429,6 +431,7 @@ const hipaa: Framework = {
           id: 'breach-log',
           item: 'Internal breach log',
           response: 'Updated',
+          cite: '164.414(b), 164.316(b)(2)(i)',
           detail:
             'Include incidents you assessed as not breaches. The assessment proves your judgement. Keep it six years.',
         },
@@ -442,6 +445,7 @@ const hipaa: Framework = {
           id: 'ocr-risk-analysis',
           item: 'Risk analysis produced',
           response: 'Immediately',
+          cite: '160.310(c), 164.308(a)(1)(ii)(A)',
           severity: 'warning',
           detail: 'The opening request in almost every investigation. Have the dated, scoped document ready.',
         },
@@ -457,6 +461,7 @@ const hipaa: Framework = {
           id: 'ocr-cooperate',
           item: 'Records made available',
           response: 'As required',
+          cite: '160.310(b)',
           detail: 'Failing to cooperate with an investigation is itself a direct liability.',
         },
       ],
@@ -583,7 +588,7 @@ const hipaa: Framework = {
     },
   ],
 
-  reviewed: '2026-10-18',
+  reviewed: '2027-01-01',
 
   seo: {
     title: 'HIPAA checklist for SaaS companies: free Excel and CSV',

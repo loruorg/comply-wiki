@@ -18,7 +18,7 @@ export const BREACH_TOOL: Tool = {
   name: 'Breach notification deadline calculator',
   title: 'Breach notification deadline calculator: GDPR, HIPAA',
   description: `Enter when you became aware of an incident and see ${numberWord(CLOCKS.length)} notification deadlines in your time zone: GDPR, HIPAA, PCI DSS, DORA, California and more, with the clause.`,
-  updated: '2026-12-30',
+  updated: '2027-01-01',
 };
 
 export const COST_TOOL: Tool = {

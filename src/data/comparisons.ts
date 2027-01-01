@@ -196,7 +196,7 @@ export const COMPARISONS: Comparison[] = [
     a: 'gdpr',
     b: 'hipaa',
     slug: 'gdpr-vs-hipaa',
-    updated: '2026-12-30',
+    updated: '2027-01-01',
     h1: 'GDPR vs HIPAA',
     seo: {
       title: 'GDPR vs HIPAA: differences for a SaaS company',
@@ -226,7 +226,7 @@ export const COMPARISONS: Comparison[] = [
         heading: 'Breach clocks',
         body: [
           'GDPR gives a controller 72 hours from awareness to notify the supervisory authority. A processor has no number in the law, only "without undue delay", so the number sits in the contract.',
-          'HIPAA gives a business associate at most 60 calendar days from discovery to tell the covered entity. Discovery includes the day somebody on your team should have known. BAAs commonly shorten that to a period between 24 hours and 15 days.',
+          'HIPAA makes a business associate tell the covered entity without unreasonable delay, and at most 60 calendar days after discovery. Discovery includes the day somebody on your team should have known. BAAs commonly shorten that to a period between 24 hours and 15 days.',
         ],
       },
       {
@@ -602,7 +602,7 @@ export const COMPARISONS: Comparison[] = [
     a: 'soc-2',
     b: 'fedramp',
     slug: 'soc-2-vs-fedramp',
-    updated: '2026-12-31',
+    updated: '2027-01-01',
     h1: 'SOC 2 vs FedRAMP',
     seo: {
       title: 'SOC 2 vs FedRAMP: what changes for federal buyers',
@@ -644,7 +644,7 @@ export const COMPARISONS: Comparison[] = [
     ],
     both: [
       `SOC 2 comes first on the timeline and in our schedule. ${shared('soc-2', 'fedramp')} of the crosswalk controls serve both, and the FedRAMP cites are NIST SP 800-53 controls, so number your SOC 2 controls with those from the start.`,
-      'FedRAMP then adds the boundary definition, a Security Decision Record in JSON or OSCAL, automated checks of Key Security Indicators, and incident reports on a class clock.',
+      'FedRAMP then adds the boundary definition, a Security Decision Record as text and as JSON, automated checks of Key Security Indicators, and incident reports on a class clock.',
     ],
     faq: [
       {
@@ -792,7 +792,7 @@ export const COMPARISONS: Comparison[] = [
     a: 'dora',
     b: 'iso-27001',
     slug: 'dora-vs-iso-27001',
-    updated: '2026-12-30',
+    updated: '2027-01-01',
     h1: 'DORA vs ISO 27001',
     seo: {
       title: 'DORA vs ISO 27001: what a certificate leaves open',
@@ -847,7 +847,7 @@ export const COMPARISONS: Comparison[] = [
       },
       {
         q: 'How fast must a vendor report an incident under DORA?',
-        a: 'The contract sets it. The customer must send its regulator an initial notification within 4 hours of classifying an incident as major and no later than 24 hours after becoming aware, so your window has to be shorter.',
+        a: 'The contract sets it. The customer must send its regulator an initial notification within 4 hours of classifying an incident as major, and within 24 hours of becoming aware unless it classifies the incident later, so your window has to be shorter.',
       },
     ],
   },

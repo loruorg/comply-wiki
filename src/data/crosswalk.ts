@@ -416,7 +416,7 @@ export const CONTROLS: SharedControl[] = [
       { slug: 'pci-dss', cite: 'Req. 12.10.1', item: 'breach-acquirer' },
       { slug: 'fedramp', cite: 'IR-6', item: 'fr-inc-report' },
       { slug: 'dora', cite: 'Art. 30(3)(b)', item: 'dora-incident' },
-      { slug: 'eu-ai-act', cite: 'Art. 73', item: 'ai-incident-report' },
+      { slug: 'eu-ai-act', cite: 'Arts. 26(5), 73', item: 'ai-incident-report' },
       { slug: 'hitrust', cite: 'Assessment Handbook v1.2, 15.3.1', item: 'ht-event-notify' },
       { slug: 'nist-csf', cite: 'RS.CO-02', item: 'csf-respond' },
     ],

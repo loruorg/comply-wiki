@@ -107,7 +107,7 @@ const dora: Framework = {
   memoryItems: [
     'DORA binds your customers. Its contract terms bind you through them, and have since 17 January 2025.',
     'Read Article 30 before your first financial services deal. Those terms will land on you.',
-    'Your customer must notify its regulator within 4 hours of classifying an incident major, and no later than 24 hours after becoming aware of it.',
+    'Your customer must notify its regulator within 4 hours of classifying an incident major, and within 24 hours of becoming aware of it unless it classifies it later.',
     'Expect audit and access rights, including on-site. You can negotiate how they are met, but they must be in the contract.',
     'Write and test an exit plan with a working data export. Most SaaS vendors have none.',
   ],
@@ -121,6 +121,7 @@ const dora: Framework = {
           id: 'dora-customers',
           item: 'EU financial entity customers identified',
           response: 'Listed',
+          cite: 'Art. 2(1)',
           detail: 'Include prospects, and the financial entities your own customers serve.',
         },
         {
@@ -163,7 +164,7 @@ const dora: Framework = {
           cite: 'Art. 30(3)(b); 2025/301 Art. 5',
           severity: 'warning',
           detail:
-            'Your customer must send its regulator an initial notification within 4 hours of classifying an incident major, and no later than 24 hours after becoming aware of it. Banks get no weekend extension. Agree a window on-call can meet.',
+            'Your customer must send its regulator an initial notification within 4 hours of classifying an incident major, and no later than 24 hours after becoming aware of it. If it classifies the incident after those 24 hours, it has 4 hours from then. Banks get no weekend extension. Agree a window on-call can meet.',
         },
         {
           id: 'dora-subcontractors',
@@ -237,6 +238,7 @@ const dora: Framework = {
           id: 'dora-ir',
           item: 'Incident detection and notification process',
           response: 'Operating to the committed window',
+          cite: 'Art. 30(3)(b)',
           detail: 'Tested out of hours against the window you signed.',
         },
         {
@@ -250,18 +252,21 @@ const dora: Framework = {
           id: 'dora-subregister',
           item: 'Subcontractor register',
           response: 'Current',
+          cite: '2025/532 Arts. 3(1)(b), 4(1)',
           detail: 'Who they are, what they do, where they operate, and what happens if one fails.',
         },
         {
           id: 'dora-exit-tested',
           item: 'Data export path',
           response: 'Works and is documented',
+          cite: 'Arts. 28(8), 30(2)(d)',
           detail: 'Test that a customer can extract its data in a usable format.',
         },
         {
           id: 'dora-audit-pack',
           item: 'Audit response pack',
           response: 'Assembled',
+          cite: 'Art. 30(3)(e)',
           detail:
             'SOC 2 or ISO 27001 report, penetration test summary, architecture and data flow documents, subcontractor list.',
         },
@@ -278,6 +283,7 @@ const dora: Framework = {
           id: 'dora-notify-fast',
           item: 'Customer notified inside the contractual window',
           response: 'Immediately',
+          cite: 'Art. 30(3)(b); 2025/301 Art. 5',
           severity: 'warning',
           detail:
             'Before the investigation ends. Late notice can make the customer miss its regulatory deadline.',
@@ -286,18 +292,22 @@ const dora: Framework = {
           id: 'dora-info',
           item: 'Information they need to classify it',
           response: 'Supplied',
-          detail: 'Scope, affected services, data, timeline, and status. The customer needs them to classify the incident.',
+          cite: 'Art. 18(1); 2025/301 Arts. 2, 3',
+          detail:
+            'Scope, affected services, data, timeline, and status. The customer needs them to classify the incident.',
         },
         {
           id: 'dora-assist',
           item: 'Assistance provided',
           response: 'Per contract',
+          cite: 'Art. 30(2)(f)',
           detail: 'The support you agreed under Article 30(2)(f) applies now.',
         },
         {
           id: 'dora-postmortem',
           item: 'Post-incident report',
           response: 'Delivered',
+          cite: '2025/301 Arts. 4(a), 5(1)',
           detail:
             'The customer owes its regulator an intermediate report within 72 hours of the initial notification, and a final report within a month of the last one. It needs your root cause.',
         },
@@ -311,18 +321,21 @@ const dora: Framework = {
           id: 'dora-exit-exec',
           item: 'Data extracted in a usable format',
           response: 'Delivered',
+          cite: 'Art. 30(2)(d)',
           detail: 'Within the agreed period. An export nobody can load does not meet the term.',
         },
         {
           id: 'dora-exit-support',
           item: 'Transition support',
           response: 'Provided',
+          cite: 'Art. 30(3)(f)',
           detail: 'You keep providing the service through the transition period.',
         },
         {
           id: 'dora-exit-delete',
           item: 'Deletion after transition',
           response: 'Certified',
+          cite: 'GDPR Art. 28(3)(g)',
           detail: 'Subject to any retention you must keep separately.',
         },
       ],
@@ -411,7 +424,7 @@ const dora: Framework = {
     },
   ],
 
-  reviewed: '2026-10-18',
+  reviewed: '2027-01-01',
 
   seo: {
     title: 'DORA checklist for SaaS vendors: free Excel and CSV',
